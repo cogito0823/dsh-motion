@@ -9,6 +9,7 @@
    ▼
 DSH agent（模型）· skills/motion-director
    ├─ motion_library        读 v2/library/lemo/index.json（风格参考索引，不含 demo）
+   ├─ motion_brief_questions / approve：固定七题 → APPROVALS.json（硬门）
    ├─ 写 brief/storyboard/plan/scenes + scenes/<id>/index.html
    ▼
 motion_html_frames
@@ -35,6 +36,7 @@ motion_probe / motion_review
 | `lib/html/doctor.js` | Node、Chrome、ffmpeg、中文字体、Lemo 索引 | 只报告，不安装 |
 | `lib/html/library.js` | 读 Lemo 索引，关键词/标签 top N + reasons | 只读索引，不下载 demo |
 | `lib/html/project.js` | 解析/校验 brief/plan/scenes/source/时间线 | 只校验，不改项目 |
+| `lib/html/brief-gate.js` | 固定七题、`APPROVALS.json`、`requireApproval` 硬门 | 不替用户做选择 |
 | `lib/html/render.js` | 抽帧 PNG；整片 JPEG→ffmpeg 直出；probe | 不关心画面美学 |
 | `lib/html/audit.js` | 静态检查 `__ready`/`render(t)`/禁时钟/随机/网络 | 不评审美分 |
 | `lib/html/review.js` | probe/空镜/首帧/一致性 → `REVIEW.md` | 不打 10 分制 |
@@ -100,6 +102,7 @@ dsh-motion-projects/<slug>/
   plan.json
   scenes.json
   scenes/<id>/index.html
+  APPROVALS.json    # 七题确认后才允许出帧/渲染
   out/
   REVIEW.md
 ```
@@ -113,7 +116,7 @@ dsh-motion-projects/<slug>/
 
 | 是 | 不是 |
 |---|---|
-| 校验 agent 写的项目 | 替 agent 生成内容/文案 |
+| 校验 agent 写的项目、执行需求门禁 | 替 agent 生成内容/文案；替用户答题 |
 | 确定性抽帧/直出/审计 | 播放预置 demo 当成品 |
 | 用 Lemo 索引提供风格参考 | 下载/打包 Lemo demo |
 | 报告空镜/帧率/首帧/一致性 | 10 分制审美评分 |

@@ -28,6 +28,7 @@ import { auditProject, auditScene } from '../lib/html/audit.js'
 import { isChromeAvailable, renderFrames, renderProject } from '../lib/html/render.js'
 import { reviewProject } from '../lib/html/review.js'
 import { MotionError } from '../lib/html/errors.js'
+import { buildBriefQuestions, readApprovals, requireApproval, writeApprovals } from '../lib/html/brief-gate.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXAMPLES = join(ROOT, 'examples')
@@ -540,6 +541,53 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
       assert.ok(!produced.startsWith(EXAMPLES), `测试不能写 examples/，实际：${produced}`)
     }
     assert.equal(reviewed.reviewJsonPath, join(project, 'review.json'), 'review.json 必须写在被评审项目根目录')
+  } finally {
+    await rm(tmp, { recursive: true, force: true })
+  }
+})
+
+
+/* ------------------------------------------------------------------ *
+ * 4. 需求门禁：固定七题 + APPROVALS.json
+ * ------------------------------------------------------------------ */
+
+test('brief gate: 固定七题，未确认时拒绝出帧/渲染', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-gate-'))
+  try {
+    const project = join(tmp, 'double-slit')
+    const questions = buildBriefQuestions('双缝衍射科普，竖屏，10 分钟')
+    assert.equal(questions.length, 7, '门禁必须固定七题')
+    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'delivery', 'duration', 'aspect', 'fps', 'captions'])
+    assert.ok(questions[1].options.length >= 3, '风格题必须给候选')
+    assert.ok(questions[3].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
+    assert.equal(readApprovals(project).status, 'missing')
+
+    let missingError = null
+    try {
+      requireApproval(project)
+    } catch (error) {
+      missingError = error
+    }
+    assert.ok(missingError instanceof MotionError)
+    assert.equal(missingError.code, 'approval.required')
+    assert.match(missingError.message, /门禁|确认/)
+
+    const answers = {
+      audience: 'high',
+      style: 'lemo/blueprint',
+      delivery: 'silent',
+      duration: '60s',
+      aspect: '1920x1080',
+      fps: '30',
+      captions: 'burned-in',
+    }
+    const written = writeApprovals(project, { answers, briefText: '双缝衍射科普' })
+    assert.equal(written.brief.durationSec, 60)
+    assert.equal(written.brief.aspectKey, '16:9')
+    const approval = readApprovals(project)
+    assert.equal(approval.status, 'approved')
+    assert.equal(approval.brief.style, 'lemo/blueprint')
+    assert.equal(requireApproval(project).name, 'double-slit')
   } finally {
     await rm(tmp, { recursive: true, force: true })
   }

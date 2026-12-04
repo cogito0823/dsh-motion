@@ -21,13 +21,15 @@ description: "任意题材动画/科普视频的制作入口：从 brief 选 1�
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
-v4 工具（实际注册 6 个）：`motion_doctor` · `motion_library` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
+v4 工具（实际注册 8 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
 
 | 工具 | 入参 | 返回 / 产物 |
 |---|---|---|
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
+| `motion_brief_questions` | `{ project, briefText? }` | 固定七题：观众/风格/交付/时长/画幅/帧率/字幕；**必须交给用户确认** |
+| `motion_brief_approve` | `{ project, answers, briefText? }` | 写项目 `APPROVALS.json`，返回确认后的 brief |
 | `motion_html_frames` | `{ project, times?, out? }` | `frames[]` PNG 路径 + `audit.issues`；省略 times 时每幕抽一张中段帧 |
 | `motion_html_render` | `{ project, out?, frames?, width?, height?, fps?, crf?, quality? }` | `mp4`、`probe`、`issues`；`frames` 可只渲短样本 |
 | `motion_review` | `{ project, video?, allowPartial? }` | 写 project/`REVIEW.md` + `review.json`，返回 `verdict`（PASS / WARN / FAIL） |
@@ -39,6 +41,29 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 `motion_html_frames` 发现 scene 缺 `window.render` / `__ready` 或用禁止 API 时，失败返回里带 `issues`（静态审计明细）——照 `issues` 改 scene 代码，**不要改插件、不要绕过审计**。
 
 `allowPartial: true` 只用于**短样本迭代**：当 `render` 用了 `frames`（如 `frames: 12`）时，review 必须加它，否则会因帧数/时长不足判 FAIL；这只是“样本预览”，**交付验收必须全片 render + 全片 review（不加 allowPartial）**。
+
+---
+
+## 0.5 需求门禁（硬门，不许跳过）
+
+**写 scene、抽帧、渲染之前，必须先过固定七题。**
+
+```text
+1. motion_brief_questions({ project, briefText })
+   → 返回 7 题：观众 / 风格 / 交付 / 时长 / 画幅 / 帧率 / 字幕
+2. 用 ask_user_question 把这 7 题交给用户确认；
+   每题都有推荐项，但不许自己替用户点。
+3. motion_brief_approve({ project, answers })
+   → 写 <project>/APPROVALS.json
+4. 只有 approved 后，才能调 motion_html_frames / motion_html_render。
+```
+
+- 未确认时 `motion_html_frames` / `motion_html_render` 返回 `approval.required`；
+  不要绕过、不要手写 `APPROVALS.json`。
+- 风格题来自 `motion_library` 候选；只借语法，不复制 demo。
+- **v4 没有音频/独立字幕轨**：`delivery` 只有静音成片/先出帧；
+  `captions` 只有烧录进画面的文字/无字幕。不要承诺旁白或 SRT。
+- 用户中途改时长/画幅，重新 `motion_brief_approve` 覆盖，旧答案作废。
 
 ---
 
@@ -59,6 +84,7 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
   plan.json           # 时间轴（工具校验）
   scenes.json         # scene 清单（工具校验）
   scenes/<id>/index.html   # 每个 scene 一个自包含 HTML
+  APPROVALS.json      # 需求门禁：七题确认后才允许出帧/渲染
   out/                # 工具写 frames / final.mp4
   REVIEW.md           # motion_review 写
 ```

@@ -20,18 +20,22 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 |---|---|
 | `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
 | `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
+| `motion_brief_questions` | 固定七题：观众/风格/交付/时长/画幅/帧率/字幕 |
+| `motion_brief_approve` | 写 `APPROVALS.json`；未确认禁止出帧/渲染 |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
 | `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg `image2pipe` 直出 MP4（无 PNG / 无中间 mp4 / 无 concat） |
 | `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性，写 `REVIEW.md` |
 | `motion_probe` | 已有 MP4 的逐帧空镜 / CFR / VFR 自检 |
 
 旧版 manimgx 场景工具与 Python 脚手架已移除；插件启动不依赖 Python。
+需求门禁（固定七题 + `APPROVALS.json`）保留；未确认的项目不能出帧/渲染。
 `formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
 
 ## 3 步工作流
 
 ### 1. 规划（agent）
 
+- **先过需求门禁**：`motion_brief_questions` 出固定七题 → 用户确认 → `motion_brief_approve` 写 `APPROVALS.json`；
 - 读 `brief.json`：主题、受众、时长、画幅、语言；
 - 用 `motion_library` 选 1–3 个风格参考（STYLE.md / tokens / preview，只取风格语法，不复制 demo 内容）；
 - 写 `storyboard.json` / `plan.json` / `scenes.json`，并为每个 scene 写 `index.html`。
@@ -83,6 +87,7 @@ dsh-motion-projects/<slug>/
   plan.json
   scenes.json
   scenes/<id>/index.html
+  APPROVALS.json
   out/
   REVIEW.md
 ```
