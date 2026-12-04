@@ -566,9 +566,16 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
     assert.ok(questions[4].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
     assert.equal(readApprovals(project).status, 'missing')
 
-    // 没有账本：frames 允许临时探索，render 必须拒绝。
-    assert.equal(requireApproval(project, { action: 'motion_html_frames' }).temporary, true)
+    // 没有账本：frames 和 render 都必须拒绝，不能绕过七题。
     let missingError = null
+    try {
+      requireApproval(project, { action: 'motion_html_frames' })
+    } catch (error) {
+      missingError = error
+    }
+    assert.ok(missingError instanceof MotionError)
+    assert.equal(missingError.code, 'approval.missing')
+    missingError = null
     try {
       requireApproval(project, { action: 'motion_html_render' })
     } catch (error) {

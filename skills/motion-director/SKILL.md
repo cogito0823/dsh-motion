@@ -63,7 +63,7 @@ motion_brief_questions({ project, briefText })
    - 风格题含 Lemo top3 + “让你决定”；画幅含 4K；帧率含 auto
 ```
 
-用 `ask_user_question` 交给用户， **不许自己替用户点**。答案交给：
+用 `ask_user_question` 把**全部适用题**交给用户：不要只问其中几题，也不要用推荐项替用户默认。字幕题只在旁白=要时出现。答案交给：
 
 ```text
 motion_brief_approve({
@@ -93,7 +93,7 @@ motion_approvals({ project, action:"set", stage:"start", status:"approved", conf
 ```
 
 - 未全部 approved：`motion_html_render` 返回 `approval.pending` / `approval.missing`；
-- 没有 `APPROVALS.json` 时，`motion_html_frames` 允许临时探索；渲染仍拒绝；
+- 没有 `APPROVALS.json` 或 requirements 未 approved：`motion_html_frames` 与 `motion_html_render` **都拒绝**，没有临时探索后门；
 - 有账本但 requirements 不完整，frames 也拒绝；
 - 改 requirements 会把下游阶段重置为 pending，旧确认作废；
 - 拒绝/绕过写 `<project>/.dsh-motion/approvals.jsonl`。

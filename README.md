@@ -33,7 +33,7 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 
 旧版 manimgx 场景工具与 Python 脚手架已移除；插件启动不依赖 Python。
 旁白是可选能力：macOS 用 `say` 离线兜底；edge-tts 需 Python（TTS 阶段才用）。
-需求门禁（固定七题 + `APPROVALS.json` 分阶段）保留；没有账本时 frames 可临时探索，渲染必须全部阶段 approved。
+需求门禁（条件七题 + `APPROVALS.json` 分阶段）保留；没有账本/requirements 未 approved 时，**frames 和 render 都拒绝**，不能绕过。
 `formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
 
 ## 3 步工作流
