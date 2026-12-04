@@ -21,6 +21,11 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       # Trusted Publishing 需要 npm >= 11.5.1；Node 22 自带 npm 10
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Upgrade npm for OIDC publishing
         run: |
           npm install -g npm@latest
