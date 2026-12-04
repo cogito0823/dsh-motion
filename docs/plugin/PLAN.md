@@ -44,6 +44,8 @@ Lemo 99 只提供**风格参考**；shotcraft 124 / HF 456 / Remotion 1000 当�
 | `motion_approvals` | 分阶段 init/set/check/show；渲染需全部 approved |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
 | `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg image2pipe 直出 MP4（无 PNG/无中间 mp4/无 concat） |
+| `motion_narrate` | narration.json → TTS 音频 + timing + SRT（edge-tts / macOS say） |
+| `motion_audio_mix` | 混音 + loudnorm + mux 进 MP4 |
 | `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性；写 REVIEW |
 | `motion_probe` | 成片逐帧空镜/CFR/VFR |
 | `formula_check` | 数学公式恒等校验（可选） |

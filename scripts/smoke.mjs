@@ -79,6 +79,8 @@ for (const tool of [
   'motion_doctor',
   'motion_library',
   'motion_project_init',
+  'motion_narrate',
+  'motion_audio_mix',
   'motion_brief_questions',
   'motion_brief_approve',
   'motion_approvals',

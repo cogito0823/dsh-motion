@@ -21,7 +21,7 @@ description: "任意题材动画/科普视频的制作入口：从 brief 选 1�
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
-v4 工具（实际注册 10 个）：`motion_doctor` · `motion_library` · `motion_project_init` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
+v4 工具（实际注册 12 个）：`motion_doctor` · `motion_library` · `motion_project_init` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_narrate` · `motion_audio_mix` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
 
 | 工具 | 入参 | 返回 / 产物 |
@@ -29,11 +29,13 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
 | `motion_project_init` | `{ project, title?, duration?, fps?, aspect? }` | 建 v4 项目结构 + 可渲染 title scene；不自动确认需求 |
-| `motion_brief_questions` | `{ project, briefText? }` | 固定七题：观众/风格/交付/时长/画幅/帧率/字幕；**必须交给用户确认** |
+| `motion_brief_questions` | `{ project, briefText? }` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率；**必须交给用户确认** |
 | `motion_brief_approve` | `{ project, answers, confirmation }` | 写 requirements；`confirmation` 是 ask_user_question id |
 | `motion_approvals` | `{ project, action, mode?, stage?, status?, confirmation?, note? }` | init/set/check/show；下游阶段审批 |
 | `motion_html_frames` | `{ project, times?, out? }` | `frames[]` PNG 路径 + `audit.issues`；省略 times 时每幕抽一张中段帧 |
 | `motion_html_render` | `{ project, out?, frames?, width?, height?, fps?, crf?, quality? }` | `mp4`、`probe`、`issues`；`frames` 可只渲短样本 |
+| `motion_narrate` | `{ project, provider?, voice?, rate?, force?, out? }` | 逐句 TTS + `audio/<provider>/timing.json` + `captions.srt` |
+| `motion_audio_mix` | `{ project, video?, out?, music?, python?, lufs? }` | `master.wav` + 可把音轨 mux 进 MP4 |
 | `motion_review` | `{ project, video?, allowPartial? }` | 写 project/`REVIEW.md` + `review.json`，返回 `verdict`（PASS / WARN / FAIL） |
 | `motion_probe` | `{ video, sampleFps? }` | 成片逐帧空镜 / CFR / VFR / 时长 |
 
@@ -105,11 +107,22 @@ node scripts/approvals.mjs set <project> requirements approved --confirmation qi
 node scripts/approvals.mjs check <project>
 ```
 
-### v4 能力边界
+### 旁白与混音
 
-- 选“要旁白”会得到 `delivery=narrated`；v4 还没有音频轨，渲染会明确拒绝 `audio.unsupported`；
-- 选“不要旁白”得到静音片；字幕只可能是 `none`（因为字幕题不出现）；
-- 不要承诺旁白/TTS/SRT；要真出旁白，需要另做音频管线。
+选“要旁白”后：
+
+1. 先照常 `motion_html_render` 出**静音底片**（画面）；
+2. 写/改 `narration.json`（逐句 text/start）；
+3. `motion_narrate` → `audio/<provider>/timing.json` + `captions.srt`；
+4. `motion_audio_mix` → `master.wav`，并把音轨 mux 进底片：
+   ```text
+   motion_audio_mix({ project, video: "out/final.mp4", out: "out/final-narrated.mp4" })
+   ```
+5. `motion_review` / `motion_probe` 对带音轨成片再做终检。
+
+- macOS 默认 `provider: "say"`（离线，Tingting）；edge-tts 需 Python `edge-tts`；
+- 没有音频/字幕时不要承诺旁白；SRT 由 `motion_narrate` 生成，不是另写。
+- 字幕烧录是 scene 内文字；`captions.srt` 是旁白字幕文件，二者不要混。
 
 ---
 

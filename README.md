@@ -26,10 +26,13 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 | `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
 | `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg `image2pipe` 直出 MP4（无 PNG / 无中间 mp4 / 无 concat） |
+| `motion_narrate` | 读 `narration.json`，逐句 TTS（edge-tts / macOS say）→ 音频 + timing + SRT |
+| `motion_audio_mix` | 混音 + loudnorm，把音轨 mux 进已渲染 MP4 |
 | `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性，写 `REVIEW.md` |
 | `motion_probe` | 已有 MP4 的逐帧空镜 / CFR / VFR 自检 |
 
 旧版 manimgx 场景工具与 Python 脚手架已移除；插件启动不依赖 Python。
+旁白是可选能力：macOS 用 `say` 离线兜底；edge-tts 需 Python（TTS 阶段才用）。
 需求门禁（固定七题 + `APPROVALS.json` 分阶段）保留；没有账本时 frames 可临时探索，渲染必须全部阶段 approved。
 `formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
 
@@ -89,6 +92,7 @@ dsh-motion-projects/<slug>/
   plan.json
   scenes.json
   scenes/<id>/index.html
+  narration.json
   APPROVALS.json
   out/
   REVIEW.md
