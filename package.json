@@ -1,7 +1,7 @@
 {
   "name": "dsh-motion",
-  "version": "0.10.3",
-  "description": "Code-generated math & science animations for DeepSeek Harness: frames-first preview, Manim clips, formula checks.",
+  "version": "0.11.0",
+  "description": "任意动画生成插件：Agent 为 brief 写 HTML/Canvas scene，motion 工具做契约校验、JPEG→ffmpeg 直出、probe 与 review。",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -15,10 +15,20 @@
   "files": [
     "lib",
     "skills",
-    "styles",
-    "templates",
+    "v2/src",
+    "v2/library",
+    "v2/bin",
+    "v2/README.md",
     "docs",
-    "scripts",
+    "examples",
+    "!examples/*/out",
+    "!examples/*/out/**",
+    "!examples/*/REVIEW.md",
+    "!examples/*/review.json",
+    "!examples/*/contact.png",
+    "!examples/showcase",
+    "!examples/showcase/**",
+    "test",
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
@@ -29,10 +39,13 @@
     "dsh-plugin",
     "deepseek-harness",
     "animation",
-    "manim",
+    "agent-generated",
+    "html",
+    "canvas",
+    "direct-render",
+    "jpeg-pipe",
     "science",
-    "video",
-    "code-animation"
+    "video"
   ],
   "dsh": {
     "bundle": {
@@ -40,25 +53,12 @@
     }
   },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/ops.js && node --check lib/env.js && node --check lib/doctor.js && node --check lib/preflight.js && node --check lib/cache.js && node --check lib/skills.js && node --check lib/setup.js && node --check lib/project.js && node --check lib/timeline.js && node --check lib/metrics.js && node --check lib/approvals.js && node --check scripts/narrate.mjs && node --check scripts/mix.mjs && node --check scripts/lib/audio.mjs && node --check scripts/setup.mjs && node --check scripts/timeline-check.mjs && node --check scripts/scaffold.mjs && node --check scripts/run-report.mjs && node --check scripts/projects.mjs && node --check scripts/clean-pycache.mjs && node --check scripts/dev.mjs",
-    "test": "node scripts/test-ops.mjs && node scripts/test-route.mjs && node scripts/test-plan.mjs && node scripts/test-approvals.mjs && node scripts/test-preflight.mjs && node scripts/test-skills.mjs && node scripts/test-setup.mjs && python3 -B scripts/test-probe-fonts.py && node scripts/test-timeline.mjs && node scripts/test-metrics.mjs && node scripts/test-scaffold.mjs && node scripts/test-project.mjs && node scripts/test-approval-platform.mjs",
+    "test": "node test/run-all.mjs",
+    "test:plugin": "node test/run-all.mjs",
+    "check": "node --check lib/index.js && for f in lib/html/*.js test/*.mjs; do node --check \"$f\" || exit 1; done && node --check v2/src/render/stream.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "dev": "node scripts/dev.mjs",
-    "route": "node scripts/route-style.mjs",
-    "plan": "node scripts/plan-questions.mjs",
-    "narrate": "node scripts/narrate.mjs",
-    "mix": "node scripts/mix.mjs",
-    "approvals": "node scripts/approvals.mjs",
-    "styles:index": "node scripts/build-style-index.mjs",
-    "styles:check": "node scripts/build-style-index.mjs --check",
-    "check:meta": "node scripts/check-meta.mjs",
-    "prepack": "npm run check && npm test && npm run smoke && node scripts/clean-pycache.mjs",
-    "setup": "node scripts/setup.mjs",
-    "timeline": "node scripts/timeline-check.mjs",
-    "report": "node scripts/run-report.mjs",
-    "scaffold": "node scripts/scaffold.mjs",
-    "projects": "node scripts/projects.mjs",
-    "clean": "node scripts/clean-pycache.mjs"
+    "v2": "node v2/bin/video.mjs",
+    "prepack": "npm run check && npm test && npm run smoke"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,5 @@
+[
+  { "id": "title", "role": "title", "source": "scenes/title/index.html", "start": 0, "duration": 4 },
+  { "id": "scatter", "role": "point", "source": "scenes/scatter/index.html", "start": 4, "duration": 6 },
+  { "id": "close", "role": "close", "source": "scenes/close/index.html", "start": 10, "duration": 5 }
+]

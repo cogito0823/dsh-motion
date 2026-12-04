@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;background:#111">
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const c = document.getElementById('c')
+const g = c.getContext('2d')
+window.DUR = 2
+window.render = (t) => {
+  g.fillStyle = '#111'; g.fillRect(0,0,c.width,c.height)
+  g.fillStyle = '#f2efe9'; g.font = '700 140px sans-serif'
+  g.fillText('LEMO TEST ' + t.toFixed(2), 120, 560)
+  g.fillStyle = '#e30613'; g.fillRect(120 + t * 300, 700, 220, 18)
+}
+window.render(0)
+window.READY = true
+</script></body></html>

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const TARGETS = ['lib', 'scripts', 'styles', 'templates']
+const TARGETS = ['lib', 'scripts', 'styles', 'templates', 'python']
 
 function clean(dir) {
   let removed = 0

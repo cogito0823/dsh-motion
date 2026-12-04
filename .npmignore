@@ -1,10 +1,9 @@
-# 本地渲染/导入产物，不进包（files 白名单之外的兜底）
-**/__pycache__/**
-**/*.pyc
-.DS_Store
-*.log
-*.storyboard.png
-*-contact.png
-projects/
-out/
-.dsh-motion/
+# local acceptance artifacts, not part of the plugin package
+examples/showcase/
+examples/*/out/
+examples/*/contact.png
+examples/*/review.json
+examples/*/REVIEW.md
+v2/out/
+v2/projects/
+v2/showcase/

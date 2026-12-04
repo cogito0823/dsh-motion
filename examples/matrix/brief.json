@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "matrix",
+  "subject": "矩阵乘法的几何意义",
+  "contentType": "science-explainer",
+  "audience": "high-school",
+  "language": "zh",
+  "duration": 10,
+  "fps": 30,
+  "aspect": "16:9",
+  "tone": ["precise", "visual"],
+  "mustInclude": ["线性变换", "基向量", "行列式"],
+  "styleRefs": ["lemo/marker-paper"],
+  "notes": "第二条验收片：纸上坐标网格世界，墨黑 + 朱红。用 A=[[2,1],[1,2]] 展示网格连续变形、基向量映射与行列式=面积放大 3 倍；全新场景代码，不使用固定 demo。"
+}

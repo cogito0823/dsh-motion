@@ -28,3 +28,14 @@ projects/
 
 # 运行账本（scaffold/工具自动写）
 .dsh-motion/
+
+# 临时 Chrome/渲染调试
+.tmp-check/
+
+# external importer cache
+.cache/
+
+# v2 generated projects
+v2/projects/
+
+# local acceptance evidence (excluded from npm package)

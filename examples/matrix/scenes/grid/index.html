@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>matrix · 02 grid</title>
+<style>
+  :root {
+    --paper: #efeae0;
+    --paper-deep: #e6e0d3;
+    --ink: #14110e;
+    --ink-dim: #4a4238;
+    --ink-faint: #8a8172;
+    --red: #c2401f;
+    --grid: rgba(20, 17, 14, 0.055);
+    --grid-major: rgba(20, 17, 14, 0.11);
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1200px 800px at 28% 16%, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0) 70%),
+      linear-gradient(168deg, var(--paper) 0%, #ece6da 58%, var(--paper-deep) 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, rgba(0, 0, 0, 0) 1px 48px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, rgba(0, 0, 0, 0) 1px 48px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, rgba(0, 0, 0, 0) 1px 240px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, rgba(0, 0, 0, 0) 1px 240px);
+  }
+  #diagram { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  .crop { position: absolute; width: 30px; height: 30px; border-color: rgba(20, 17, 14, 0.42); border-style: solid; }
+  .crop.tl { left: 62px; top: 62px; border-width: 1px 0 0 1px; }
+  .crop.tr { right: 62px; top: 62px; border-width: 1px 1px 0 0; }
+  .crop.bl { left: 62px; bottom: 62px; border-width: 0 0 1px 1px; }
+  .crop.br { right: 62px; bottom: 62px; border-width: 0 1px 1px 0; }
+
+  .type { position: absolute; left: 128px; top: 108px; width: 470px; }
+  .kicker { font: 500 16px/1 var(--mono); letter-spacing: 0.28em; color: var(--ink-faint); margin-bottom: 26px; white-space: nowrap; }
+  .h2 { font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: 1.28; letter-spacing: 0.03em; color: var(--ink); }
+  .sub { margin-top: 24px; font: 400 23px/1.75 var(--sans); letter-spacing: 0.03em; color: var(--ink-dim); }
+
+  .mini { margin-top: 34px; }
+  .mini-label { font: 500 14px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); margin-bottom: 14px; }
+  .mini-row { display: flex; align-items: stretch; gap: 12px; }
+  .mini-bracket { width: 12px; border: 1px solid var(--ink); }
+  .mini-bracket.l { border-right: 0; }
+  .mini-bracket.r { border-left: 0; }
+  .mini-nums { display: flex; flex-direction: column; justify-content: center; padding: 2px 8px; }
+  .mini-nums span {
+    font-family: Georgia, "Times New Roman", var(--serif); font-style: italic;
+    font-size: 42px; line-height: 1.18; color: var(--ink); letter-spacing: 0.18em;
+  }
+  .mini-eq { font-family: Georgia, "Times New Roman", var(--serif); font-style: italic; font-size: 42px; color: var(--ink); align-self: center; }
+  .mini-eq .name { font-style: normal; font-family: var(--mono); font-size: 16px; letter-spacing: 0.16em; color: var(--ink-faint); margin-right: 10px; }
+
+  .basis { margin-top: 30px; }
+  .b-label { font: 500 14px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); margin-bottom: 16px; }
+  .b-row { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .b-key { width: 11px; height: 11px; flex: 0 0 11px; }
+  .b-red { background: var(--red); }
+  .b-ink { background: var(--ink); }
+  .b-text { font-family: Georgia, "Times New Roman", var(--serif); font-style: italic; font-size: 26px; color: var(--ink-dim); }
+  .b-text b { font-style: normal; font-family: var(--mono); font-size: 17px; font-weight: 500; letter-spacing: 0.06em; color: var(--ink); }
+
+  .det { margin-top: 26px; }
+  .det-label { font: 500 14px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); }
+  .det-formula { margin-top: 10px; font-family: Georgia, "Times New Roman", var(--serif); font-style: italic; font-size: 37px; color: var(--ink); }
+  .det-formula b { font-style: normal; font-weight: 400; font-family: var(--mono); font-size: 30px; }
+  .det-area { margin-top: 8px; font: 400 19px/1.4 var(--mono); letter-spacing: 0.1em; color: var(--red); }
+
+  .progress { position: absolute; left: 128px; bottom: 128px; width: 440px; }
+  .prog-head { display: flex; justify-content: space-between; align-items: baseline; font: 500 14px/1 var(--mono); letter-spacing: 0.18em; color: var(--ink-faint); }
+  .prog-head b { color: var(--ink); font-weight: 500; }
+  .prog-track { margin-top: 12px; height: 2px; background: rgba(20, 17, 14, 0.16); position: relative; }
+  .prog-fill { position: absolute; left: 0; top: 0; height: 2px; width: 0; background: var(--red); }
+  .prog-note { margin-top: 14px; font: 400 17px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--ink-dim); }
+
+  .footer { position: absolute; right: 128px; bottom: 68px; font: 500 15px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.08; mix-blend-mode: multiply; pointer-events: none; }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 52%, rgba(86, 66, 38, 0.22) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <canvas id="diagram" width="1920" height="1080"></canvas>
+  <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+
+  <div class="type">
+    <div class="kicker" id="kicker">02 / 03&nbsp;&nbsp;·&nbsp;&nbsp;线性变换 · LINEAR MAP</div>
+    <div class="h2" id="h2">网格被拉成<br>另一张网格</div>
+    <div class="sub" id="sub">矩阵 A 的两列，就是基向量 e₁、e₂ 被送到的新位置；整个空间的网格随之一起变形。</div>
+
+    <div class="mini" id="mini">
+      <div class="mini-label">目标矩阵 A · TARGET</div>
+      <div class="mini-row">
+        <span class="mini-eq"><span class="name">A =</span></span>
+        <div class="mini-bracket l"></div>
+        <div class="mini-nums"><span>2&nbsp;&nbsp;1</span><span>1&nbsp;&nbsp;2</span></div>
+        <div class="mini-bracket r"></div>
+      </div>
+    </div>
+
+    <div class="basis" id="basis">
+      <div class="b-label">基向量 · BASIS</div>
+      <div class="b-row"><span class="b-key b-red"></span><span class="b-text">e₁ = (1, 0)&nbsp;&nbsp;<b>→ (2, 1)</b></span></div>
+      <div class="b-row"><span class="b-key b-ink"></span><span class="b-text">e₂ = (0, 1)&nbsp;&nbsp;<b>→ (1, 2)</b></span></div>
+    </div>
+
+    <div class="det" id="det">
+      <div class="det-label">行列式 · DETERMINANT</div>
+      <div class="det-formula" id="det-formula">det A = 2·2 − 1·1 = <b>3</b></div>
+      <div class="det-area">面积放大 3 倍 · AREA ×3</div>
+    </div>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="prog-head"><span>变换进度 · p</span><b id="pval">0.00</b></div>
+    <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+    <div class="prog-note">det A(p) = 1 + 2p = <span id="dval">1.00</span></div>
+  </div>
+
+  <div class="footer" id="footer">MATRIX · 10S · 30FPS</div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var clamp = function (x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, x)); };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+  var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var easeInOut = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+  var el = function (id) { return document.getElementById(id); };
+
+  var canvas = el('diagram');
+  var ctx = canvas.getContext('2d');
+  var OX = 1240, OY = 600, UNIT = 92;
+  var CLIP = { x0: 620, y0: 220, x1: 1860, y1: 980 };
+
+  function sx(x) { return OX + x * UNIT; }
+  function sy(y) { return OY - y * UNIT; }
+  function apply(m, x, y) { return [m.a * x + m.b * y, m.c * x + m.d * y]; }
+  function matFor(p) { return { a: 1 + p, b: p, c: p, d: 1 + p }; }
+
+  var IDENT = { a: 1, b: 0, c: 0, d: 1 };
+
+  function line(m, x0, y0, x1, y1, color, width) {
+    var p0 = apply(m, x0, y0);
+    var p1 = apply(m, x1, y1);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(sx(p0[0]), sy(p0[1]));
+    ctx.lineTo(sx(p1[0]), sy(p1[1]));
+    ctx.stroke();
+  }
+
+  function drawGrid(m, color, width) {
+    var k;
+    for (k = -6; k <= 6; k += 1) line(m, k, -5, k, 5, color, width);
+    for (k = -5; k <= 5; k += 1) line(m, -6, k, 6, k, color, width);
+  }
+
+  function drawAxes(m, color, width, ticks) {
+    line(m, -6, 0, 6, 0, color, width);
+    line(m, 0, -5, 0, 5, color, width);
+    if (ticks) {
+      ctx.fillStyle = color;
+      for (var k = -6; k <= 6; k += 1) {
+        if (k === 0) continue;
+        var p = apply(m, k, 0);
+        ctx.beginPath();
+        ctx.arc(sx(p[0]), sy(p[1]), 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        var q = apply(m, 0, k);
+        if (k >= -5 && k <= 5) {
+          ctx.beginPath();
+          ctx.arc(sx(q[0]), sy(q[1]), 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function arrow(x0, y0, x1, y1, color, width) {
+    var h = 15;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    var ang = Math.atan2(y1 - y0, x1 - x0);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - h * Math.cos(ang - 0.44), y1 - h * Math.sin(ang - 0.44));
+    ctx.lineTo(x1 - h * Math.cos(ang + 0.44), y1 - h * Math.sin(ang + 0.44));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawParallelogram(p, fillAlpha, lineAlpha) {
+    var m = matFor(p);
+    var corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    ctx.beginPath();
+    for (var i = 0; i < corners.length; i += 1) {
+      var q = apply(m, corners[i][0], corners[i][1]);
+      var px = sx(q[0]), py = sy(q[1]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    if (fillAlpha > 0) {
+      ctx.fillStyle = 'rgba(194, 64, 31, ' + fillAlpha.toFixed(3) + ')';
+      ctx.fill();
+    }
+    if (lineAlpha > 0) {
+      ctx.strokeStyle = 'rgba(194, 64, 31, ' + lineAlpha.toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([9, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawLabels(p) {
+    var m = matFor(p);
+    var e1 = apply(m, 1, 0);
+    var e2 = apply(m, 0, 1);
+    ctx.font = '500 18px "SF Mono", Menlo, Consolas, monospace';
+    ctx.fillStyle = 'rgba(194, 64, 31, ' + (0.9 * seg(p, 0.2, 0.55)).toFixed(3) + ')';
+    ctx.fillText('A e1', sx(e1[0]) + 12, sy(e1[1]) + 26);
+    ctx.fillStyle = 'rgba(20, 17, 14, ' + (0.75 * seg(p, 0.2, 0.55)).toFixed(3) + ')';
+    ctx.fillText('A e2', sx(e2[0]) + 14, sy(e2[1]) - 14);
+  }
+
+  function render(t) {
+    ctx.clearRect(0, 0, 1920, 1080);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(CLIP.x0, CLIP.y0, CLIP.x1 - CLIP.x0, CLIP.y1 - CLIP.y0);
+    ctx.clip();
+
+    /* 原始单位网格（静） */
+    drawGrid(IDENT, 'rgba(20, 17, 14, 0.13)', 1);
+    drawAxes(IDENT, 'rgba(20, 17, 14, 0.28)', 1.6, true);
+
+    var p = easeInOut(seg(t, 0.55, 3.15));
+
+    /* 变换过程的残影 */
+    var ghosts = [1 / 3, 2 / 3];
+    for (var g = 0; g < ghosts.length; g += 1) {
+      var alpha = 0.2 * Math.max(0, 1 - Math.abs(p - ghosts[g]) * 2.8);
+      if (alpha > 0.004) drawGrid(matFor(ghosts[g]), 'rgba(20, 17, 14, ' + alpha.toFixed(3) + ')', 1);
+    }
+
+    /* 当前变换后的网格 */
+    var m = matFor(p);
+    drawGrid(m, 'rgba(20, 17, 14, 0.52)', 1.4);
+    drawAxes(m, 'rgba(20, 17, 14, 0.62)', 1.8, false);
+
+    /* 被变换的单位正方形 */
+    var par = easeOut(seg(t, 2.3, 3.3));
+    drawParallelogram(p, 0.1 * par, 0.62 * par);
+
+    /* 原始基向量（浅）→ 新基向量（重） */
+    var ghostA = 0.32 * easeOut(seg(t, 0.4, 1.2));
+    arrow(sx(0), sy(0), sx(1), sy(0), 'rgba(20, 17, 14, ' + ghostA.toFixed(3) + ')', 1.6);
+    arrow(sx(0), sy(0), sx(0), sy(1), 'rgba(20, 17, 14, ' + ghostA.toFixed(3) + ')', 1.6);
+
+    var e1 = apply(m, 1, 0);
+    var e2 = apply(m, 0, 1);
+    arrow(sx(0), sy(0), sx(e1[0]), sy(e1[1]), '#c2401f', 5);
+    arrow(sx(0), sy(0), sx(e2[0]), sy(e2[1]), 'rgba(20, 17, 14, 0.92)', 4);
+    drawLabels(p);
+
+    ctx.restore();
+
+    /* —— 左侧文字 —— */
+    el('kicker').style.opacity = (0.9 * easeOut(seg(t, 0.0, 0.6))).toFixed(3);
+    var h2p = easeOut(seg(t, 0.0, 0.85));
+    el('h2').style.opacity = (0.9 + 0.1 * h2p).toFixed(3);
+    el('h2').style.transform = 'translateY(' + (22 * (1 - h2p)).toFixed(2) + 'px)';
+    var subp = easeOut(seg(t, 0.2, 1.05));
+    el('sub').style.opacity = subp.toFixed(3);
+    el('sub').style.transform = 'translateY(' + (10 * (1 - subp)).toFixed(2) + 'px)';
+    var minip = easeOut(seg(t, 0.4, 1.2));
+    el('mini').style.opacity = minip.toFixed(3);
+    var basisp = easeOut(seg(t, 0.9, 1.8));
+    el('basis').style.opacity = basisp.toFixed(3);
+    var detp = easeOut(seg(t, 2.0, 2.85));
+    el('det').style.opacity = detp.toFixed(3);
+    el('det').style.transform = 'translateY(' + (12 * (1 - detp)).toFixed(2) + 'px)';
+
+    el('progress').style.opacity = easeOut(seg(t, 0.8, 1.6)).toFixed(3);
+    el('pval').textContent = p.toFixed(2);
+    el('pfill').style.width = (p * 100).toFixed(2) + '%';
+    el('dval').textContent = (1 + 2 * p).toFixed(2);
+
+    el('footer').style.opacity = (0.9 * easeOut(seg(t, 2.2, 3.0))).toFixed(3);
+  }
+
+  window.render = render;
+  window.__ready = true;
+  window.__audit = function () {
+    var ids = ['kicker', 'h2', 'sub', 'det-formula', 'pval'];
+    var texts = [], boxes = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      var node = el(ids[i]);
+      var rect = node.getBoundingClientRect();
+      texts.push((node.textContent || '').trim());
+      boxes.push({ x: rect.x, y: rect.y, w: rect.width, h: rect.height });
+    }
+    return { scene: 'grid', duration: 5, texts: texts, boxes: boxes };
+  };
+  render(0);
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>sky-blue · 01 title</title>
+<style>
+  :root {
+    --ink: #f2f0e9;
+    --ink-dim: rgba(242, 240, 233, 0.74);
+    --ink-faint: rgba(242, 240, 233, 0.44);
+    --line: rgba(242, 240, 233, 0.17);
+    --sun: #f5c27a;
+    --blue: #7fb2ff;
+    --warm: #e8a15d;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #03060d; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  /* 夜空：从近黑到地平线暖光 */
+  .sky {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(1100px 640px at 77.5% 71%, rgba(245, 194, 122, 0.22), rgba(245, 194, 122, 0) 64%),
+      radial-gradient(1600px 900px at 30% 8%, rgba(38, 78, 134, 0.55), rgba(38, 78, 134, 0) 70%),
+      linear-gradient(180deg,
+        #03060d 0%,
+        #06101f 22%,
+        #0a2140 42%,
+        #13355a 56%,
+        #2b587f 67%,
+        #5d88a6 72.4%,
+        #a9b2ab 73.6%,
+        #d9b489 74%,
+        #2a2622 74.15%,
+        #0b0b0d 80%,
+        #050608 100%);
+  }
+  .haze {
+    position: absolute; left: 0; right: 0; top: 58%; height: 17%;
+    background: linear-gradient(180deg, rgba(150, 186, 210, 0) 0%, rgba(150, 186, 210, 0.10) 62%, rgba(214, 186, 148, 0.22) 100%);
+  }
+  .glow {
+    position: absolute; left: 1080px; top: 380px; width: 820px; height: 820px;
+    background: radial-gradient(circle at 50% 50%, rgba(245, 194, 122, 0.42), rgba(245, 194, 122, 0.12) 38%, rgba(245, 194, 122, 0) 68%);
+    filter: blur(2px);
+  }
+  .sun {
+    position: absolute; left: 1420px; top: 706px; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle at 44% 38%, #fff3d6 0%, #f7cd8e 42%, #eeaf63 78%, #d98f45 100%);
+    box-shadow: 0 0 60px 18px rgba(245, 194, 122, 0.55), 0 0 180px 70px rgba(239, 159, 84, 0.28);
+  }
+  .horizon {
+    position: absolute; left: 128px; top: 799px; width: 1664px; height: 1px;
+    background: linear-gradient(90deg, rgba(242, 240, 233, 0), rgba(242, 240, 233, 0.52) 22%, rgba(242, 240, 233, 0.52) 78%, rgba(242, 240, 233, 0));
+    transform-origin: left center;
+  }
+  .horizon-warm {
+    position: absolute; left: 1080px; top: 796px; width: 760px; height: 7px;
+    background: radial-gradient(ellipse at 55% 50%, rgba(245, 194, 122, 0.5), rgba(245, 194, 122, 0) 70%);
+    filter: blur(2px);
+  }
+  .sun-label {
+    position: absolute; left: 1582px; top: 668px; font: 500 17px/1 var(--mono);
+    letter-spacing: 0.18em; color: rgba(245, 194, 122, 0.8);
+  }
+  .sun-label::before {
+    content: ""; position: absolute; left: -78px; top: 8px; width: 66px; height: 1px;
+    background: linear-gradient(90deg, rgba(245, 194, 122, 0), rgba(245, 194, 122, 0.65));
+  }
+  /* 标题排版 */
+  .type { position: absolute; left: 128px; top: 196px; }
+  .kicker {
+    font: 500 19px/1 var(--mono); letter-spacing: 0.3em; color: var(--ink-faint);
+    margin-bottom: 34px;
+  }
+  .l1, .l2 { font-family: var(--serif); font-weight: 600; color: var(--ink); line-height: 0.94; white-space: nowrap; }
+  .l1 { font-size: 232px; letter-spacing: 0.015em; }
+  .l2 { font-size: 132px; letter-spacing: 0.055em; margin-top: 26px; color: rgba(242, 240, 233, 0.97); }
+  .l2 em { font-style: normal; color: var(--blue); }
+  .rule { width: 372px; height: 1px; background: var(--line); margin-top: 58px; transform-origin: left center; }
+  .sub {
+    margin-top: 30px; font: 400 29px/1.7 var(--sans); letter-spacing: 0.04em;
+    color: var(--ink-dim);
+  }
+
+  /* 光谱标尺 */
+  .ruler { position: absolute; left: 128px; bottom: 92px; width: 660px; }
+  .ruler-title {
+    font: 500 15px/1 var(--mono); letter-spacing: 0.26em; color: var(--ink-faint); margin-bottom: 20px;
+  }
+  .spectrum {
+    position: relative; height: 10px; width: 100%;
+    background: linear-gradient(90deg,
+      #3f5fd0 0%, #4c7df0 12%, #6fa8ff 26%, #9ec9ff 40%,
+      #cfe0dc 52%, #f2d18a 66%, #e8a15d 80%, #c25b3a 93%, #8e2f1e 100%);
+  }
+  .spectrum::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(242, 240, 233, 0.32), rgba(242, 240, 233, 0) 55%);
+  }
+  .ticks { position: relative; height: 26px; }
+  .tick { position: absolute; top: -6px; width: 1px; height: 8px; background: rgba(242, 240, 233, 0.3); }
+  .tick-major { top: -9px; height: 14px; background: rgba(242, 240, 233, 0.55); }
+  .tick-label {
+    position: absolute; top: 12px; transform: translateX(-50%); white-space: nowrap;
+    font: 400 14px/1 var(--mono); letter-spacing: 0.08em; color: var(--ink-faint);
+  }
+  .marker {
+    position: absolute; top: -3px; width: 3px; height: 16px; transform: translateX(-50%);
+  }
+  .marker-label {
+    position: absolute; top: 22px; transform: translateX(-50%); white-space: nowrap;
+    font: 500 14px/1 var(--mono); letter-spacing: 0.1em;
+  }
+  .footer {
+    position: absolute; right: 128px; bottom: 62px;
+    font: 500 15px/1 var(--mono); letter-spacing: 0.22em; color: rgba(242, 240, 233, 0.34);
+  }
+  #grain {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0.055; mix-blend-mode: soft-light; pointer-events: none;
+  }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 44%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.52) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sky"></div>
+  <div class="haze"></div>
+  <div class="glow" id="glow"></div>
+  <div class="sun"></div>
+  <div class="horizon-warm" id="horizon-warm"></div>
+  <div class="horizon" id="horizon"></div>
+  <div class="sun-label" id="sun-label">SUN · 太阳 · 地平线 6°</div>
+
+  <div class="type">
+    <div class="kicker" id="kicker">01 / 03&nbsp;&nbsp;·&nbsp;&nbsp;RAYLEIGH SCATTERING</div>
+    <div class="l1" id="l1">天空</div>
+    <div class="l2" id="l2">为什么是<em>蓝</em>的</div>
+    <div class="rule" id="rule"></div>
+    <div class="sub" id="sub">一束白光穿过大气，被分子重新分配了方向。</div>
+  </div>
+
+  <div class="ruler" id="ruler">
+    <div class="ruler-title" id="ruler-title">可见光谱 · VISIBLE SPECTRUM</div>
+    <div class="spectrum" id="spectrum"></div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+
+  <div class="footer" id="footer">SKY-BLUE · 15S · WHY THE SKY IS BLUE</div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var clamp = function (x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, x)); };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+  var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var easeInOut = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+  var el = function (id) { return document.getElementById(id); };
+
+  var glow = el('glow');
+  var horizon = el('horizon');
+  var horizonWarm = el('horizon-warm');
+  var sunLabel = el('sun-label');
+  var kicker = el('kicker');
+  var l1 = el('l1');
+  var l2 = el('l2');
+  var rule = el('rule');
+  var sub = el('sub');
+  var spectrum = el('spectrum');
+  var rulerTitle = el('ruler-title');
+  var footer = el('footer');
+
+  /* ---- 光谱标尺：400–700nm，刻度由数据生成 ---- */
+  var ticks = el('ticks');
+  var tickData = [];
+  for (var nm = 400; nm <= 700; nm += 25) {
+    var pct = (nm - 400) / 300;
+    var major = nm % 100 === 0;
+    var tick = document.createElement('div');
+    tick.className = 'tick' + (major ? ' tick-major' : '');
+    tick.style.left = (pct * 100) + '%';
+    ticks.appendChild(tick);
+    tickData.push({ node: tick, at: 1.18 + tickData.length * 0.045 });
+    if (nm % 100 === 0) {
+      var label = document.createElement('div');
+      label.className = 'tick-label';
+      label.style.left = (pct * 100) + '%';
+      label.textContent = nm + ' nm';
+      ticks.appendChild(label);
+      tickData.push({ node: label, at: 1.24 + tickData.length * 0.045 });
+    }
+  }
+
+  var markers = [
+    { nm: 450, color: '#7fb2ff', text: '450 nm' },
+    { nm: 650, color: '#e8a15d', text: '650 nm' }
+  ];
+  var markerEls = markers.map(function (m) {
+    var holder = document.createElement('div');
+    holder.className = 'marker';
+    holder.style.left = ((m.nm - 400) / 300 * 100) + '%';
+    holder.style.background = m.color;
+    holder.style.opacity = '0';
+    ticks.appendChild(holder);
+    var label = document.createElement('div');
+    label.className = 'marker-label';
+    label.style.left = ((m.nm - 400) / 300 * 100) + '%';
+    label.style.color = m.color;
+    label.textContent = m.text;
+    label.style.opacity = '0';
+    ticks.appendChild(label);
+    return { holder: holder, label: label, color: m.color };
+  });
+
+  /* ---- 静态胶片颗粒：种子 LCG，每次运行一致 ---- */
+  (function grain() {
+    var canvas = el('grain');
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    var img = ctx.createImageData(w, h);
+    var seed = 20261205;
+    var next = function () {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (var p = 0; p < img.data.length; p += 4) {
+      var v = Math.floor(next() * 255);
+      img.data[p] = v;
+      img.data[p + 1] = v;
+      img.data[p + 2] = v;
+      img.data[p + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }());
+
+  function render(t) {
+    var breathe = 0.5 + 0.07 * Math.sin(t * 1.15) + 0.05 * Math.sin(t * 2.4 + 0.7);
+    glow.style.opacity = breathe.toFixed(3);
+
+    horizon.style.transform = 'scaleX(' + easeOut(seg(t, 0.15, 1.55)).toFixed(4) + ')';
+    horizonWarm.style.opacity = (0.35 + 0.65 * easeOut(seg(t, 0.3, 1.7))).toFixed(3);
+
+    kicker.style.opacity = (0.9 * easeOut(seg(t, 0.05, 0.75))).toFixed(3);
+
+    var p1 = easeOut(seg(t, 0.04, 1.05));
+    l1.style.opacity = (0.9 + 0.1 * p1).toFixed(3);
+    l1.style.transform = 'translateY(' + (22 * (1 - p1)).toFixed(2) + 'px)';
+
+    var p2 = easeOut(seg(t, 0.2, 1.32));
+    l2.style.opacity = (0.86 + 0.14 * p2).toFixed(3);
+    l2.style.transform = 'translateY(' + (26 * (1 - p2)).toFixed(2) + 'px) translateX(' + (-14 * (1 - p2)).toFixed(2) + 'px)';
+
+    rule.style.transform = 'scaleX(' + easeOut(seg(t, 0.82, 1.7)).toFixed(4) + ')';
+
+    var p3 = easeOut(seg(t, 1.02, 1.85));
+    sub.style.opacity = p3.toFixed(3);
+    sub.style.transform = 'translateY(' + (12 * (1 - p3)).toFixed(2) + 'px)';
+
+    sunLabel.style.opacity = (0.78 * easeOut(seg(t, 1.6, 2.4))).toFixed(3);
+
+    rulerTitle.style.opacity = (0.85 * easeOut(seg(t, 1.1, 1.9))).toFixed(3);
+    spectrum.style.opacity = (0.86 * easeOut(seg(t, 1.15, 2.05))).toFixed(3);
+    for (var i = 0; i < tickData.length; i += 1) {
+      tickData[i].node.style.opacity = easeOut(seg(t, tickData[i].at, tickData[i].at + 0.35)).toFixed(3);
+    }
+    for (var m = 0; m < markerEls.length; m += 1) {
+      var appear = easeOut(seg(t, 1.95 + m * 0.18, 2.5 + m * 0.18));
+      markerEls[m].holder.style.opacity = appear.toFixed(3);
+      markerEls[m].label.style.opacity = (0.9 * appear).toFixed(3);
+      var pulse = 1 + 0.18 * Math.sin(t * 2.1 + m * 1.7);
+      markerEls[m].holder.style.transform = 'translateX(-50%) scaleY(' + pulse.toFixed(3) + ')';
+    }
+
+    footer.style.opacity = (0.62 * easeOut(seg(t, 1.9, 2.7))).toFixed(3);
+  }
+
+  window.render = render;
+  window.__ready = true;
+  window.__audit = function () {
+    var items = [kicker, l1, l2, sub, footer];
+    var texts = [];
+    var boxes = [];
+    for (var i = 0; i < items.length; i += 1) {
+      var node = items[i];
+      var rect = node.getBoundingClientRect();
+      texts.push((node.textContent || '').trim());
+      boxes.push({ x: rect.x, y: rect.y, w: rect.width, h: rect.height });
+    }
+    return { scene: 'title', duration: 4, texts: texts, boxes: boxes };
+  };
+  render(0);
+}());
+</script>
+</body>
+</html>

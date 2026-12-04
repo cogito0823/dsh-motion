@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>sky-blue · 02 scatter</title>
+<style>
+  :root {
+    --ink: #f2f0e9;
+    --ink-dim: rgba(242, 240, 233, 0.72);
+    --ink-faint: rgba(242, 240, 233, 0.42);
+    --line: rgba(242, 240, 233, 0.14);
+    --blue: #7fb2ff;
+    --warm: #e8a15d;
+    --sun: #f5c27a;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #04070f; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 620px at 4% 50%, rgba(245, 194, 122, 0.20), rgba(245, 194, 122, 0) 62%),
+      radial-gradient(1800px 1000px at 62% 120%, rgba(90, 142, 189, 0.28), rgba(90, 142, 189, 0) 70%),
+      linear-gradient(180deg, #04070f 0%, #06101f 16%, #081a30 34%, #0b2440 52%, #103451 70%, #16425f 84%, #081521 94%, #04080e 100%);
+  }
+  #diagram { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+  .hairline { position: absolute; left: 128px; right: 128px; height: 1px; background: var(--line); }
+  .hairline.top { top: 330px; }
+  .hairline.bottom { top: 800px; }
+
+  .type { position: absolute; left: 128px; top: 108px; }
+  .kicker { font: 500 18px/1 var(--mono); letter-spacing: 0.28em; color: var(--ink-faint); margin-bottom: 30px; }
+  .h2 { font-family: var(--serif); font-weight: 600; font-size: 86px; letter-spacing: 0.03em; color: var(--ink); line-height: 1; white-space: nowrap; }
+  .h2 em { font-style: normal; color: var(--blue); }
+  .sub { margin-top: 26px; font: 400 27px/1.7 var(--sans); letter-spacing: 0.035em; color: var(--ink-dim); width: 1080px; }
+
+  .label { position: absolute; font: 500 17px/1.2 var(--mono); letter-spacing: 0.16em; color: var(--ink-faint); white-space: nowrap; }
+  .lab-white { left: 214px; top: 472px; color: rgba(255, 240, 210, 0.82); }
+  .lab-blue { left: 1010px; top: 350px; color: rgba(127, 178, 255, 0.85); }
+  .lab-red { left: 1494px; top: 640px; color: rgba(232, 161, 93, 0.82); }
+  .lab-mol { left: 604px; top: 664px; color: var(--ink-faint); }
+  .lab-mol::before {
+    content: ""; position: absolute; left: 56px; bottom: 100%; width: 1px; height: 100px;
+    background: linear-gradient(180deg, rgba(242, 240, 233, 0.32), rgba(242, 240, 233, 0.04));
+  }
+  .lab-mol::after {
+    content: ""; position: absolute; left: 52px; bottom: calc(100% + 98px);
+    width: 9px; height: 9px; border: 1px solid rgba(242, 240, 233, 0.5); border-radius: 50%;
+  }
+
+  .formula-block { position: absolute; left: 128px; top: 828px; }
+  .f-label { font: 500 15px/1 var(--mono); letter-spacing: 0.26em; color: var(--ink-faint); }
+  .formula {
+    margin-top: 16px; font-family: Georgia, "Times New Roman", var(--serif);
+    font-style: italic; font-size: 108px; line-height: 1; color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .formula .op { color: var(--warm); font-style: normal; margin: 0 6px; }
+  .formula sup { font-size: 0.52em; vertical-align: 0.62em; }
+  .f-note { margin-top: 18px; font: 400 21px/1.6 var(--sans); color: var(--ink-dim); letter-spacing: 0.03em; width: 760px; }
+  .ratio {
+    margin-top: 14px; font: 500 20px/1 var(--mono); letter-spacing: 0.1em; color: var(--ink-dim);
+  }
+  .ratio .b { color: var(--blue); }
+  .ratio .w { color: var(--warm); }
+  .ratio .x { color: var(--ink); }
+
+  .legend { position: absolute; right: 128px; top: 828px; width: 620px; }
+  .lg-row { display: flex; align-items: flex-start; gap: 22px; margin-bottom: 22px; }
+  .lg-swatch { margin-top: 9px; width: 54px; height: 2px; flex: 0 0 54px; position: relative; }
+  .lg-swatch::after { content: ""; position: absolute; left: 0; top: -4px; width: 2px; height: 10px; background: currentColor; }
+  .lg-swatch::before { content: ""; position: absolute; right: 0; top: -4px; width: 2px; height: 10px; background: currentColor; }
+  .lg-blue { background: var(--blue); color: var(--blue); }
+  .lg-warm { background: var(--warm); color: var(--warm); }
+  .lg-text { font: 400 20px/1.5 var(--sans); letter-spacing: 0.04em; color: var(--ink-dim); }
+  .lg-text b { font-family: var(--mono); font-weight: 500; letter-spacing: 0.1em; color: var(--ink); }
+  .lg-foot { margin-top: 8px; font: 400 17px/1.7 var(--mono); letter-spacing: 0.06em; color: var(--ink-faint); }
+
+  .footer { position: absolute; right: 128px; bottom: 54px; font: 500 15px/1 var(--mono); letter-spacing: 0.22em; color: rgba(242, 240, 233, 0.3); }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.055; mix-blend-mode: soft-light; pointer-events: none; }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 44%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <canvas id="diagram" width="1920" height="1080"></canvas>
+  <div class="hairline top" id="hair-top"></div>
+  <div class="hairline bottom" id="hair-bottom"></div>
+
+  <div class="type">
+    <div class="kicker" id="kicker">02 / 03&nbsp;&nbsp;·&nbsp;&nbsp;瑞利散射 · RAYLEIGH SCATTERING</div>
+    <div class="h2" id="h2">波长越短，<em>散射</em>越强</div>
+    <div class="sub" id="sub">空气分子把短波蓝光散射到四面八方；长波红光更多直接穿过大气。</div>
+  </div>
+
+  <div class="label lab-white" id="lab-white">白光 · SUNLIGHT</div>
+  <div class="label lab-blue" id="lab-blue">蓝光 · 被散射到四面八方</div>
+  <div class="label lab-red" id="lab-red">红光 · 更多直接穿透</div>
+  <div class="label lab-mol" id="lab-mol">大气分子</div>
+
+  <div class="formula-block">
+    <div class="f-label" id="f-label">散射强度 · SCATTERING INTENSITY</div>
+    <div class="formula" id="formula">I&nbsp;<span class="op">∝</span>&nbsp;1 / λ<sup>4</sup></div>
+    <div class="f-note" id="f-note">波长越短，被分子散射的强度越高。蓝光约 450 nm，红光约 650 nm。</div>
+    <div class="ratio"><span class="b">450 nm</span>&nbsp;/&nbsp;<span class="w">650 nm</span>&nbsp;→&nbsp;<span class="x" id="ratio">1.0×</span></div>
+  </div>
+
+  <div class="legend" id="legend">
+    <div class="lg-row"><span class="lg-swatch lg-blue"></span><div class="lg-text"><b>450 nm</b> 蓝光 · 强散射，铺满天空</div></div>
+    <div class="lg-row"><span class="lg-swatch lg-warm"></span><div class="lg-text"><b>650 nm</b> 红光 · 弱散射，穿过大气</div></div>
+    <div class="lg-foot">同一束阳光 · 两种命运</div>
+  </div>
+
+  <div class="footer" id="footer">02 / 03 · SKY-BLUE · 15S</div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var clamp = function (x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, x)); };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+  var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var easeInOut = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+  var fract = function (x) { return x - Math.floor(x); };
+  var el = function (id) { return document.getElementById(id); };
+
+  var canvas = el('diagram');
+  var ctx = canvas.getContext('2d');
+  var W = 1920, H = 1080;
+  var BEAM_Y = 540;
+  var BEAM_X0 = 112;
+  var BEAM_X1 = 1772;
+  var SUN_X = 96;
+  var SUN_Y = 540;
+
+  /* ---- 预计算所有确定性粒子/分子位置（无随机） ---- */
+  var dust = [];
+  for (var d = 0; d < 120; d += 1) {
+    dust.push({
+      x: 40 + ((d * 263) % 1820),
+      y: 96 + ((d * 157) % 880),
+      r: 0.9 + ((d * 41) % 10) * 0.14,
+      a: 0.05 + ((d * 53) % 100) * 0.0016
+    });
+  }
+
+  var molecules = [];
+  for (var m = 0; m < 13; m += 1) {
+    molecules.push({
+      x: 306 + m * 112 + ((m * 37) % 29),
+      y: BEAM_Y + ((m * 53) % 46) - 23,
+      phase: m * 0.77,
+      at: 0.55 + m * 0.05
+    });
+  }
+
+  var particles = [];
+  for (var s = 0; s < 26; s += 1) {
+    particles.push({ off: (s * 71) % 1000 / 1000, speed: 0.32 + ((s * 29) % 100) / 260 });
+  }
+
+  /* ---- 静态胶片颗粒：种子 LCG ---- */
+  (function grain() {
+    var g = el('grain');
+    var gx = g.getContext('2d');
+    var w = g.width, h = g.height;
+    var img = gx.createImageData(w, h);
+    var seed = 20261205;
+    var next = function () {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (var p = 0; p < img.data.length; p += 4) {
+      var v = Math.floor(next() * 255);
+      img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v; img.data[p + 3] = 255;
+    }
+    gx.putImageData(img, 0, 0);
+  }());
+
+  function drawDust(t) {
+    var show = easeOut(seg(t, 0.0, 1.2));
+    for (var i = 0; i < dust.length; i += 1) {
+      var p = dust[i];
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(206, 224, 240, ' + (p.a * show).toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawSun(t) {
+    var show = easeOut(seg(t, 0.0, 0.9));
+    var pulse = 1 + 0.04 * Math.sin(t * 1.3);
+    var r = 330 * pulse;
+    var glow = ctx.createRadialGradient(SUN_X, SUN_Y, 0, SUN_X, SUN_Y, r);
+    glow.addColorStop(0, 'rgba(255, 248, 228, ' + (0.95 * show).toFixed(3) + ')');
+    glow.addColorStop(0.12, 'rgba(255, 226, 178, ' + (0.62 * show).toFixed(3) + ')');
+    glow.addColorStop(0.36, 'rgba(245, 194, 122, ' + (0.22 * show).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(245, 194, 122, 0)');
+    ctx.save();
+    ctx.translate(SUN_X, SUN_Y);
+    ctx.scale(2.1, 0.92);
+    ctx.translate(-SUN_X, -SUN_Y);
+    ctx.fillStyle = glow;
+    ctx.fillRect(SUN_X - r - 40, SUN_Y - r - 40, (r + 40) * 2, (r + 40) * 2);
+    ctx.restore();
+  }
+
+  function drawBeam(t) {
+    var progress = easeInOut(seg(t, 0.25, 1.55));
+    if (progress <= 0) return;
+    var x1 = BEAM_X0 + (BEAM_X1 - BEAM_X0) * progress;
+    var grad = ctx.createLinearGradient(BEAM_X0, 0, BEAM_X1, 0);
+    grad.addColorStop(0, 'rgba(255, 249, 233, 0.96)');
+    grad.addColorStop(0.55, 'rgba(255, 241, 214, 0.9)');
+    grad.addColorStop(0.82, 'rgba(255, 228, 186, 0.86)');
+    grad.addColorStop(1, 'rgba(244, 190, 128, 0.9)');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 236, 200, 0.85)';
+    ctx.shadowBlur = 30;
+    ctx.fillStyle = grad;
+    ctx.fillRect(BEAM_X0, BEAM_Y - 2.2, x1 - BEAM_X0, 4.4);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255, 251, 240, 0.95)';
+    ctx.fillRect(BEAM_X0, BEAM_Y - 1, x1 - BEAM_X0, 2);
+
+    if (progress < 1) {
+      var head = ctx.createRadialGradient(x1, BEAM_Y, 0, x1, BEAM_Y, 30);
+      head.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
+      head.addColorStop(1, 'rgba(255, 252, 240, 0)');
+      ctx.fillStyle = head;
+      ctx.beginPath();
+      ctx.arc(x1, BEAM_Y, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 光束里移动的光点 */
+    if (progress > 0.12) {
+      for (var i = 0; i < particles.length; i += 1) {
+        var p = particles[i];
+        var px = BEAM_X0 + (x1 - BEAM_X0) * fract(p.off + t * p.speed);
+        var a = 0.55 * easeOut(seg(t, 0.4, 1.2));
+        ctx.fillStyle = 'rgba(255, 250, 236, ' + a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(px, BEAM_Y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawMolecules(t) {
+    for (var i = 0; i < molecules.length; i += 1) {
+      var mol = molecules[i];
+      var show = easeOut(seg(t, mol.at, mol.at + 0.4));
+      if (show <= 0) continue;
+      var r = 10 + 0.6 * Math.sin(t * 1.6 + mol.phase);
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(214, 231, 246, ' + (0.5 * show).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.arc(mol.x, mol.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(236, 245, 255, ' + (0.8 * show).toFixed(3) + ')';
+      ctx.arc(mol.x, mol.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawScatter(t) {
+    var directions = 9;
+    for (var i = 0; i < molecules.length; i += 1) {
+      var mol = molecules[i];
+      var grow = easeOut(seg(t, 1.0 + i * 0.055, 1.85 + i * 0.055));
+      if (grow <= 0) continue;
+
+      /* 短波蓝光：远、亮、四面八方 */
+      for (var k = 0; k < directions; k += 1) {
+        var angle = (k / directions) * Math.PI * 2 + mol.phase;
+        var wob = 0.62 + 0.38 * fract(k * 0.37 + i * 0.61);
+        var len = 168 * wob * grow;
+        var alpha = 0.52 * grow * (0.55 + 0.45 * wob);
+        var x2 = mol.x + Math.cos(angle) * (len + 12);
+        var y2 = mol.y + Math.sin(angle) * (len + 12);
+        var ray = ctx.createLinearGradient(mol.x, mol.y, x2, y2);
+        ray.addColorStop(0, 'rgba(127, 178, 255, ' + alpha.toFixed(3) + ')');
+        ray.addColorStop(0.75, 'rgba(127, 178, 255, ' + (alpha * 0.5).toFixed(3) + ')');
+        ray.addColorStop(1, 'rgba(127, 178, 255, 0)');
+        ctx.strokeStyle = ray;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mol.x + Math.cos(angle) * 13, mol.y + Math.sin(angle) * 13);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        if (grow > 0.55) {
+          var tp = fract(t * 0.55 + i * 0.13 + k * 0.17);
+          var px = mol.x + Math.cos(angle) * (14 + tp * len);
+          var py = mol.y + Math.sin(angle) * (14 + tp * len);
+          ctx.fillStyle = 'rgba(196, 221, 255, ' + (0.7 * grow * (1 - tp)).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(px, py, 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* 长波红光：近、暗、弱散射 */
+      var redGrow = easeOut(seg(t, 1.5 + i * 0.055, 2.35 + i * 0.055));
+      if (redGrow > 0) {
+        for (var r = 0; r < 5; r += 1) {
+          var ra = (r / 5) * Math.PI * 2 + mol.phase + 0.4;
+          var rlen = 54 * (0.7 + 0.3 * fract(r * 0.53 + i * 0.29)) * redGrow;
+          ctx.strokeStyle = 'rgba(232, 161, 93, ' + (0.26 * redGrow).toFixed(3) + ')';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(mol.x + Math.cos(ra) * 13, mol.y + Math.sin(ra) * 13);
+          ctx.lineTo(mol.x + Math.cos(ra) * (rlen + 13), mol.y + Math.sin(ra) * (rlen + 13));
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawTransmit(t) {
+    var show = easeOut(seg(t, 2.9, 4.1));
+    if (show <= 0) return;
+    var tx0 = 1500;
+    var grad = ctx.createLinearGradient(tx0, 0, W, 0);
+    grad.addColorStop(0, 'rgba(244, 190, 128, 0)');
+    grad.addColorStop(0.5, 'rgba(244, 190, 128, ' + (0.5 * show).toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(240, 156, 96, ' + (0.62 * show).toFixed(3) + ')');
+    ctx.save();
+    ctx.shadowColor = 'rgba(240, 168, 106, 0.7)';
+    ctx.shadowBlur = 26;
+    ctx.fillStyle = grad;
+    ctx.fillRect(tx0, BEAM_Y - 2, W - tx0, 4);
+    ctx.restore();
+  }
+
+  function render(t) {
+    ctx.clearRect(0, 0, W, H);
+    drawDust(t);
+    drawSun(t);
+    drawBeam(t);
+    drawMolecules(t);
+    drawScatter(t);
+    drawTransmit(t);
+
+    var intro = easeOut(seg(t, 0.0, 0.9));
+    el('kicker').style.opacity = (0.9 * intro).toFixed(3);
+    var h = easeOut(seg(t, 0.0, 1.0));
+    el('h2').style.opacity = (0.55 + 0.45 * h).toFixed(3);
+    el('h2').style.transform = 'translateY(' + (20 * (1 - h)).toFixed(2) + 'px)';
+    var sub = easeOut(seg(t, 0.5, 1.4));
+    el('sub').style.opacity = sub.toFixed(3);
+    el('sub').style.transform = 'translateY(' + (10 * (1 - sub)).toFixed(2) + 'px)';
+
+    el('hair-top').style.opacity = (0.9 * easeOut(seg(t, 0.6, 1.5))).toFixed(3);
+    el('hair-bottom').style.opacity = (0.9 * easeOut(seg(t, 0.9, 1.8))).toFixed(3);
+
+    el('lab-white').style.opacity = easeOut(seg(t, 0.55, 1.15)).toFixed(3);
+    el('lab-mol').style.opacity = easeOut(seg(t, 0.9, 1.5)).toFixed(3);
+    el('lab-blue').style.opacity = easeOut(seg(t, 1.7, 2.4)).toFixed(3);
+    el('lab-red').style.opacity = easeOut(seg(t, 3.0, 3.8)).toFixed(3);
+
+    var f = easeOut(seg(t, 2.0, 2.9));
+    el('f-label').style.opacity = (0.9 * f).toFixed(3);
+    el('formula').style.opacity = f.toFixed(3);
+    el('formula').style.transform = 'translateY(' + (16 * (1 - f)).toFixed(2) + 'px)';
+    var fn = easeOut(seg(t, 2.4, 3.2));
+    el('f-note').style.opacity = fn.toFixed(3);
+    var ratio = 1 + 3.353 * easeInOut(seg(t, 2.8, 4.3));
+    el('ratio').textContent = ratio.toFixed(1) + '×';
+
+    var lg = easeOut(seg(t, 2.2, 3.0));
+    el('legend').style.opacity = lg.toFixed(3);
+    el('legend').style.transform = 'translateY(' + (12 * (1 - lg)).toFixed(2) + 'px)';
+
+    el('footer').style.opacity = (0.6 * easeOut(seg(t, 3.2, 4.0))).toFixed(3);
+  }
+
+  window.render = render;
+  window.__ready = true;
+  window.__audit = function () {
+    var ids = ['h2', 'sub', 'formula', 'f-note', 'ratio'];
+    var texts = [], boxes = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      var node = el(ids[i]);
+      var rect = node.getBoundingClientRect();
+      texts.push((node.textContent || '').trim());
+      boxes.push({ x: rect.x, y: rect.y, w: rect.width, h: rect.height });
+    }
+    return { scene: 'scatter', duration: 6, texts: texts, boxes: boxes };
+  };
+  render(0);
+}());
+</script>
+</body>
+</html>

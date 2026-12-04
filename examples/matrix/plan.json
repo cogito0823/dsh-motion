@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "duration": 10,
+  "fps": 30,
+  "aspect": "16:9",
+  "scenes": [
+    { "id": "title", "role": "title", "start": 0, "duration": 3 },
+    { "id": "grid", "role": "proof", "start": 3, "duration": 5 },
+    { "id": "close", "role": "close", "start": 8, "duration": 2 }
+  ]
+}

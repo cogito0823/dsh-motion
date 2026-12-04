@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>matrix · 01 title</title>
+<style>
+  :root {
+    --paper: #efeae0;
+    --paper-deep: #e6e0d3;
+    --ink: #14110e;
+    --ink-dim: #4a4238;
+    --ink-faint: #8a8172;
+    --red: #c2401f;
+    --grid: rgba(20, 17, 14, 0.055);
+    --grid-major: rgba(20, 17, 14, 0.11);
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1200px 800px at 30% 18%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+      linear-gradient(168deg, var(--paper) 0%, #ece6da 58%, var(--paper-deep) 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, rgba(0, 0, 0, 0) 1px 48px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, rgba(0, 0, 0, 0) 1px 48px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, rgba(0, 0, 0, 0) 1px 240px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, rgba(0, 0, 0, 0) 1px 240px);
+  }
+  .crop { position: absolute; width: 30px; height: 30px; border-color: rgba(20, 17, 14, 0.42); border-style: solid; }
+  .crop.tl { left: 62px; top: 62px; border-width: 1px 0 0 1px; }
+  .crop.tr { right: 62px; top: 62px; border-width: 1px 1px 0 0; }
+  .crop.bl { left: 62px; bottom: 62px; border-width: 0 0 1px 1px; }
+  .crop.br { right: 62px; bottom: 62px; border-width: 0 1px 1px 0; }
+
+  .type { position: absolute; left: 128px; top: 190px; }
+  .kicker { font: 500 18px/1 var(--mono); letter-spacing: 0.3em; color: var(--ink-faint); margin-bottom: 44px; }
+  .title-wrap { position: relative; padding-left: 64px; }
+  .bar {
+    position: absolute; left: 0; top: 14px; width: 12px; height: 322px; background: var(--red);
+    transform-origin: top center;
+  }
+  .h1 { font-family: var(--serif); font-weight: 600; color: var(--ink); line-height: 0.98; white-space: nowrap; }
+  .h1.a { font-size: 202px; letter-spacing: 0.02em; }
+  .h1.b { font-size: 120px; letter-spacing: 0.11em; margin-top: 26px; color: var(--ink-dim); }
+  .h1.b .thin { font-weight: 400; color: var(--ink-faint); }
+  .sub {
+    position: absolute; left: 128px; bottom: 172px;
+    font: 400 31px/1.7 var(--sans); letter-spacing: 0.04em; color: var(--ink-dim);
+  }
+  .sub b { font-family: var(--serif); font-weight: 600; color: var(--ink); }
+
+  .panel {
+    position: absolute; right: 196px; top: 292px; width: 470px;
+  }
+  .p-label { font: 500 15px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); margin-bottom: 34px; }
+  .matrix { display: flex; align-items: stretch; gap: 18px; }
+  .bracket { width: 16px; border: 1px solid var(--ink); }
+  .bracket.left { border-right: 0; }
+  .bracket.right { border-left: 0; }
+  .nums { display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; }
+  .nums span {
+    font-family: Georgia, "Times New Roman", var(--serif); font-style: italic;
+    font-size: 74px; line-height: 1.18; color: var(--ink); letter-spacing: 0.16em;
+  }
+  .p-note { margin-top: 30px; font: 400 21px/1.75 var(--sans); letter-spacing: 0.03em; color: var(--ink-dim); }
+
+  .basis { position: absolute; right: 196px; top: 640px; width: 470px; }
+  .b-label { font: 500 15px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-faint); margin-bottom: 18px; }
+  .b-row { display: flex; align-items: baseline; gap: 20px; margin-bottom: 16px; }
+  .b-key { width: 12px; height: 12px; flex: 0 0 12px; transform: translateY(1px); }
+  .b-red { background: var(--red); }
+  .b-ink { background: var(--ink); }
+  .b-text { font-family: Georgia, "Times New Roman", var(--serif); font-style: italic; font-size: 27px; color: var(--ink-dim); }
+  .b-text b { font-style: normal; font-family: var(--mono); font-size: 18px; font-weight: 500; letter-spacing: 0.08em; }
+
+  .footer {
+    position: absolute; right: 128px; bottom: 68px; font: 500 15px/1 var(--mono);
+    letter-spacing: 0.22em; color: var(--ink-faint);
+  }
+  .index {
+    position: absolute; left: 128px; bottom: 68px; font: 500 15px/1 var(--mono);
+    letter-spacing: 0.22em; color: var(--ink-faint);
+  }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.08; mix-blend-mode: multiply; pointer-events: none; }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 52%, rgba(86, 66, 38, 0.22) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+
+  <div class="type">
+    <div class="kicker" id="kicker">01 / 03&nbsp;&nbsp;·&nbsp;&nbsp;LINEAR MAP · 线性变换</div>
+    <div class="title-wrap">
+      <div class="bar" id="bar"></div>
+      <div class="h1 a" id="ha">矩阵乘法</div>
+      <div class="h1 b" id="hb">的<span class="thin">几何意义</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="p-label">二阶矩阵 · 2 × 2 MATRIX</div>
+    <div class="matrix">
+      <div class="bracket left"></div>
+      <div class="nums"><span>2&nbsp;&nbsp;1</span><span>1&nbsp;&nbsp;2</span></div>
+      <div class="bracket right"></div>
+    </div>
+    <div class="p-note">同一个矩阵，把每个点都送到它该去的位置。</div>
+  </div>
+
+  <div class="basis" id="basis">
+    <div class="b-label">基向量 · BASIS</div>
+    <div class="b-row"><span class="b-key b-red"></span><span class="b-text">e<sub>1</sub> = (1, 0)&nbsp;&nbsp;<b>→ (2, 1)</b></span></div>
+    <div class="b-row"><span class="b-key b-ink"></span><span class="b-text">e<sub>2</sub> = (0, 1)&nbsp;&nbsp;<b>→ (1, 2)</b></span></div>
+  </div>
+
+  <div class="sub" id="sub">一个矩阵，就是一次对空间的<b>线性变换</b>。</div>
+  <div class="index" id="index">02 · MATRIX</div>
+  <div class="footer" id="footer">10S · 30FPS · 16:9</div>
+
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var clamp = function (x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, x)); };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+  var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var el = function (id) { return document.getElementById(id); };
+
+  var bar = el('bar');
+  var kicker = el('kicker');
+  var ha = el('ha');
+  var hb = el('hb');
+  var panel = el('panel');
+  var basis = el('basis');
+  var sub = el('sub');
+  var footer = el('footer');
+  var index = el('index');
+
+  (function grain() {
+    var g = el('grain');
+    var gx = g.getContext('2d');
+    var w = g.width, h = g.height;
+    var img = gx.createImageData(w, h);
+    var seed = 20261205;
+    var next = function () {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (var p = 0; p < img.data.length; p += 4) {
+      var v = Math.floor(next() * 255);
+      img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v; img.data[p + 3] = 255;
+    }
+    gx.putImageData(img, 0, 0);
+  }());
+
+  function render(t) {
+    var pb = easeOut(seg(t, 0.08, 0.95));
+    bar.style.transform = 'scaleY(' + pb.toFixed(4) + ')';
+    kicker.style.opacity = (0.9 * easeOut(seg(t, 0.0, 0.7))).toFixed(3);
+
+    var pa = easeOut(seg(t, 0.04, 1.0));
+    ha.style.opacity = (0.9 + 0.1 * pa).toFixed(3);
+    ha.style.transform = 'translateY(' + (34 * (1 - pa)).toFixed(2) + 'px)';
+
+    var ph = easeOut(seg(t, 0.22, 1.25));
+    hb.style.opacity = (0.85 + 0.15 * ph).toFixed(3);
+    hb.style.transform = 'translateY(' + (30 * (1 - ph)).toFixed(2) + 'px)';
+
+    var pp = easeOut(seg(t, 0.8, 1.7));
+    panel.style.opacity = pp.toFixed(3);
+    panel.style.transform = 'translateX(' + (24 * (1 - pp)).toFixed(2) + 'px)';
+
+    var pbas = easeOut(seg(t, 1.15, 1.95));
+    basis.style.opacity = pbas.toFixed(3);
+    basis.style.transform = 'translateX(' + (20 * (1 - pbas)).toFixed(2) + 'px)';
+
+    var ps = easeOut(seg(t, 1.05, 1.95));
+    sub.style.opacity = (0.9 * ps).toFixed(3);
+    sub.style.transform = 'translateY(' + (12 * (1 - ps)).toFixed(2) + 'px)';
+
+    var pfoot = easeOut(seg(t, 1.8, 2.6));
+    footer.style.opacity = (0.9 * pfoot).toFixed(3);
+    index.style.opacity = (0.9 * pfoot).toFixed(3);
+  }
+
+  window.render = render;
+  window.__ready = true;
+  window.__audit = function () {
+    var ids = ['kicker', 'ha', 'hb', 'sub', 'footer'];
+    var texts = [], boxes = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      var node = el(ids[i]);
+      var rect = node.getBoundingClientRect();
+      texts.push((node.textContent || '').trim());
+      boxes.push({ x: rect.x, y: rect.y, w: rect.width, h: rect.height });
+    }
+    return { scene: 'title', duration: 3, texts: texts, boxes: boxes };
+  };
+  render(0);
+}());
+</script>
+</body>
+</html>
