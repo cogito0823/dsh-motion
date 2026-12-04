@@ -54,13 +54,14 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 
 ```text
 motion_brief_questions({ project, briefText })
-→ 观众 / 风格 / 交付 / 时长 / 画幅 / 帧率 / 旁白与字幕
-   - 风格题含 Lemo top3 + “让你决定”
-   - 画幅含 4K；帧率含 auto；时长按交付给 bucket
-   - 旁白题含语言档 + “只烧录字幕” + “不需要”
+→ 观众 / 风格 / 是否要旁白 /（要旁白才问）字幕 / 时长 / 画幅 / 帧率
+   - 第 3 题先问“要不要旁白”；
+   - 选“不要旁白”：跳过字幕题，captions=none；
+   - 选“要旁白”：第 4 题才出现“要不要字幕”；
+   - 风格题含 Lemo top3 + “让你决定”；画幅含 4K；帧率含 auto
 ```
 
-用 `ask_user_question` 把七题交给用户， **不许自己替用户点**。答案交给：
+用 `ask_user_question` 交给用户， **不许自己替用户点**。答案交给：
 
 ```text
 motion_brief_approve({
@@ -106,9 +107,9 @@ node scripts/approvals.mjs check <project>
 
 ### v4 能力边界
 
-- `delivery=narrated` 会被渲染层拒绝：v4 还没有音频轨；
-- `narration`: `burned-only` = 静音片 + 烧录字幕；`none` = 无字幕；
-- 不要承诺旁白/TTS/SRT。
+- 选“要旁白”会得到 `delivery=narrated`；v4 还没有音频轨，渲染会明确拒绝 `audio.unsupported`；
+- 选“不要旁白”得到静音片；字幕只可能是 `none`（因为字幕题不出现）；
+- 不要承诺旁白/TTS/SRT；要真出旁白，需要另做音频管线。
 
 ---
 

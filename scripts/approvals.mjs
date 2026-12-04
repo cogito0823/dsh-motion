@@ -62,6 +62,7 @@ if (command === 'set') {
         aspect: flags.aspect,
         fps: flags.fps,
         narration: flags.narration,
+        captions: flags.captions,
       }
       options.brief = briefFromAnswers({ questions: buildBriefQuestions(flags.brief ?? '') }, answers)
     }

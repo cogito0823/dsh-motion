@@ -552,18 +552,18 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
  * 4. 需求门禁：固定七题 + APPROVALS.json
  * ------------------------------------------------------------------ */
 
-test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async () => {
+test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-gate-'))
   try {
     const project = join(tmp, 'double-slit')
     const questions = buildBriefQuestions('双缝衍射科普，竖屏，10 分钟')
     assert.equal(questions.length, 7, '门禁必须固定七题')
-    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'delivery', 'duration', 'aspect', 'fps', 'narration'])
+    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'narration', 'captions', 'duration', 'aspect', 'fps'])
     assert.ok(questions[1].options.some((o) => o.value === 'auto'), '风格题必须保留“让你决定”')
-    assert.ok(questions[4].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
-    assert.ok(questions[5].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
-    assert.ok(questions[6].options.some((o) => o.value === 'burned-only'), '字幕题必须保留只烧录字幕')
-    assert.ok(questions[3].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
+    assert.ok(questions[5].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
+    assert.ok(questions[6].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
+    assert.deepEqual(questions[3].when, { id: 'narration', not: 'none' }, '字幕题必须依赖旁白=要')
+    assert.ok(questions[4].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
     assert.equal(readApprovals(project).status, 'missing')
 
     // 没有账本：frames 允许临时探索，render 必须拒绝。
@@ -580,22 +580,27 @@ test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async
     const answers = {
       audience: 'high',
       style: 'colored-pencil',
-      delivery: 'silent',
+      narration: 'none',
       duration: '60s',
       aspect: '1920x1080',
       fps: 'auto',
-      narration: 'none',
     }
     const brief = briefFromAnswers({ questions }, answers)
-    const captionBrief = briefFromAnswers({ questions }, { ...answers, narration: 'burned-only' })
-    assert.equal(captionBrief.captions, 'burned-in')
-    assert.equal(brief.durationSec, 60)
-    assert.equal(brief.fps, '30fps')
+    assert.equal(brief.delivery, 'silent')
     assert.equal(brief.captions, 'none')
-    initApprovals(project, 'light')
+    assert.equal(brief.durationSec, 60)
+    assert.equal(brief.gateMode, 'standard')
+
+    // 要旁白才问字幕：可以要字幕，也可以明确不要。
+    const voiceNoCaptions = briefFromAnswers({ questions }, { ...answers, narration: 'zh-neutral', captions: 'none' })
+    assert.equal(voiceNoCaptions.delivery, 'narrated')
+    assert.equal(voiceNoCaptions.captions, 'none')
+    const voiceCaptions = briefFromAnswers({ questions }, { ...answers, narration: 'zh-neutral', captions: 'burned-in' })
+    assert.equal(voiceCaptions.captions, 'burned-in')
+
+    initApprovals(project, 'standard')
     setStage(project, 'requirements', 'approved', { brief, confirmation: 'q_test' })
-    setStage(project, 'script_storyboard', 'approved')
-    setStage(project, 'look', 'approved')
+    for (const stage of ['script', 'storyboard', 'look', 'delivery']) setStage(project, stage, 'approved')
     setStage(project, 'start', 'approved', { confirmation: 'q_start' })
 
     const approval = readApprovals(project)
@@ -606,6 +611,7 @@ test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async
     await rm(tmp, { recursive: true, force: true })
   }
 })
+
 
 
 

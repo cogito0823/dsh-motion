@@ -21,7 +21,7 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 | `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
 | `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
 | `motion_project_init` | 创建 v4 项目结构（brief/storyboard/plan/scenes + title scene） |
-| `motion_brief_questions` | 固定七题：观众/风格/交付/时长/画幅/帧率/旁白与字幕 |
+| `motion_brief_questions` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率 |
 | `motion_brief_approve` | 写 requirements；`confirmation` 必须是 ask_user_question id |
 | `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
@@ -37,7 +37,7 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 
 ### 1. 规划（agent）
 
-- **先过需求门禁**：`motion_brief_questions` 出固定七题 → 用户确认 → `motion_brief_approve` 写 requirements → `motion_approvals` 把后续阶段设为 approved；
+- **先过需求门禁**：`motion_brief_questions` → 先问要不要旁白，要旁白才问字幕 → `motion_brief_approve` 写 requirements → `motion_approvals` 审批后续阶段；
 - 读 `brief.json`：主题、受众、时长、画幅、语言；
 - 用 `motion_library` 选 1–3 个风格参考（STYLE.md / tokens / preview，只取风格语法，不复制 demo 内容）；
 - 写 `storyboard.json` / `plan.json` / `scenes.json`，并为每个 scene 写 `index.html`。
