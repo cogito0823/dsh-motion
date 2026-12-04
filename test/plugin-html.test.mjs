@@ -2,8 +2,8 @@
  * dsh-motion v4 · plugin HTML acceptance tests.
  *
  * 验收对象（docs/plugin/PLAN.md · P3）：
- *   examples/sky-blue/   15s / 30fps / 16:9 / 3 幕 —— 「为什么天空是蓝的」
- *   examples/matrix/     10s / 30fps / 16:9 / 3 幕 —— 「矩阵乘法的几何意义」
+ *   test/fixtures/acceptance/sky-blue/   15s / 30fps / 16:9 / 3 幕 —— 「为什么天空是蓝的」
+ *   test/fixtures/acceptance/matrix/     10s / 30fps / 16:9 / 3 幕 —— 「矩阵乘法的几何意义」
  *
  * 断言分三层：
  *   1. 静态：brief/plan/scenes/storyboard 契约 + scene HTML 契约 + 非 Lemo demo；
@@ -29,11 +29,9 @@ import { isChromeAvailable, renderFrames, renderProject } from '../lib/html/rend
 import { reviewProject } from '../lib/html/review.js'
 import { MotionError } from '../lib/html/errors.js'
 import { briefFromAnswers, buildBriefQuestions, initApprovals, readApprovals, requireApproval, setStage } from '../lib/html/brief-gate.js'
-import { createProject } from '../lib/html/scaffold.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const EXAMPLES = join(ROOT, 'examples')
-const SCENE_ROLES = ['title', 'point', 'proof', 'statement', 'close']
+const EXAMPLES = join(ROOT, 'test', 'fixtures', 'acceptance')
 
 /* ------------------------------------------------------------------ *
  * helpers
@@ -165,10 +163,10 @@ async function copyExample(slug, dest) {
 }
 
 /* ------------------------------------------------------------------ *
- * 1. examples/sky-blue 元数据契约
+ * 1. test/fixtures/acceptance/sky-blue 元数据契约
  * ------------------------------------------------------------------ */
 
-test('examples/sky-blue: brief/plan/scenes/storyboard 契约', () => {
+test('test/fixtures/acceptance/sky-blue: brief/plan/scenes/storyboard 契约', () => {
   const ex = loadExample('sky-blue')
   const { brief, plan, scenes, storyboard } = ex
 
@@ -193,7 +191,7 @@ test('examples/sky-blue: brief/plan/scenes/storyboard 契约', () => {
   let cursor = 0
   let total = 0
   for (const scene of plan.scenes) {
-    assert.ok(SCENE_ROLES.includes(scene.role), `plan role 非法：${scene.role}`)
+    assert.equal(typeof scene.role, 'string')
     assert.ok(!seen.has(scene.id), `plan scene id 重复：${scene.id}`)
     seen.add(scene.id)
     assertClose(scene.start, cursor, 1e-9, `plan "${scene.id}" start 必须连续`)
@@ -226,10 +224,10 @@ test('examples/sky-blue: brief/plan/scenes/storyboard 契约', () => {
 })
 
 /* ------------------------------------------------------------------ *
- * 2. examples/matrix 元数据契约（第二条片，证明不是单一硬编码样例）
+ * 2. test/fixtures/acceptance/matrix 元数据契约（第二条片，证明不是单一硬编码样例）
  * ------------------------------------------------------------------ */
 
-test('examples/matrix: brief/plan/scenes 契约（10s 第二条片）', () => {
+test('test/fixtures/acceptance/matrix: brief/plan/scenes 契约（10s 第二条片）', () => {
   const ex = loadExample('matrix')
   const { brief, plan, scenes } = ex
 
@@ -247,7 +245,7 @@ test('examples/matrix: brief/plan/scenes 契约（10s 第二条片）', () => {
 
   let cursor = 0
   for (const scene of plan.scenes) {
-    assert.ok(SCENE_ROLES.includes(scene.role), `plan role 非法：${scene.role}`)
+    assert.equal(typeof scene.role, 'string')
     assertClose(scene.start, cursor, 1e-9, `plan "${scene.id}" start 连续`)
     cursor += scene.duration
   }
@@ -316,7 +314,7 @@ test('scene HTML 契约：1920×1080 / __ready / render(t) / 无随机/时钟/�
   }
 })
 
-test('examples 不是 Lemo demo：独立代码、无 window.DUR、无 demo 路径', () => {
+test('acceptance fixtures 不是 Lemo demo：独立代码、无 window.DUR、无 demo 路径', () => {
   const lemoIndexPath = join(ROOT, 'v2', 'library', 'lemo', 'index.json')
   const lemoIndex = existsSync(lemoIndexPath) ? readJson(lemoIndexPath) : null
 
@@ -355,7 +353,7 @@ test('examples 不是 Lemo demo：独立代码、无 window.DUR、无 demo 路�
  * 4. lib/html/project：真实解析 + 校验 + 错误码
  * ------------------------------------------------------------------ */
 
-test('lib/html/project: readProject/validateProject 校验两个 examples', () => {
+test('lib/html/project: readProject/validateProject 校验两个 acceptance fixtures', () => {
   const sky = validateProject(join(EXAMPLES, 'sky-blue'))
   assert.equal(sky.ok, true)
   assert.equal(sky.name, 'sky-blue')
@@ -417,10 +415,10 @@ test('lib/html/project: 非法项目报明确错误码（不静默）', async ()
 })
 
 /* ------------------------------------------------------------------ *
- * 5. lib/html/audit：examples 静态审计 0 error
+ * 5. lib/html/audit：acceptance fixtures 静态审计 0 error
  * ------------------------------------------------------------------ */
 
-test('lib/html/audit: examples 静态审计 0 error / 0 warning', () => {
+test('lib/html/audit: acceptance fixtures 静态审计 0 error / 0 warning', () => {
   for (const slug of ['sky-blue', 'matrix']) {
     const report = auditProject(join(EXAMPLES, slug))
     const labels = report.scenes.map((scene) => `${scene.id}: ${scene.issues.map((i) => i.message).join(' | ')}`)
@@ -508,7 +506,7 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
     assert.equal(rendered.ok, true)
     assert.equal(rendered.frames, 12, '短样本应只渲染 12 帧')
     assert.equal(rendered.mode, 'generated', 'generated 布局应推断出 mode=generated')
-    assert.deepEqual(rendered.warnings, [], '验证过的 examples 不应有 render warning（含 v2 的 "missing mode" 噪声）')
+    assert.deepEqual(rendered.warnings, [], '验证过的 acceptance fixtures 不应有 render warning（含 v2 的 "missing mode" 噪声）')
     assert.ok(existsSync(mp4), `mp4 不存在：${mp4}`)
     assert.ok(statSync(mp4).size > 0)
     assert.equal(rendered.probe.cfr, true, '短样本必须是 CFR')
@@ -539,7 +537,7 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
     // 测试只在临时副本上落盘：所有产物必须位于 mkdtemp 项目内
     for (const produced of [mp4, rendered.outDir, reviewed.reviewJsonPath, reviewed.reviewPath]) {
       assert.ok(produced.startsWith(tmp), `测试产物必须在临时目录内，实际：${produced}`)
-      assert.ok(!produced.startsWith(EXAMPLES), `测试不能写 examples/，实际：${produced}`)
+      assert.ok(!produced.startsWith(EXAMPLES), `测试不能写 fixtures/，实际：${produced}`)
     }
     assert.equal(reviewed.reviewJsonPath, join(project, 'review.json'), 'review.json 必须写在被评审项目根目录')
   } finally {
@@ -560,6 +558,7 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
     assert.equal(questions.length, 7, '门禁必须固定七题')
     assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'narration', 'captions', 'duration', 'aspect', 'fps'])
     assert.ok(questions[1].options.some((o) => o.value === 'auto'), '风格题必须保留“让你决定”')
+    assert.ok(questions[1].options.some((o) => o.value === 'custom'), '风格题必须保留“自定义风格”')
     assert.ok(questions[5].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
     assert.ok(questions[6].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
     assert.deepEqual(questions[3].when, { id: 'narration', not: 'none' }, '字幕题必须依赖旁白=要')
@@ -593,6 +592,9 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
       fps: 'auto',
     }
     const brief = briefFromAnswers({ questions }, answers)
+    const customStyle = briefFromAnswers({ questions }, { ...answers, style: 'custom', styleText: '黑底白线，实验物理手册' })
+    assert.equal(customStyle.style, 'custom')
+    assert.equal(customStyle.styleText, '黑底白线，实验物理手册')
     assert.equal(brief.delivery, 'silent')
     assert.equal(brief.captions, 'none')
     assert.equal(brief.durationSec, 60)
@@ -622,24 +624,4 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
 
 
 
-test('project scaffold: 创建 v4 结构且可直接校验', async () => {
-  const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-scaffold-'))
-  try {
-    const created = createProject(join(tmp, 'double-slit'), {
-      workspace: tmp,
-      title: '双缝衍射',
-      duration: 180,
-      fps: 30,
-      aspect: '16:9',
-    })
-    const project = validateProject(created.dir)
-    assert.equal(project.name, 'double-slit')
-    assert.equal(project.duration, 180)
-    assert.equal(project.totalFrames, 5400)
-    assert.equal(project.scenes.length, 1)
-    assert.ok(existsSync(join(created.dir, 'scenes', 'title', 'index.html')))
-    assert.ok(existsSync(join(created.dir, 'brief.json')))
-  } finally {
-    await rm(tmp, { recursive: true, force: true })
-  }
-})
+

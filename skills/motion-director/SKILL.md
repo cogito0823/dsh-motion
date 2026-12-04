@@ -1,6 +1,6 @@
 ---
 name: motion-director
-description: "任意题材动画/科普视频的制作入口：从 brief 选 1–3 个 Lemo 风格参考，写 storyboard 和每个 scene 的 HTML/Canvas 代码，再用 motion_html_frames / motion_html_render / motion_review 闭环出片。要新做一支动画、或已有 brief 要开工时读这个；不播放固定 demo、不写 route。"
+description: "任意题材动画/科普视频的制作入口：风格可来自 Lemo 候选、自定义描述或让你决定；写 storyboard 和每个 scene 的 HTML/Canvas 代码，再用 motion_html_frames / motion_html_render / motion_review 闭环出片。要新做一支动画、或已有 brief 要开工时读这个；不播放固定 demo、不写 route。"
 ---
 
 # motion-director · 任意 brief → HTML/Canvas 成片
@@ -21,14 +21,13 @@ description: "任意题材动画/科普视频的制作入口：从 brief 选 1�
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
-v4 工具（实际注册 12 个）：`motion_doctor` · `motion_library` · `motion_project_init` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_narrate` · `motion_audio_mix` · `motion_review` · `motion_probe`。
+v4 工具（实际注册 11 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_narrate` · `motion_audio_mix` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
 
 | 工具 | 入参 | 返回 / 产物 |
 |---|---|---|
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
-| `motion_project_init` | `{ project, title?, duration?, fps?, aspect? }` | 建 v4 项目结构 + 可渲染 title scene；不自动确认需求 |
 | `motion_brief_questions` | `{ project, briefText? }` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率；**必须交给用户确认** |
 | `motion_brief_approve` | `{ project, answers, confirmation }` | 写 requirements；`confirmation` 是 ask_user_question id |
 | `motion_approvals` | `{ project, action, mode?, stage?, status?, confirmation?, note? }` | init/set/check/show；下游阶段审批 |
@@ -60,7 +59,7 @@ motion_brief_questions({ project, briefText })
    - 第 3 题先问“要不要旁白”；
    - 选“不要旁白”：跳过字幕题，captions=none；
    - 选“要旁白”：第 4 题才出现“要不要字幕”；
-   - 风格题含 Lemo top3 + “让你决定”；画幅含 4K；帧率含 auto
+   - 风格题含 Lemo top3 + “自定义风格…” + “让你决定”；选自定义时把用户描述写进 `styleText`；画幅含 4K；帧率含 auto
 ```
 
 用 `ask_user_question` 把**全部适用题**交给用户：不要只问其中几题，也不要用推荐项替用户默认。字幕题只在旁白=要时出现。答案交给：
@@ -174,9 +173,9 @@ node scripts/approvals.mjs check <project>
 
 规则：
 
-- `duration` 4–600 秒整数（>120 秒建议分 chapter，失败可只重跑一章）；`fps` 取 24 / 30 / 60；`aspect` 取 `16:9` / `9:16` / `1:1`；
+- `duration` 4–600 秒整数（>120 秒建议分 chapter，失败可只重跑一章）；`fps` 1–120；`aspect` 取 `16:9` / `9:16` / `1:1` / `custom`；custom 时写 `width`/`height`（正偶数）；
 - `contentType` 用英文短语：`science-explainer` / `explainer` / `data-story` / `title-sequence` / `how-to` 等；
-- `styleRefs` 1–3 个 Lemo id（第 3 节选出来再填）；
+- `styleRefs` 可选：Lemo id 或空数组；自定义风格写 `styleText`，不强制 Lemo；
 - `mustInclude` 是**必须被画面讲到的点**（不是必须念出来的字）；`notes` 放禁令与约束。
 
 ### 2.2 `plan.json`（时间轴，工具会校验）
@@ -188,33 +187,34 @@ node scripts/approvals.mjs check <project>
   "fps": 30,
   "aspect": "16:9",
   "scenes": [
-    { "id": "hook",  "role": "title", "start": 0,  "duration": 4 },
-    { "id": "point", "role": "point", "start": 4,  "duration": 6 },
-    { "id": "close", "role": "close", "start": 10, "duration": 5 }
+    { "id": "open",    "start": 0,  "duration": 4 },
+    { "id": "develop", "start": 4,  "duration": 6 },
+    { "id": "landing", "start": 10, "duration": 5 }
   ]
 }
 ```
 
-- `role ∈ title | point | proof | statement | close`；一支片至少 `title` 和 `close`，中间用 `point` / `proof` / `statement`；
+- `role` 是**完全可选的自由字符串**，不限定枚举，不要求 `title/point/close`，也不要求固定幕数或顺序；
+- 唯一硬要求是时间线连续；画面怎么组织由 brief 决定；
 - `start` 必须连续：`下一幕 start = 上一幕 start + 上一幕 duration`，第一幕 `start = 0`；
 - `sum(duration) = duration ± 1 帧`（30fps 时 1 帧 = 0.0333s；别写 14.97 / 15.04）；
-- scene `id` 用短英文（`hook` / `point` / `close`），不要中文、空格、大写。
+- scene `id` 用短英文（`open` / `develop` / `landing` 等），不要空格、大写；id 不承担叙事角色。
 
 ### 2.3 `scenes.json`（和 plan.json 一一对应）
 
 ```json
 [
-  { "id": "hook",  "role": "title", "source": "scenes/hook/index.html",  "start": 0,  "duration": 4 },
-  { "id": "point", "role": "point", "source": "scenes/point/index.html", "start": 4,  "duration": 6 },
-  { "id": "close", "role": "close", "source": "scenes/close/index.html", "start": 10, "duration": 5 }
+  { "id": "open",    "source": "scenes/open/index.html",    "start": 0,  "duration": 4 },
+  { "id": "develop", "source": "scenes/develop/index.html", "start": 4,  "duration": 6 },
+  { "id": "landing", "source": "scenes/landing/index.html", "start": 10, "duration": 5 }
 ]
 ```
 
-`id` / `role` / `start` / `duration` 和 `plan.json` **逐字段一致**；`source` 相对项目根、文件必须真实存在。
+`id` / `start` / `duration` 和 `plan.json` **逐字段一致**；`role` 可选；`source` 相对项目根、文件必须真实存在。
 
 ### 2.4 `storyboard.json`（工作文档：工具不校验，但必须和 plan/scenes 一致）
 
-它是**写代码前的画面清单**，也是全片 design tokens 的唯一来源。工具不读它，但你自己必须按它写，否则三幕风格会漂。
+它是**可选的画面清单**；工具不读它。只有用户要求统一风格时，才把 tokens 写进 `design` 并跨幕引用；没要求时不强制。
 
 ```json
 {
@@ -235,18 +235,17 @@ node scripts/approvals.mjs check <project>
   },
   "scenes": [
     {
-      "id": "hook",
-      "role": "title",
+      "id": "open",
       "start": 0,
       "duration": 4,
-      "intent": "用一个反直觉问题抓住注意力（不是复述标题）",
+      "intent": "先让视觉系统/问题自己动起来，标题只是旁白式小字，不做封面",
       "content": { "kicker": "SCENE 01 · HOOK", "title": "把核心命题写成一句话", "lead": "一句可以被画面证明的话" },
-      "visual": "纸面 + 顶部 kicker + 标题从下入位 + 一条强调线从左画到右",
-      "firstFrame": "kicker 与标题已可见（标题偏下 120px，0.5s 内归位），不是空画布",
+      "visual": "网格/结构线先出现，主体图形从左生长；标题左对齐、小字号，叠在运动画面上",
+      "firstFrame": "首帧不是空画布；具体构图/标题大小由 brief 和风格决定，不做默认审美规定",
       "motionBeats": [
-        { "at": 0.0, "what": "首帧：kicker / 标题 / 页脚时间码可见" },
-        { "at": 0.5, "what": "标题归位完成" },
-        { "at": 1.6, "what": "强调线画满" }
+        { "at": 0.0, "what": "网格与结构线起笔；标题已作为小字出现" },
+        { "at": 0.5, "what": "主体图形生长/推进，标题不抢焦点" },
+        { "at": 1.6, "what": "结构线完成，问题被视觉化" }
       ],
       "transition": "cut"
     }
@@ -258,7 +257,7 @@ node scripts/approvals.mjs check <project>
 
 ---
 
-## 3. 选 1–3 个 Lemo 风格参考（只借语法，不借内容）
+## 3. 选风格：Lemo 候选 / 自定义描述 / 让你决定
 
 ### 3.1 搜索与选型
 
@@ -272,7 +271,7 @@ node scripts/approvals.mjs check <project>
    空 query 只返回 `categories` + `needsInput: true`——**没有默认风格，必须自己按 brief 选**。
    也可以直读 `v2/library/lemo/index.json`（schema 1，99 项，字段 id/slug/name/nameZh/category/demoTitle/folder/demoEntry/source/license）。相同题材多搜几个同义词再定。
 
-2. 挑 **1 个主风格 + 最多 2 个辅助**。辅助风格只借**一个元素**（颗粒、字体对比、线条节奏），不要两套语法硬拼。
+2. 如果用户选自定义：把 `styleText` 原文作为视觉 brief，不要强行映射到 Lemo；如果选 Lemo：可选 1 个主参考，辅助数量由项目决定，不强制上限。
 
 3. 选型参照（按题材找类别，不要按 demo 名硬套）：
 
@@ -307,17 +306,30 @@ node scripts/approvals.mjs check <project>
 
 ---
 
-## 4. 写 scene 前的 30 秒画面设计
+## 4. 可选：需要统一风格时才做 tokens
 
-在 `storyboard.json.design` 里先定死，然后每幕只取子集：
+**默认不做 tokens，也不规定任何视觉配额。**
 
-1. **色**：3–5 个值（底 / 主墨 / 次墨 / 一个强调色）。全片只有一个强调色。
-2. **字**：2–3 个字号层级 + 字体栈（只用系统字体，见 §5.9）。
-3. **构图**：一个版式母题（左对齐大标题 + 细线 / 中心圆 / 网格图解），全片复用，不要每幕换一套。
-4. **材质**：最多一个（颗粒 / 细网格 / 扫描线 / 纸张噪点）。
-5. **运动**：2–3 个动词（`draw-on` 画线、`mask-reveal` 揭示、`type-slam` 砸字、`cut` 硬切），同一动词在片内复用。
+只有用户明确要求“系列统一 / 品牌一致 / 多幕不能漂”时，才可以建立共享设计变量：
 
-写完自检：**把标题换成任意文字，这一帧还像同一支片吗？** 像 = 风格成立；不像 = tokens 没收敛。
+```json
+{
+  "design": {
+    "colors": {},
+    "type": {},
+    "space": {},
+    "motion": {},
+    "texture": {},
+    "signature": {}
+  }
+}
+```
+
+- 字段和数量由项目决定；不要求 3–5 色、不要求唯一 accent、不要求固定字号层级；
+- 不要求一个版式母题、一种材质、2–3 个运动动词；
+- scene 可以引用 tokens，也可以不引用；
+- 风格来源可以是 Lemo、品牌规范、参考作品、用户自由描述；
+- 如果用户没要求统一，直接按 brief 设计，不要为了“像系列片”强行收敛。
 
 ---
 
@@ -359,113 +371,29 @@ function prng(seed) {
 
 ---
 
-## 6. 最小可运行 scene（可直接复制成第一幕）
+## 6. 最小技术契约（不是画面模板）
 
-保存为 `dsh-motion-projects/<slug>/scenes/hook/index.html`，把文案/配色换成 brief 的，就能跑。
-它满足 §5 的 1–10 与 12（11 的 `__audit()` 可选）：1920×1080、`__ready`、`render(t)` 局部时间、首帧非空、安全区、无随机无网络无 CSS 动画、单文件自包含。
+只演示「一个 HTML 页面如何被确定性驱动」，不规定构图、颜色、字号或标题。
 
 ```html
-<!doctype html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<title>scene · hook</title>
-<style>
-  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #F2EFE8; }
-  #stage { display: block; width: 1920px; height: 1080px; }
-</style>
-</head>
-<body>
 <canvas id="stage" width="1920" height="1080"></canvas>
 <script>
-(() => {
-  // ── 本幕常量：必须和 plan.json 的这一幕一致 ─────────────────────────
-  const W = 1920, H = 1080
-  const DURATION = 4                 // 秒；plan.json 里 hook.duration
-  const SAFE = 96                    // 安全区 5%
-  const PAPER = '#F2EFE8', INK = '#141414', MUTED = '#5F5F5F', ACCENT = '#C8321E'
-  const TITLE_FONT = '700 132px "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif'
-  const BODY_FONT = '400 44px "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif'
-  const LABEL_FONT = '600 26px ui-monospace, "SF Mono", Menlo, monospace'
-
   const canvas = document.getElementById('stage')
   const ctx = canvas.getContext('2d')
 
-  const clamp01 = (v) => Math.max(0, Math.min(1, v))
-  const easeOut = (v) => 1 - Math.pow(1 - clamp01(v), 3)
-
-  // render(t)：纯函数。t = 本 scene 局部时间（秒）
-  function render(t) {
-    const time = Math.max(0, Math.min(DURATION, Number(t) || 0))
-    ctx.clearRect(0, 0, W, H)
-    ctx.fillStyle = PAPER
-    ctx.fillRect(0, 0, W, H)
-
-    // 版心参考线：t=0 就可见的结构，不是空白
-    ctx.strokeStyle = 'rgba(20,20,20,0.10)'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.moveTo(SAFE, SAFE)
-    ctx.lineTo(W - SAFE, SAFE)
-    ctx.moveTo(SAFE, H - SAFE)
-    ctx.lineTo(W - SAFE, H - SAFE)
-    ctx.stroke()
-
-    // kicker（全幕保留）
-    ctx.font = LABEL_FONT
-    ctx.fillStyle = MUTED
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillText('SCENE 01 · HOOK', SAFE, SAFE + 40)
-
-    // 标题：0–0.5s 从下往上入位（由 t 计算，不靠样式过渡）
-    const enter = easeOut(time / 0.5)
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(SAFE, 250, W - SAFE * 2, 520)
-    ctx.clip()
-    ctx.font = TITLE_FONT
-    ctx.fillStyle = INK
-    ctx.fillText('把核心命题写成一句话', SAFE, 560 + (1 - enter) * 120)
-    ctx.restore()
-
-    // lead：0.35s 后淡入
-    ctx.globalAlpha = easeOut((time - 0.35) / 0.5)
-    ctx.font = BODY_FONT
-    ctx.fillStyle = MUTED
-    ctx.fillText('一句可以被画面证明的话，而不是一个 slogan。', SAFE, 660)
-    ctx.globalAlpha = 1
-
-    // 强调线：0.2s 起 1.4s 内从左画到右
-    const line = easeOut((time - 0.2) / 1.4)
-    ctx.fillStyle = ACCENT
-    ctx.fillRect(SAFE, 760, (W - SAFE * 2) * line, 10)
-
-    // 本幕进度点 + 页脚时间码（都由 t 推导，不读系统时钟）
-    const DOT_R = 12
-    const dotX = SAFE + DOT_R + (W - SAFE * 2 - DOT_R * 2) * clamp01(time / DURATION)
-    ctx.beginPath()
-    ctx.arc(dotX, H - SAFE - 26, DOT_R, 0, Math.PI * 2)
-    ctx.fillStyle = INK
-    ctx.fill()
-
-    ctx.font = LABEL_FONT
-    ctx.fillStyle = MUTED
-    ctx.textAlign = 'right'
-    ctx.fillText(time.toFixed(2) + ' / ' + DURATION.toFixed(2) + 's', W - SAFE, H - SAFE)
-    ctx.textAlign = 'left'
+  window.render = (t) => {
+    const time = Math.max(0, Number(t) || 0)
+    // 在这里按 time 画你的画面；下面只是避免首帧空白的最简示例。
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, 1920, 1080)
   }
 
-  window.render = render
-  render(0)              // 先把首帧画出来
+  window.render(0)       // 先画首帧
   window.__ready = true  // 首帧完成后再置 ready
-})()
 </script>
-</body>
-</html>
 ```
 
-换成 DOM/文字排版也行，契约不变：把绘制层换成 DOM 更新，`render(t)` 里根据 `t` 设置 `transform` / `opacity` / `stroke-dashoffset`（**不要**用 CSS transition 过渡）。
+技术约束见 §5；画面长什么样由 brief 决定。
 
 ---
 
@@ -507,8 +435,7 @@ function prng(seed) {
 | 时长/帧率对不上 | `plan.duration` 与 `sum(scenes.duration)` 差 >1 帧；用了 14.97 这种浮点 | 用整数帧反推秒；三处（brief/plan/scenes.json）对齐 |
 | 文字压字 / 出画 | 版式没算安全区，长文案溢出 | 标题单行 ≤ ~14 字；正文按安全区宽度换行；长文拆幕 |
 | 字太小/发虚 | 字号低于 26px，或中文用细字重 | 标题 96–160px、正文 40–56px、caption ≥26px；中文字重 ≥500 |
-| 画面像 PPT | 只有淡入、居中标题 + 三点 | 加一个“母题动作”（画线/揭示/硬切）+ 一个材质（颗粒/网格）；每幕至少一个 0.3–0.8s 的动作拍 |
-| 风格跑偏 | 每幕自己写了一套色/字 | tokens 只从 `storyboard.design` 取；跨幕复用同一母题 |
+| 风格跑偏（仅当用户要求统一） | 每幕自己写了一套色/字 | 从 `storyboard.design` 取 tokens；没要求统一时不判这条 |
 | 渲染报 scene.contract | 页面没有 `window.render` / `__ready` / 用了禁止 API | 跑一次静态审计输出，按 errors 修；不要改插件 |
 | 字体回退成默认 | 引了 webfont 或写了本机没有的字体 | 只用 §5.9 的系统字体栈 |
 | 改了库才能跑 | 动了 v2/library、lib、examples | 回滚；项目必须只靠自己的 scene 成立 |
@@ -524,7 +451,7 @@ function prng(seed) {
 - [ ] 每个 scene 的 `t=0` 首帧都有核心内容（不是空白/骨架）；
 - [ ] 文字都在安全区内，无压字、无出画，最小字号 ≥26px；
 - [ ] 每幕至少有 1 个动作拍子，全片节奏不是匀速淡入；
-- [ ] 风格只来自 1 个主 ref（+ ≤2 辅助元素），配色/字体/材质全片一致；
+- [ ] 如果用户要求统一风格：tokens 在 storyboard 记录，并跨幕引用；没要求则不检查视觉配额；
 - [ ] 没有复制 Lemo demo 内容，没有 route / templates / manimgx / scaffold 依赖；
 - [ ] `motion_html_frames` 真实看过帧（不是只看代码）；
 - [ ] `motion_html_render` 全片出 `out/*.mp4`，`motion_review`（**全片、未加 `allowPartial`**）写 `REVIEW.md`：`verdict=PASS`（或 `WARN` 且 P1 已逐条接受）；

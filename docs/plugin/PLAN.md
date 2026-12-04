@@ -38,7 +38,6 @@ Lemo 99 只提供**风格参考**；shotcraft 124 / HF 456 / Remotion 1000 当�
 |---|---|
 | `motion_doctor` | 环境：Node/ffmpeg/Chrome/字体；不再强依赖 Python/venv |
 | `motion_library` | 搜索 Lemo 风格参考（index，不下载 demo） |
-| `motion_project_init` | 建 v4 项目结构（brief/storyboard/plan/scenes/title scene） |
 | `motion_brief_questions` | 固定七题需求门禁（观众/风格/交付/时长/画幅/帧率/字幕） |
 | `motion_brief_approve` | 写 requirements；confirmation 必填 |
 | `motion_approvals` | 分阶段 init/set/check/show；渲染需全部 approved |
@@ -95,7 +94,7 @@ dsh-motion-projects/<slug>/
   "fps": 30,
   "aspect": "16:9",
   "scenes": [
-    { "id": "title", "role": "title", "start": 0, "duration": 4 }
+    { "id": "open", "start": 0, "duration": 4 }
   ]
 }
 ```
@@ -104,7 +103,7 @@ dsh-motion-projects/<slug>/
 
 ```json
 [
-  { "id": "title", "role": "title", "source": "scenes/title/index.html", "start": 0, "duration": 4 }
+  { "id": "open", "source": "scenes/open/index.html", "start": 0, "duration": 4 }
 ]
 ```
 
@@ -172,8 +171,8 @@ examples/
 
 ### P3 验收 brief（必须全新场景）
 
-1. 为什么天空是蓝的（`examples/sky-blue`，15s，已全片 PASS）
-2. 矩阵乘法的几何意义（`examples/matrix`，10s，已全片 PASS）
+1. 为什么天空是蓝的（`test/fixtures/acceptance/sky-blue`，15s，已全片 PASS）
+2. 矩阵乘法的几何意义（`test/fixtures/acceptance/matrix`，10s，已全片 PASS）
 3. 咖啡因如何让你清醒（可选，不阻塞 v4；证明扩展性）
 
 验收：
@@ -193,7 +192,7 @@ examples/
 | Lead | docs/plugin、schema、集成 | P0/P4 |
 | `plugin-core` | lib/index.js、lib/html/** | P1 |
 | `plugin-skills` | skills/motion-* | P2 |
-| `plugin-qa` | examples/**、test/** | P3 |
+| `plugin-qa` | test/** | P3 |
 | `plugin-pack` | package.json、README、ARCHITECTURE、scripts/smoke | P4 |
 
 ---

@@ -2,7 +2,7 @@
 /**
  * dsh-motion v4 · 测试总入口（package.json → test / test:plugin）。
  *
- * 先检查 P1（lib/html）与 P3（examples）是否已交付，缺文件直接 FAIL 并列出清单；
+ * 先检查 P1（lib/html）与 P3（acceptance fixtures）是否已交付，缺文件直接 FAIL 并列出清单；
  * 随后运行 test/plugin-html.test.mjs（node:test）。
  *
  * 约定：
@@ -23,13 +23,13 @@ const REQUIRED = [
   ['lib/html/audit.js', 'P1 · scene 静态审计'],
   ['lib/html/review.js', 'P1 · probe/REVIEW'],
   ['lib/index.js', 'P1 · 插件工具注册'],
-  ['examples/sky-blue/brief.json', 'P3 · sky-blue brief'],
-  ['examples/sky-blue/plan.json', 'P3 · sky-blue plan'],
-  ['examples/sky-blue/scenes.json', 'P3 · sky-blue scenes'],
-  ['examples/sky-blue/storyboard.json', 'P3 · sky-blue storyboard'],
-  ['examples/matrix/brief.json', 'P3 · matrix brief'],
-  ['examples/matrix/plan.json', 'P3 · matrix plan'],
-  ['examples/matrix/scenes.json', 'P3 · matrix scenes'],
+  ['test/fixtures/acceptance/sky-blue/brief.json', 'P3 · sky-blue brief'],
+  ['test/fixtures/acceptance/sky-blue/plan.json', 'P3 · sky-blue plan'],
+  ['test/fixtures/acceptance/sky-blue/scenes.json', 'P3 · sky-blue scenes'],
+  ['test/fixtures/acceptance/sky-blue/storyboard.json', 'P3 · sky-blue storyboard'],
+  ['test/fixtures/acceptance/matrix/brief.json', 'P3 · matrix brief'],
+  ['test/fixtures/acceptance/matrix/plan.json', 'P3 · matrix plan'],
+  ['test/fixtures/acceptance/matrix/scenes.json', 'P3 · matrix scenes'],
   ['test/plugin-html.test.mjs', 'P3 · 验收测试'],
 ]
 
@@ -61,26 +61,26 @@ if (missing.length > 0) {
 const scenePages = []
 const brokenScenes = []
 for (const slug of ['sky-blue', 'matrix']) {
-  const scenesFile = join(ROOT, 'examples', slug, 'scenes.json')
+  const scenesFile = join(ROOT, 'test', 'fixtures', 'acceptance', slug, 'scenes.json')
   let scenes
   try {
     scenes = JSON.parse(readFileSync(scenesFile, 'utf8'))
   } catch (error) {
-    brokenScenes.push(`examples/${slug}/scenes.json 不是合法 JSON：${error.message}`)
+    brokenScenes.push(`test/fixtures/acceptance/${slug}/scenes.json 不是合法 JSON：${error.message}`)
     continue
   }
   if (!Array.isArray(scenes) || scenes.length === 0) {
-    brokenScenes.push(`examples/${slug}/scenes.json 必须是非空数组`)
+    brokenScenes.push(`test/fixtures/acceptance/${slug}/scenes.json 必须是非空数组`)
     continue
   }
   for (const scene of scenes) {
     if (typeof scene?.source !== 'string' || scene.source.length === 0) {
-      brokenScenes.push(`examples/${slug}/scenes.json 有 scene 缺少 source`)
+      brokenScenes.push(`test/fixtures/acceptance/${slug}/scenes.json 有 scene 缺少 source`)
       continue
     }
-    const abs = resolve(ROOT, 'examples', slug, scene.source)
+    const abs = resolve(ROOT, 'test', 'fixtures', 'acceptance', slug, scene.source)
     if (!existsSync(abs)) {
-      brokenScenes.push(`examples/${slug}/${scene.source} 不存在`)
+      brokenScenes.push(`test/fixtures/acceptance/${slug}/${scene.source} 不存在`)
       continue
     }
     scenePages.push(abs)
@@ -88,7 +88,7 @@ for (const slug of ['sky-blue', 'matrix']) {
 }
 
 if (brokenScenes.length > 0) {
-  console.error('[test/run-all] FAIL：examples 的 scene 引用不完整：')
+  console.error('[test/run-all] FAIL：acceptance fixtures 的 scene 引用不完整：')
   for (const item of brokenScenes) console.error(`  - ${item}`)
   process.exit(1)
 }
@@ -98,7 +98,7 @@ const chromeHint = process.env.MOTION_CHROME
   || (existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : '未知（测试内用 isChromeAvailable() 判断）')
-console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、examples 2 支片、${scenePages.length} 个 scene 页面。`)
+console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、acceptance fixtures 2 支片、${scenePages.length} 个 scene 页面。`)
 console.log(`[test/run-all] Chrome：${chromeHint}`)
 console.log('[test/run-all] 运行 test/plugin-html.test.mjs …')
 

@@ -1,12 +1,13 @@
 ---
 name: motion-style
-description: "把 Lemo 风格参考（索引元数据 / STYLE.md / tokens）转译成自己的色板、字体、材质与运动语法：只借语法、不复制 demo 内容。定视觉、统一系列风格、或不知道主风格怎么落地时读这个。"
+model-invocable: false
+description: "把参考（Lemo / 品牌 / 作品 / 用户自由描述）转译成自己的色板、字体、材质与运动语法：只借语法、不复制具体内容。只有用户明确要求风格转译或统一系列视觉时才读；不默认加载。"
 ---
 
 # motion-style · 从参考到自己的画面语言
 
 > 参考是**语法书**，不是素材库。
-> 目标：看完 1 个主参考后，写出一套**能落到每帧代码里**的 tokens（色/字/材质/构图/运动/签名），且成片不能被认成 demo 的截帧。
+> 目标：从参考或用户描述里提炼一套**能落到每帧代码里**的 tokens（色/字/材质/构图/运动/签名）；没有 Lemo 参考时，以用户描述为第一依据。
 
 ---
 
@@ -48,7 +49,7 @@ description: "把 Lemo 风格参考（索引元数据 / STYLE.md / tokens）转�
 | 运动 | 动词（draw-on / mask-reveal / type-slam / cut / pan / scale-zoom）、拍长、缓动 | `motion: { verbs, ease, beat }` | 2–3 个动词，全片复用；单拍 0.15–0.8s |
 | 签名 | 一个跨幕连续、可被记住的元素 | `signature: { element, rule }` | **自己设计**，不复刻 demo 的 signature shot |
 
-**只选 1 个主参考。** 最多再加 2 个辅助参考，且每个辅助只借**一个元素**（例如只借颗粒、只借等宽标签），不要两套色板/字体体系硬拼。
+参考数量由项目决定：可以 1 个主参考，也可以没有 Lemo、完全按用户描述；不要为了凑 token 强行套 Lemo。
 
 ---
 
@@ -149,7 +150,7 @@ description: "把 Lemo 风格参考（索引元数据 / STYLE.md / tokens）转�
 
 ## 8. 收尾检查表
 
-- [ ] 1 个主参考（+ ≤2 辅助元素），有 `styleRefs` 和 `attribution`；
+- [ ] 有风格依据（Lemo / 自定义描述 / 品牌规范），并在 storyboard 记录 `styleRefs` 或 `styleText`；
 - [ ] design 六层齐全：palette / type / space / motion / texture / signature，且都是可执行数字；
 - [ ] 每幕只从 design 取子集，全片无漂移；
 - [ ] 反抄三问通过：换标题测试、并排测试、来源测试；

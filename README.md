@@ -20,7 +20,6 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 |---|---|
 | `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
 | `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
-| `motion_project_init` | 创建 v4 项目结构（brief/storyboard/plan/scenes + title scene） |
 | `motion_brief_questions` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率 |
 | `motion_brief_approve` | 写 requirements；`confirmation` 必须是 ask_user_question id |
 | `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |
@@ -72,14 +71,9 @@ Chrome captureBuffer(JPEG quality 94)
 实测：sky-blue 15s / 450 帧约 **34s**，matrix 10s / 300 帧约 **19s**（同一台机器，单进程）。
 不产生逐帧 PNG，不需要 concat；失败会删除半成品 mp4。
 
-## 验收样片
+## 测试夹具
 
-两条**任意题**的完整片，均由 agent 为 brief 新写 scene 代码，不是 Lemo demo：
-
-- [为什么天空是蓝的 · 15s](examples/showcase/sky-blue-15s.mp4) — 3 幕，450 帧，full review PASS
-- [矩阵乘法的几何意义 · 10s](examples/showcase/matrix-10s.mp4) — 3 幕，300 帧，full review PASS
-
-contact：`examples/showcase/*-contact.png`；项目源码在 `examples/sky-blue/`、`examples/matrix/`。
+真实回归项目在 `test/fixtures/acceptance/`，只用于测试，不是模板，也不随 npm 包发布。
 
 ## 项目契约
 
@@ -145,7 +139,6 @@ skills/
   motion-director/      # agent 写任意动画的工作流
   motion-review/        # 抽帧评审
 test/                   # plugin 测试（node:test）
-examples/sky-blue/      # 验收样例（不是模板库）
 v2/                     # 可选 Lemo 风格索引/参考 adapter（不参与默认渲染）
 ```
 

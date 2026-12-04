@@ -33,7 +33,7 @@ if (pkg.main !== 'lib/index.js') fail('package.json: main 必须是 lib/index.js
 if (!pkg.dsh?.bundle?.patch) fail('package.json: 缺少 dsh.bundle.patch（DSH 插件入口）')
 
 const files = Array.isArray(pkg.files) ? pkg.files : []
-for (const entry of ['lib', 'skills', 'docs', 'examples', 'test', 'README.md', 'LICENSE', 'NOTICE.md', 'ARCHITECTURE.md']) {
+for (const entry of ['lib', 'skills', 'docs', 'README.md', 'LICENSE', 'NOTICE.md', 'ARCHITECTURE.md']) {
   if (!files.includes(entry)) fail(`package.json: files 缺少 ${entry}`)
 }
 for (const entry of ['templates', 'python', 'library', 'routes', 'blocks']) {
@@ -78,7 +78,6 @@ const libIndex = readFileSync(libIndexPath, 'utf8')
 for (const tool of [
   'motion_doctor',
   'motion_library',
-  'motion_project_init',
   'motion_narrate',
   'motion_audio_mix',
   'motion_brief_questions',
@@ -113,41 +112,41 @@ for (const doc of ['README.md', 'ARCHITECTURE.md', 'NOTICE.md', 'LICENSE', 'docs
   requireFile(doc)
 }
 
-// examples/sky-blue 必须是一个满足契约的真实项目
-const briefPath = requireFile('examples/sky-blue/brief.json')
+// test/fixtures/acceptance/sky-blue 必须是一个满足契约的真实项目
+const briefPath = requireFile('test/fixtures/acceptance/sky-blue/brief.json')
 if (existsSync(briefPath)) {
   try {
     const brief = JSON.parse(readFileSync(briefPath, 'utf8'))
-    if (brief.schema !== 1 || !brief.id) fail('examples/sky-blue/brief.json 缺少 schema/id')
+    if (brief.schema !== 1 || !brief.id) fail('test/fixtures/acceptance/sky-blue/brief.json 缺少 schema/id')
   } catch (error) {
-    fail(`examples/sky-blue/brief.json 不是合法 JSON：${error.message}`)
+    fail(`test/fixtures/acceptance/sky-blue/brief.json 不是合法 JSON：${error.message}`)
   }
 }
-const scenesPath = requireFile('examples/sky-blue/scenes.json')
+const scenesPath = requireFile('test/fixtures/acceptance/sky-blue/scenes.json')
 if (existsSync(scenesPath)) {
   try {
     const scenes = JSON.parse(readFileSync(scenesPath, 'utf8'))
     if (!Array.isArray(scenes) || scenes.length === 0) {
-      fail('examples/sky-blue/scenes.json 必须是非空数组')
+      fail('test/fixtures/acceptance/sky-blue/scenes.json 必须是非空数组')
     } else {
       for (const scene of scenes) {
-        if (!scene?.source || !existsSync(join(root, 'examples/sky-blue', scene.source))) {
-          fail(`examples/sky-blue: scene source 不存在：${scene?.source}`)
+        if (!scene?.source || !existsSync(join(root, 'test/fixtures/acceptance/sky-blue', scene.source))) {
+          fail(`test/fixtures/acceptance/sky-blue: scene source 不存在：${scene?.source}`)
           continue
         }
-        const html = readFileSync(join(root, 'examples/sky-blue', scene.source), 'utf8')
+        const html = readFileSync(join(root, 'test/fixtures/acceptance/sky-blue', scene.source), 'utf8')
         for (const contract of ['window.__ready', 'window.render']) {
           if (!html.includes(contract)) {
-            fail(`examples/sky-blue/${scene.source} 缺少 ${contract}`)
+            fail(`test/fixtures/acceptance/sky-blue/${scene.source} 缺少 ${contract}`)
           }
         }
       }
     }
   } catch (error) {
-    fail(`examples/sky-blue/scenes.json 不是合法 JSON：${error.message}`)
+    fail(`test/fixtures/acceptance/sky-blue/scenes.json 不是合法 JSON：${error.message}`)
   }
 }
-requireFile('examples/sky-blue/plan.json')
+requireFile('test/fixtures/acceptance/sky-blue/plan.json')
 
 // ── 4. v2 Lemo 索引（只保留索引，不存 demo） ────────────────────────────
 const lemoIndexPath = requireFile('v2/library/lemo/index.json')
@@ -192,7 +191,7 @@ if (problems.length) {
 }
 console.log('smoke: plugin v4 结构契约通过')
 console.log(`  - package: ${pkg.name}@${pkg.version} (${pkg.main})`)
-console.log(`  - files: ${files.length} 项，含 lib/skills/v2/docs/examples/test`)
+console.log(`  - files: ${files.length} 项，含 lib/skills/v2/docs（acceptance fixtures 仅测试，不入包）`)
 console.log(`  - lib/html: ${readdirSync(htmlDir).filter((n) => n.endsWith('.js')).length} 个模块`)
 console.log('  - old scaffolds absent: routes, templates, python, library, blocks')
 console.log('  - v2 Lemo index present, no demo cached')

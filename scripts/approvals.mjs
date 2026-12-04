@@ -57,6 +57,7 @@ if (command === 'set') {
       const answers = {
         audience: flags.audience,
         style: flags.style,
+        styleText: flags['style-text'],
         delivery: flags.delivery,
         duration: flags.duration,
         aspect: flags.aspect,

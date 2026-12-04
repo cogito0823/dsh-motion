@@ -109,7 +109,7 @@ dsh-motion-projects/<slug>/
 
 - `plan.scenes[].start` 连续，`sum(duration)=duration ±1 帧`；
 - `scenes[].source` 相对项目根且存在；
-- role ∈ `title | point | proof | statement | close`；
+- `role` 是可选自由字符串，不限定枚举，不强制 title/point/close；
 - 完整字段见 `docs/plugin/SCHEMA.md`。
 
 ## 工具边界
