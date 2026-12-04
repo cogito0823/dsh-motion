@@ -4,7 +4,7 @@
 
 必填：`schema,id,subject,contentType,audience,language,duration,fps,aspect`。
 可选：`tone,mustInclude,styleRefs,notes`。
-`aspect`：16:9 / 9:16 / 1:1。`duration`：4–60。
+`aspect`：16:9 / 9:16 / 1:1。`duration`：4–600 秒（超过 120 秒建议按 chapter 分段渲染）。
 
 ## Plan
 

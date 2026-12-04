@@ -89,7 +89,7 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 
 规则：
 
-- `duration` 4–60 秒整数；`fps` 取 24 / 30 / 60；`aspect` 取 `16:9` / `9:16` / `1:1`；
+- `duration` 4–600 秒整数（>120 秒建议分 chapter，失败可只重跑一章）；`fps` 取 24 / 30 / 60；`aspect` 取 `16:9` / `9:16` / `1:1`；
 - `contentType` 用英文短语：`science-explainer` / `explainer` / `data-story` / `title-sequence` / `how-to` 等；
 - `styleRefs` 1–3 个 Lemo id（第 3 节选出来再填）；
 - `mustInclude` 是**必须被画面讲到的点**（不是必须念出来的字）；`notes` 放禁令与约束。
