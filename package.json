@@ -1,6 +1,6 @@
 {
   "name": "dsh-motion",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "description": "任意动画生成插件：Agent 为 brief 写 HTML/Canvas scene，motion 工具做契约校验、JPEG→ffmpeg 直出、probe 与 review。",
   "license": "MIT",
   "type": "module",

@@ -98,7 +98,7 @@ const chromeHint = process.env.MOTION_CHROME
   || (existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : '未知（测试内用 isChromeAvailable() 判断）')
-console.log(`[test/run-all] 交付物检查通过：lib/html 4 个模块、examples 2 支片、${scenePages.length} 个 scene 页面。`)
+console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、examples 2 支片、${scenePages.length} 个 scene 页面。`)
 console.log(`[test/run-all] Chrome：${chromeHint}`)
 console.log('[test/run-all] 运行 test/plugin-html.test.mjs …')
 
