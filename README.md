@@ -20,6 +20,7 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 |---|---|
 | `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
 | `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
+| `motion_project_init` | 创建 v4 项目结构（brief/storyboard/plan/scenes + title scene） |
 | `motion_brief_questions` | 固定七题：观众/风格/交付/时长/画幅/帧率/旁白与字幕 |
 | `motion_brief_approve` | 写 requirements；`confirmation` 必须是 ask_user_question id |
 | `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |

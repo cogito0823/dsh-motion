@@ -21,13 +21,14 @@ description: "任意题材动画/科普视频的制作入口：从 brief 选 1�
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
-v4 工具（实际注册 9 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
+v4 工具（实际注册 10 个）：`motion_doctor` · `motion_library` · `motion_project_init` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
 
 | 工具 | 入参 | 返回 / 产物 |
 |---|---|---|
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
+| `motion_project_init` | `{ project, title?, duration?, fps?, aspect? }` | 建 v4 项目结构 + 可渲染 title scene；不自动确认需求 |
 | `motion_brief_questions` | `{ project, briefText? }` | 固定七题：观众/风格/交付/时长/画幅/帧率/字幕；**必须交给用户确认** |
 | `motion_brief_approve` | `{ project, answers, confirmation }` | 写 requirements；`confirmation` 是 ask_user_question id |
 | `motion_approvals` | `{ project, action, mode?, stage?, status?, confirmation?, note? }` | init/set/check/show；下游阶段审批 |

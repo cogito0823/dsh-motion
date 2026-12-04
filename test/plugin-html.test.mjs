@@ -29,6 +29,7 @@ import { isChromeAvailable, renderFrames, renderProject } from '../lib/html/rend
 import { reviewProject } from '../lib/html/review.js'
 import { MotionError } from '../lib/html/errors.js'
 import { briefFromAnswers, buildBriefQuestions, initApprovals, readApprovals, requireApproval, setStage } from '../lib/html/brief-gate.js'
+import { createProject } from '../lib/html/scaffold.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXAMPLES = join(ROOT, 'examples')
@@ -578,7 +579,7 @@ test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async
 
     const answers = {
       audience: 'high',
-      style: 'blueprint',
+      style: 'colored-pencil',
       delivery: 'silent',
       duration: '60s',
       aspect: '1920x1080',
@@ -599,10 +600,33 @@ test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async
 
     const approval = readApprovals(project)
     assert.equal(approval.status, 'approved')
-    assert.equal(approval.brief.style, 'blueprint')
+    assert.equal(approval.brief.style, 'colored-pencil')
     assert.equal(requireApproval(project, { action: 'motion_html_render' }).name, 'double-slit')
   } finally {
     await rm(tmp, { recursive: true, force: true })
   }
 })
 
+
+
+test('project scaffold: 创建 v4 结构且可直接校验', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-scaffold-'))
+  try {
+    const created = createProject(join(tmp, 'double-slit'), {
+      workspace: tmp,
+      title: '双缝衍射',
+      duration: 180,
+      fps: 30,
+      aspect: '16:9',
+    })
+    const project = validateProject(created.dir)
+    assert.equal(project.name, 'double-slit')
+    assert.equal(project.duration, 180)
+    assert.equal(project.totalFrames, 5400)
+    assert.equal(project.scenes.length, 1)
+    assert.ok(existsSync(join(created.dir, 'scenes', 'title', 'index.html')))
+    assert.ok(existsSync(join(created.dir, 'brief.json')))
+  } finally {
+    await rm(tmp, { recursive: true, force: true })
+  }
+})

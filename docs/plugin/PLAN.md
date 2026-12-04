@@ -38,6 +38,7 @@ Lemo 99 只提供**风格参考**；shotcraft 124 / HF 456 / Remotion 1000 当�
 |---|---|
 | `motion_doctor` | 环境：Node/ffmpeg/Chrome/字体；不再强依赖 Python/venv |
 | `motion_library` | 搜索 Lemo 风格参考（index，不下载 demo） |
+| `motion_project_init` | 建 v4 项目结构（brief/storyboard/plan/scenes/title scene） |
 | `motion_brief_questions` | 固定七题需求门禁（观众/风格/交付/时长/画幅/帧率/字幕） |
 | `motion_brief_approve` | 写 requirements；confirmation 必填 |
 | `motion_approvals` | 分阶段 init/set/check/show；渲染需全部 approved |
