@@ -39,7 +39,8 @@ Lemo 99 只提供**风格参考**；shotcraft 124 / HF 456 / Remotion 1000 当�
 | `motion_doctor` | 环境：Node/ffmpeg/Chrome/字体；不再强依赖 Python/venv |
 | `motion_library` | 搜索 Lemo 风格参考（index，不下载 demo） |
 | `motion_brief_questions` | 固定七题需求门禁（观众/风格/交付/时长/画幅/帧率/字幕） |
-| `motion_brief_approve` | 写 `APPROVALS.json`；未确认禁止出帧/渲染 |
+| `motion_brief_approve` | 写 requirements；confirmation 必填 |
+| `motion_approvals` | 分阶段 init/set/check/show；渲染需全部 approved |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
 | `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg image2pipe 直出 MP4（无 PNG/无中间 mp4/无 concat） |
 | `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性；写 REVIEW |

@@ -80,6 +80,7 @@ for (const tool of [
   'motion_library',
   'motion_brief_questions',
   'motion_brief_approve',
+  'motion_approvals',
   'motion_html_frames',
   'motion_html_render',
   'motion_review',

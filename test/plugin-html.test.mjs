@@ -28,7 +28,7 @@ import { auditProject, auditScene } from '../lib/html/audit.js'
 import { isChromeAvailable, renderFrames, renderProject } from '../lib/html/render.js'
 import { reviewProject } from '../lib/html/review.js'
 import { MotionError } from '../lib/html/errors.js'
-import { buildBriefQuestions, readApprovals, requireApproval, writeApprovals } from '../lib/html/brief-gate.js'
+import { briefFromAnswers, buildBriefQuestions, initApprovals, readApprovals, requireApproval, setStage } from '../lib/html/brief-gate.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXAMPLES = join(ROOT, 'examples')
@@ -551,44 +551,58 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
  * 4. 需求门禁：固定七题 + APPROVALS.json
  * ------------------------------------------------------------------ */
 
-test('brief gate: 固定七题，未确认时拒绝出帧/渲染', async () => {
+test('brief gate: 固定七题 + 分阶段审批 + 未确认拒绝渲染', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-gate-'))
   try {
     const project = join(tmp, 'double-slit')
     const questions = buildBriefQuestions('双缝衍射科普，竖屏，10 分钟')
     assert.equal(questions.length, 7, '门禁必须固定七题')
-    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'delivery', 'duration', 'aspect', 'fps', 'captions'])
-    assert.ok(questions[1].options.length >= 3, '风格题必须给候选')
+    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'delivery', 'duration', 'aspect', 'fps', 'narration'])
+    assert.ok(questions[1].options.some((o) => o.value === 'auto'), '风格题必须保留“让你决定”')
+    assert.ok(questions[4].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
+    assert.ok(questions[5].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
+    assert.ok(questions[6].options.some((o) => o.value === 'burned-only'), '字幕题必须保留只烧录字幕')
     assert.ok(questions[3].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
     assert.equal(readApprovals(project).status, 'missing')
 
+    // 没有账本：frames 允许临时探索，render 必须拒绝。
+    assert.equal(requireApproval(project, { action: 'motion_html_frames' }).temporary, true)
     let missingError = null
     try {
-      requireApproval(project)
+      requireApproval(project, { action: 'motion_html_render' })
     } catch (error) {
       missingError = error
     }
     assert.ok(missingError instanceof MotionError)
-    assert.equal(missingError.code, 'approval.required')
-    assert.match(missingError.message, /门禁|确认/)
+    assert.equal(missingError.code, 'approval.missing')
 
     const answers = {
       audience: 'high',
-      style: 'lemo/blueprint',
+      style: 'blueprint',
       delivery: 'silent',
       duration: '60s',
       aspect: '1920x1080',
-      fps: '30',
-      captions: 'burned-in',
+      fps: 'auto',
+      narration: 'none',
     }
-    const written = writeApprovals(project, { answers, briefText: '双缝衍射科普' })
-    assert.equal(written.brief.durationSec, 60)
-    assert.equal(written.brief.aspectKey, '16:9')
+    const brief = briefFromAnswers({ questions }, answers)
+    const captionBrief = briefFromAnswers({ questions }, { ...answers, narration: 'burned-only' })
+    assert.equal(captionBrief.captions, 'burned-in')
+    assert.equal(brief.durationSec, 60)
+    assert.equal(brief.fps, '30fps')
+    assert.equal(brief.captions, 'none')
+    initApprovals(project, 'light')
+    setStage(project, 'requirements', 'approved', { brief, confirmation: 'q_test' })
+    setStage(project, 'script_storyboard', 'approved')
+    setStage(project, 'look', 'approved')
+    setStage(project, 'start', 'approved', { confirmation: 'q_start' })
+
     const approval = readApprovals(project)
     assert.equal(approval.status, 'approved')
-    assert.equal(approval.brief.style, 'lemo/blueprint')
-    assert.equal(requireApproval(project).name, 'double-slit')
+    assert.equal(approval.brief.style, 'blueprint')
+    assert.equal(requireApproval(project, { action: 'motion_html_render' }).name, 'double-slit')
   } finally {
     await rm(tmp, { recursive: true, force: true })
   }
 })
+

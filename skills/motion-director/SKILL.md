@@ -21,7 +21,7 @@ description: "任意题材动画/科普视频的制作入口：从 brief 选 1�
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
-v4 工具（实际注册 8 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
+v4 工具（实际注册 9 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
 
 | 工具 | 入参 | 返回 / 产物 |
@@ -29,7 +29,8 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
 | `motion_brief_questions` | `{ project, briefText? }` | 固定七题：观众/风格/交付/时长/画幅/帧率/字幕；**必须交给用户确认** |
-| `motion_brief_approve` | `{ project, answers, briefText? }` | 写项目 `APPROVALS.json`，返回确认后的 brief |
+| `motion_brief_approve` | `{ project, answers, confirmation }` | 写 requirements；`confirmation` 是 ask_user_question id |
+| `motion_approvals` | `{ project, action, mode?, stage?, status?, confirmation?, note? }` | init/set/check/show；下游阶段审批 |
 | `motion_html_frames` | `{ project, times?, out? }` | `frames[]` PNG 路径 + `audit.issues`；省略 times 时每幕抽一张中段帧 |
 | `motion_html_render` | `{ project, out?, frames?, width?, height?, fps?, crf?, quality? }` | `mp4`、`probe`、`issues`；`frames` 可只渲短样本 |
 | `motion_review` | `{ project, video?, allowPartial? }` | 写 project/`REVIEW.md` + `review.json`，返回 `verdict`（PASS / WARN / FAIL） |
@@ -46,24 +47,67 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 
 ## 0.5 需求门禁（硬门，不许跳过）
 
-**写 scene、抽帧、渲染之前，必须先过固定七题。**
+**写 scene、抽帧、渲染之前，必须过固定七题 + 分阶段审批。**
+
+### 七题
 
 ```text
-1. motion_brief_questions({ project, briefText })
-   → 返回 7 题：观众 / 风格 / 交付 / 时长 / 画幅 / 帧率 / 字幕
-2. 用 ask_user_question 把这 7 题交给用户确认；
-   每题都有推荐项，但不许自己替用户点。
-3. motion_brief_approve({ project, answers })
-   → 写 <project>/APPROVALS.json
-4. 只有 approved 后，才能调 motion_html_frames / motion_html_render。
+motion_brief_questions({ project, briefText })
+→ 观众 / 风格 / 交付 / 时长 / 画幅 / 帧率 / 旁白与字幕
+   - 风格题含 Lemo top3 + “让你决定”
+   - 画幅含 4K；帧率含 auto；时长按交付给 bucket
+   - 旁白题含语言档 + “只烧录字幕” + “不需要”
 ```
 
-- 未确认时 `motion_html_frames` / `motion_html_render` 返回 `approval.required`；
-  不要绕过、不要手写 `APPROVALS.json`。
-- 风格题来自 `motion_library` 候选；只借语法，不复制 demo。
-- **v4 没有音频/独立字幕轨**：`delivery` 只有静音成片/先出帧；
-  `captions` 只有烧录进画面的文字/无字幕。不要承诺旁白或 SRT。
-- 用户中途改时长/画幅，重新 `motion_brief_approve` 覆盖，旧答案作废。
+用 `ask_user_question` 把七题交给用户， **不许自己替用户点**。答案交给：
+
+```text
+motion_brief_approve({
+  project, answers,
+  confirmation: "<ask_user_question 的 id>"
+})
+```
+
+`confirmation` 是硬性凭据；`requirements` approved 必须带。
+
+### 阶段审批
+
+`motion_brief_approve` 只落 requirements。按 mode 继续：
+
+| mode | 阶段 |
+|---|---|
+| light | requirements → script_storyboard → look → start |
+| standard | requirements → script → storyboard → look → delivery → start |
+| full | requirements → script → storyboard → animatic → look → delivery → start |
+
+用 `motion_approvals`：
+
+```text
+motion_approvals({ project, action:"check" })
+motion_approvals({ project, action:"set", stage:"script_storyboard", status:"approved" })
+motion_approvals({ project, action:"set", stage:"start", status:"approved", confirmation:"<qid>" })
+```
+
+- 未全部 approved：`motion_html_render` 返回 `approval.pending` / `approval.missing`；
+- 没有 `APPROVALS.json` 时，`motion_html_frames` 允许临时探索；渲染仍拒绝；
+- 有账本但 requirements 不完整，frames 也拒绝；
+- 改 requirements 会把下游阶段重置为 pending，旧确认作废；
+- 拒绝/绕过写 `<project>/.dsh-motion/approvals.jsonl`。
+
+CLI 兼容入口：
+
+```bash
+node scripts/plan-questions.mjs "需求" --json
+node scripts/approvals.mjs init <project> --mode light
+node scripts/approvals.mjs set <project> requirements approved --confirmation qid ...
+node scripts/approvals.mjs check <project>
+```
+
+### v4 能力边界
+
+- `delivery=narrated` 会被渲染层拒绝：v4 还没有音频轨；
+- `narration`: `burned-only` = 静音片 + 烧录字幕；`none` = 无字幕；
+- 不要承诺旁白/TTS/SRT。
 
 ---
 
