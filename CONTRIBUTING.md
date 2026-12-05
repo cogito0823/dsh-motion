@@ -260,7 +260,7 @@ with no manual release notes and no bot commit back to `main`:
 2. Required checks pass and the release pull request merges to `main`.
 3. The maintainer creates an annotated tag `vX.Y.Z` on the merged `main` commit
    and pushes it.
-4. The release workflow waits behind a `release` environment gate (a 10-minute
+4. The release workflow waits behind a `release` environment gate (a 2-minute
    abort window), re-verifies the tag/version/changelog, runs the strict tests
    including required audio integration, publishes to npm through Trusted
    Publishing (OIDC, no long-lived token), and creates the GitHub Release from

@@ -290,7 +290,7 @@ steps (release notes, GitHub Release verification) complete. Re-running is the
 first response to any failure after the tag is pushed; do not delete the tag or
 bump the version to "retry" a workflow failure. If the *code* is wrong after a
 successful publish, deprecate and ship a PATCH. The environment gate gives the
-maintainer a 10-minute abort window before anything is published. Full
+maintainer a 2-minute abort window before anything is published. Full
 procedure: [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## "v4" is a pipeline generation, not package version 4
