@@ -13,7 +13,8 @@ for your own brief — there is no copyable scene skeleton here by design.
 
 One idea told in three acts. The palette and typography are set by `storyboard.json`: a dusk
 observatory board (full-bleed sky, low sun, hairline rules, mono labels) with a `lemo/blueprint`
-style reference — the reference is a style card only, every line of scene code is bespoke.
+style reference — the reference is a style metadata card only (the style documents stay under
+Lemo's own license; see [NOTICE.md](../../NOTICE.md)), every line of scene code is bespoke.
 
 | Scene | Time | Role | What happens |
 |---|---|---|---|
@@ -134,8 +135,9 @@ ffmpeg -y -i /tmp/sky-blue.mp4 -vf "fps=12,scale=640:-1:flags=lanczos,split[s0][
 
 Do not scaffold new projects by copying these scene files: the point of `dsh-motion` is that the
 agent writes scenes for the brief at hand. If you need the project contract, `README.md` at the
-repository root and `docs/plugin/SCHEMA.md` are the reference, and `motion-director` is the authoring
-workflow.
+repository root, [ARCHITECTURE.md](../../ARCHITECTURE.md), and
+[docs/en/SCHEMA.md](../../docs/en/SCHEMA.md) are the reference, and `motion-director` is the
+authoring workflow.
 
 The copy under [`test/fixtures/acceptance/sky-blue/`](../../test/fixtures/acceptance/sky-blue/) is
 the automated test fixture (`test/plugin-html.test.mjs`). It is test data — leave it alone when

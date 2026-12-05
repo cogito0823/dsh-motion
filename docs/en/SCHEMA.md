@@ -1,8 +1,9 @@
 # Project schema · brief, plan, scenes, audio
 
-This is the English adaptation of the Chinese schema reference
-[docs/plugin/SCHEMA.md](../plugin/SCHEMA.md). Tool names, file names, and field names keep their
-English API identifiers in all languages.
+This is the canonical English project-field reference. The Chinese notes in
+[docs/plugin/SCHEMA.md](../plugin/SCHEMA.md) are a legacy reference only; English and the code are
+authoritative. Tool names, file names, and field names keep their English API identifiers in all
+languages.
 
 The validators in `lib/html/project.js`, `lib/html/brief-gate.js`, and `scripts/lib/cues.mjs`
 decide what is accepted; this page describes their current rules.
@@ -154,7 +155,7 @@ Extra entries in `scenes.json` with no matching plan scene are an error.
 
 Each source is a standalone HTML page that exposes `window.__ready` and `window.render(t)`:
 `t` is **scene-local** seconds (0 at the scene start). The full contract is in
-[ARCHITECTURE.md](ARCHITECTURE.md#scene-contract).
+[ARCHITECTURE.md](../../ARCHITECTURE.md#scene-contract).
 
 ## Audio (optional)
 
@@ -381,6 +382,7 @@ Codes emitted by the contract layer (`lib/html/errors.js`):
 | `plan.invalid` | Timeline gaps, duration mismatch, fps/aspect disagreement, duplicate ids, or scenes/plan mismatch. |
 | `scene.missing` | A scene source is absent from `scenes.json`, does not exist, or escapes the project. |
 | `scene.contract` | A scene source is absolute or not `.html`/`.htm`, or the static audit found error-level contract violations (missing `window.render`/`__ready`, prohibited API, external script). |
+| `scene.script.missing` | A scene references a local `<script src>` file that does not exist. The render aborts: the page would load with missing code. (Other audit findings such as a missing local stylesheet or wall-clock CSS animation stay warning-level and appear in `issues`.) |
 | `render.failed` | Frame capture or encoding failed, Chrome is missing, dimensions/fps/crf are invalid, or an underlying Node script (narration, mix) exited non-zero. |
 | `review.failed` | The video to probe/review is missing, or probing failed. |
 | `project.missing` | The project directory (or the `project` argument) cannot be resolved. |

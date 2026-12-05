@@ -48,11 +48,22 @@ the model changes; the repository history is the record of those changes.
 ## Release authority
 
 Only the maintainer may create release tags, publish to npm, or change release
-infrastructure (including `.github/workflows/release.yml`, package metadata, and
-the changelog tooling). Releases are tag-driven and automated: the release
-workflow checks that the tag matches `package.json`, publishes with npm Trusted
-Publishing (OIDC, no long-lived token), generates changelog and release notes
-from conventional commits, and commits the changelog back to `main`.
+infrastructure (including `.github/workflows/`, the `release` environment,
+package metadata, the changelog tooling, and the `badges` coverage branch).
+Releases are prepared through a maintainer pull request and triggered by an
+annotated tag:
+
+- the release pull request carries only the version bump and the generated
+  `CHANGELOG.md` section (`node scripts/changelog.mjs --release …`);
+- after merge, the maintainer pushes the annotated tag on the merged `main`
+  commit;
+- the release workflow waits behind a `release` environment with a 10-minute
+  abort window, verifies the tag (semver, `package.json` version, tag is on
+  `main`), requires the strict test gates (including audio integration), checks
+  that the committed changelog equals the generated one, publishes with npm
+  Trusted Publishing (OIDC, no long-lived token), and creates the GitHub Release
+  from generated notes;
+- no workflow commits anything back to `main`; tags are never moved.
 
 Contributors must not bump the version, edit the generated changelog, or prepare
 release notes. The policy is in [VERSIONING.md](VERSIONING.md) and the procedure

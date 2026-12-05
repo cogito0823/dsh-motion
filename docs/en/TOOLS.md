@@ -15,7 +15,7 @@ The eleven tools (the order they are registered in `lib/index.js`):
 | 5 | `motion_brief_questions` | Return the conditional requirement questions. |
 | 6 | `motion_brief_approve` | Record the user's answers as the `requirements` stage. |
 | 7 | `motion_approvals` | Initialise, advance, or check the staged approval ledger. |
-| 8 | `motion_html_frames` | Capture preview PNGs and run the static scene audit. |
+| 8 | `motion_html_frames` | Capture preview PNGs and run the static scene audit; the browser session blocks non-local scene network. |
 | 9 | `motion_html_render` | Render the project to one MP4 (direct JPEG → FFmpeg pipe). |
 | 10 | `motion_review` | Probe the finished film, check the contract, write `REVIEW.md`/`review.json`. |
 | 11 | `motion_probe` | Audit an existing MP4: frame facts, CFR, blank frames, audio. |
@@ -389,6 +389,10 @@ Requirement-gate step for previews: captures PNG frames from the agent-authored 
 returns the static audit. It is the only tool that writes PNGs, and it is meant for visual
 iteration: look at the frames, fix the scenes, capture again.
 
+Previews run in a headless browser with runtime network enforcement: scene pages may load only
+loopback/local resources and local schemes, and all other requests are blocked before the first page
+loads.
+
 **Parameters**
 
 | Name | Type | Required | Default | Description |
@@ -407,7 +411,7 @@ iteration: look at the frames, fix the scenes, capture again.
 | `captures` | `[{ path, scene, source, t, globalTime }]` — which scene and time produced each file. |
 | `width`, `height`, `fps` | Capture size and project frame rate. |
 | `audit` | Static audit result: `{ ok, dir, scenes: [{ id, source, file, issues }], issues, errorCount, warningCount }`. |
-| `issues` | Flat audit issues (same entries as `audit.issues`), each with `scene`/`source` when applicable. |
+| `issues` | Flat audit issues (same entries as `audit.issues`), each with `scene`/`source` when applicable. Issue codes include `scene.contract` (prohibited APIs / missing `render`/`__ready`), `scene.script.missing` (error: a local `<script src>` target does not exist), `scene.stylesheet.missing` (warning), and `scene.css-animation` (warning: CSS `transition`/`animation` breaks determinism). |
 | `warnings` | Project validation warnings (for example start/duration fallbacks). |
 | `elapsedMs` | Wall time. |
 
@@ -423,7 +427,8 @@ iteration: look at the frames, fix the scenes, capture again.
 **Notes**
 
 - Error-level audit issues do **not** block this tool; they are returned in `issues` so the agent
-  can fix the scene before rendering. `motion_html_render` does block them.
+  can fix the scene before rendering. `motion_html_render` does block them. The static audit is a
+  contract check, not a sandbox; the browser-level network enforcement is the isolation layer.
 - Scene pages are captured in a headless browser, so `window.__ready` / `window.render(t)` must be
   valid even for previews.
 
@@ -434,7 +439,12 @@ iteration: look at the frames, fix the scenes, capture again.
 Renders the whole project to one MP4 through headless Chrome and FFmpeg: Chrome screenshots are
 JPEG-encoded in memory and piped into `ffmpeg image2pipe` (H.264 / `yuv420p` / `faststart`). There
 are no per-frame PNGs, no per-scene clips, and no concat step. A static audit runs first; any
-error-level scene issue rejects the render before encoding.
+error-level scene issue rejects the render before encoding. During rendering the browser session
+also enforces local-only scene network (loopback/local resources and local schemes only).
+
+Headless Chrome is launched with `--no-sandbox` for portability; that disables Chrome's OS-level
+sandbox and is documented in [SECURITY.md](../../SECURITY.md). Do not render scene code you do not
+trust.
 
 **Parameters**
 
@@ -473,7 +483,8 @@ error-level scene issue rejects the render before encoding.
 
 - `approval.missing` / `approval.pending` — no ledger, or any stage of the mode is not approved.
 - `scene.contract` — the static audit found error-level scene issues; the render aborts and the
-  result lists the scenes/problems.
+  result lists the scenes/problems. The audit issue list uses codes such as `scene.contract` and
+  `scene.script.missing` (a missing local script file).
 - `brief.invalid` / `plan.invalid` / `scene.missing` — project validation failure.
 - `render.failed` — Chrome missing, odd width/height (`yuv420p` needs even dimensions), fps > 120,
   CRF out of range, an invalid `frames` value, or encoder failure. A failed render deletes the

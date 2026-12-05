@@ -6,8 +6,8 @@ exercised, and how to diagnose the common mismatches. It is deliberately
 conservative: **"tested" means someone ran it and observed the result**;
 everything else is marked as expected or unknown.
 
-- Current package version: **0.13.6**.
-- Runtime requirements and versions: last verified **2026-12-05** (0.13.5).
+- Current package version: **0.14.0**.
+- Runtime requirements and versions: last verified **2026-12-05** (0.14.0).
 - Versioning and support window: [`../VERSIONING.md`](../VERSIONING.md).
 - Release process (this page is reviewed during each release):
   [`RELEASE.md`](RELEASE.md).
@@ -16,7 +16,7 @@ everything else is marked as expected or unknown.
 
 | Status | Meaning |
 | --- | --- |
-| **Tested** | Ran successfully on this exact component version at least once for 0.13.5. |
+| **Tested** | Ran successfully on this exact component version at least once for 0.14.0. |
 | **Expected** | Works by design / has been used, but was not verified on that exact version for this release. Report a problem if it does not. |
 | **Not supported** | Known not to work or explicitly out of scope. |
 
@@ -29,6 +29,12 @@ CI does not install DeepSeek Harness and does not exercise the plugin inside a
 DSH session. DSH-host compatibility is verified manually; the Node/render code
 paths are covered by CI (see the matrix below). CI also runs `check` + `smoke`
 on macOS and Windows, but not the render suites or a DSH session there.
+
+The 0.14.0 line adds **development-only** tooling: `npm ci` installs eslint and
+TypeScript for `npm run lint` / `npm run typecheck`, and the `coverage (node 22)`
+CI job enforces a line-coverage threshold. None of that is a runtime
+dependency: the published package still has no runtime dependencies and no
+install scripts, and users do not need Node's dev tooling installed.
 
 ## Hard requirements
 
@@ -54,28 +60,31 @@ space; there is no GPU acceleration dependency.
 
 ## Tested environment matrix
 
-Observed for `dsh-motion` 0.13.5 (2026-12-05). "—" means not part of that
-environment.
+Observed for `dsh-motion` 0.14.0 (2026-12-05). The 0.14.0 verification re-ran on the
+same maintainer workstation and the same CI matrix as 0.13.5; no new platform
+row was promoted. "—" means not part of that environment.
 
 | Environment | OS | DSH | Node | Chrome | FFmpeg / FFprobe | Python + numpy | Narration | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Maintainer workstation | macOS 27.3 (arm64, Apple M3 Max) | DeepSeek Harness 0.2.2-rc.5 (desktop app bundle) | 26.8.2 | Google Chrome 158.0.8127.108 | 9.0.2 / 9.0.2 | Python 3.12.2 + numpy 2.0.1 | macOS `say` with Tingting (zh_CN) available | **Tested** for doctor, frame preview, render, review, audio mix |
 | GitHub Actions CI (`ubuntu-latest`, full test matrix) | Ubuntu (current runner image) | — (not exercised) | 22 and 24 | Runner-image Chrome (render assertions run only when a browser is discovered; otherwise they skip with an explicit reason) | `apt-get install ffmpeg` (unpinned runner package) | CI venv with `numpy>=1.26` | — | **Tested** (Node suites, frame/render integration when Chrome is present) |
 | GitHub Actions CI (`macos-latest` / `windows-latest`) | macOS / Windows runner images | — (not exercised) | 22 | — | — | — | — | **Tested** for `npm run check` + `npm run smoke` only (Windows under Git Bash); no render/DSH session |
-| Linux desktop/server outside CI | Any modern distro | Expected | 22+ | Chrome/Chromium installed locally | Distro package with libx264 | Python 3 + numpy | `edge` only | **Expected** (not verified for 0.13.5) |
-| Windows | Windows 10/11 | Expected | 22+ | Chrome/Edge installed; `MOTION_CHROME` if discovery misses | FFmpeg on `PATH` or `MOTION_FFMPEG` | Python 3 + numpy via `MOTION_TTS_PYTHON` | `edge` only (`say` unavailable) | **Best effort** — CI runs check+smoke on `windows-latest` (Node 22), but no Windows preview/render or DSH session was exercised for 0.13.5 |
+| Linux desktop/server outside CI | Any modern distro | Expected | 22+ | Chrome/Chromium installed locally | Distro package with libx264 | Python 3 + numpy | `edge` only | **Expected** (not verified for 0.14.0) |
+| Windows | Windows 10/11 | Expected | 22+ | Chrome/Edge installed; `MOTION_CHROME` if discovery misses | FFmpeg on `PATH` or `MOTION_FFMPEG` | Python 3 + numpy via `MOTION_TTS_PYTHON` | `edge` only (`say` unavailable) | **Best effort** — CI runs check+smoke on `windows-latest` (Node 22), but no Windows preview/render or DSH session was exercised for 0.14.0 |
 | WSL / containers | — | Expected | 22+ | Chromium in the container or `MOTION_CHROME` | FFmpeg + fonts in the image | Python 3 + numpy | `edge` only | **Best effort** (not tested) |
 
 ### Component details
 
-**Node.js.** CI runs the full suite on Node 22 and 24 on Ubuntu, and
-`check` + `smoke` on Node 22 on macOS and Windows (`.github/workflows/ci.yml`).
-The maintainer workstation runs Node 26.8.2. Only Node >= 22 is supported;
-there is no claim for older versions even where the JavaScript might parse.
+**Node.js.** CI runs the full suite on Node 22 and 24 on Ubuntu, a `quality`
+job (lint + type check + syntax checks), a required `coverage (node 22)` job,
+and `check` + `smoke` on Node 22 on macOS and Windows
+(`.github/workflows/ci.yml`). The maintainer workstation runs Node 26.8.2.
+Only Node >= 22 is supported; there is no claim for older versions even where
+the JavaScript might parse.
 
 **DeepSeek Harness.** The plugin is developed and manually verified against
 **DeepSeek Harness 0.2.2-rc.5** (the desktop app bundle used for the 0.13.5
-release). The package does not declare a DSH version range. It uses:
+release and re-run for 0.14.0). The package does not declare a DSH version range. It uses:
 
 - `inject: ['tools']` and `ctx.tools.register(...)` for the `motion_*` tools;
 - the optional `skills` service (injected when available; failure is
@@ -91,7 +100,7 @@ releases are expected to work but are not claimed until they are tested.
 
 **Chrome/Chromium.** Tested with Google Chrome 158 on macOS. The renderer also
 supports Playwright's `chrome-headless-shell` (it skips `--headless=new` for
-those binaries). Edge and Brave are discovered but were not used for 0.13.5
+those binaries). Edge and Brave are discovered but were not used for the 0.13.5 or 0.14.0
 verification. Very old Chromium builds without `--headless=new` and CDP
 screenshot support are not supported.
 
@@ -103,19 +112,31 @@ you override one, override both (`MOTION_FFMPEG` and `MOTION_FFPROBE`).
 
 **Python, numpy, and TTS.** Audio mixing was tested with Python 3.12.2 and
 numpy 2.0.1 on macOS; CI installs numpy into a venv (declared as `numpy>=1.26`).
-`edge-tts` narration was **not** exercised on the 0.13.5 verification machine
-(the package was not installed there) and CI does not install `edge-tts`, so
-`edge` narration is *expected*, not tested, for this release. macOS `say`
-narration is tested. Both TTS paths are optional: the picture pipeline does not
-use Python.
+`edge-tts` narration was **not** exercised on the verification machine (the
+package was not installed there) and CI does not install `edge-tts`, so `edge`
+narration is *expected*, not tested, for this release. macOS `say` narration is
+tested. Both TTS paths are optional: the picture pipeline does not use Python.
+CI and the release workflow both set
+`MOTION_REQUIRE_INTEGRATION=1`, so an audio integration test that would
+normally skip (no Python/numpy on the runner) fails the run instead of passing
+silently; locally, without numpy, the tests still skip with an explicit reason.
 
 **OS coverage.** macOS is the tested desktop platform (manual full run plus CI
 `check` + `smoke`). Ubuntu CI covers the Node/render code without a DSH host.
 Windows is best effort: CI runs `check` + `smoke` under Git Bash, and the
 renderer/doctor contain Windows path discovery (`PROGRAMFILES`, `LOCALAPPDATA`,
 `WINDIR\Fonts`), but Windows-specific preview/render integration was not
-exercised for 0.13.5. WSL inherits the Linux caveats plus the Windows-vs-Linux
+exercised for 0.14.0. WSL inherits the Linux caveats plus the Windows-vs-Linux
 path split; none of it is CI coverage.
+
+**Scene network controls.** 0.14.0 enforces scene isolation in the browser that
+renders the frames, so Chrome must expose the CDP `Fetch` domain; any current
+Chrome/Chromium build does. Scene pages can reach only the loopback static
+server and local `file:`/`data:`/`blob:`/`about:` resources. There is no
+documented toggle, and a scene that depended on remote resources will now fail
+to load them (the static audit reports the contract issues and the browser
+blocks the request). Headless Chrome is launched with `--no-sandbox` for
+portability; see [SECURITY.md](../SECURITY.md).
 
 ## Troubleshooting
 

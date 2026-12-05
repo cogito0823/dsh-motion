@@ -2,14 +2,17 @@
 
 [English](https://github.com/cogito0823/dsh-motion/blob/main/README.md) | **简体中文**
 
+> **翻译说明：** 本页是英文 [README.md](https://github.com/cogito0823/dsh-motion/blob/main/README.md) 的简体中文翻译，英文版为权威版本。中文页会随英文页更新，但可能略有滞后；两者不一致时以英文版和代码为准。文档全文的语言约定见 [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md)。
+
 [![npm](https://img.shields.io/npm/v/dsh-motion.svg)](https://www.npmjs.com/package/dsh-motion)
 [![CI](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cogito0823/dsh-motion/badges/coverage.json)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D22-339933.svg)](https://github.com/cogito0823/dsh-motion/blob/main/package.json)
 
 **这个插件让你用 DeepSeek Harness 制作动画短片。** 你描述想要的视频，Agent 把动画写成代码；`dsh-motion` 负责生成预览图、把代码变成 MP4、按需加入旁白和音乐，并检查成片。
 
-![15 秒科普片的九帧：深蓝色标题卡、瑞利散射示意图与结尾标题卡](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/docs/assets/preview.png)
+![15 秒科普片的九帧：深蓝色标题卡、瑞利散射示意图与结尾标题卡](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/docs/assets/preview.webp)
 
 *预览帧来自 `sky-blue` 示例项目：一支 15 秒的「为什么天空是蓝的」科普片，1920×1080 / 30 fps。*
 
@@ -37,12 +40,12 @@
 内容由模型创作；插件负责需要一致、可验证的部分：需求确认、画面检查、渲染、音频和验收。
 
 - **先确认需求，再开始制作。** 观众、风格、旁白、需要时问字幕、音乐、时长、画幅、帧率，这些问题必须先交给你确认。需求确认通过后才能抽帧；整条审批流程通过后才能渲染。
-- **帧可复现。** 每个场景的每一帧都由时间唯一决定：不用时钟、不用随机、不联网。同一台机器、同一浏览器上，同一时间点得到同一帧，所以预览能代表最终画面。
+- **帧可复现。** 每个场景的每一帧都由时间唯一决定：不用时钟、不用随机、不联网。同一台机器、同一浏览器上，同一时间点得到同一帧，所以预览能代表最终画面。渲染器用两层机制保证“只在本机”的场景模型：静态契约审计在渲染前拒绝禁用 API；浏览器会话会拦截场景网络请求，只有项目自己的回环服务器和本地资源能加载。
 - **本地渲染。** Chrome 逐帧截图，交给 FFmpeg 编码；npm 包没有运行时依赖，也不把场景数据发到托管渲染服务。
 - **声音按需后加。** 画面先静音渲染；只有需要旁白、音乐或音效时，才混成最终音轨。
 - **验收看证据。** `motion_review` 检查时长、帧数、分辨率、空镜（近似纯色的无效帧）、场景契约和音轨，给出 `PASS` / `WARN` / `FAIL`；不评审美分。
 
-**它不是什么：** 不是文生视频模型，不是模板库，不是视频剪辑器，也不是托管渲染服务。它不会复制 Lemo demo；Lemo 索引只是只读的风格语法参考。
+**它不是什么：** 不是文生视频模型，不是模板库，不是视频剪辑器，也不是托管渲染服务。Lemo 风格只作只读的语法参考：本包只携带 Lemo 风格元数据，从不携带 Lemo 的 demo 成片或素材。Lemo 的逐文件许可与署名要求见 [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md)。
 
 ### 环境要求
 
@@ -105,11 +108,11 @@ dsh plugin --profile web add dsh-motion
 
 文档索引在 [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md)。从这里开始，或直接跳转：
 
-- **英文技术文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md)、[11 个工具](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md)、[迁移](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md)、[平台安装](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md)。
-- **中文文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md)。
+- **英文技术文档（权威版本）：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md)、[11 个工具](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md)、[迁移](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md)、[平台安装](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md)、[决策记录](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/DECISIONS.md)。
+- **简体中文：** [docs/README.zh.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.zh.md) 是本英文指南的翻译；[docs/plugin/](https://github.com/cogito0823/dsh-motion/tree/main/docs/plugin) 下的中文笔记属于历史参考。英文页与代码为准。
 - **项目契约：** [兼容性](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md)、[版本策略](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)、[发布流程](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)、[变更记录](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md)。
 
-文档里的 `v4` 是内部管线代号，不是包版本；当前包版本是 `0.13.x`，详见 [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)。
+文档里的 `v4` 是内部管线代号，不是包版本；当前包版本是 `0.14.x`，详见 [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)。
 
 ### 工作方式
 
@@ -132,7 +135,7 @@ dsh plugin --profile web add dsh-motion
 - **画面：** H.264 / `yuv420p` / SDR MP4，带 `faststart`；不支持透明通道或 HDR。
 - **声音：** MP4 使用 AAC 音轨；内部母带是 48 kHz / 24-bit WAV。
 - **渲染：** 单进程。4K 和长片会按比例变慢；很大的任务建议拆成多个项目。
-- **内容：** 不做文生视频，没有素材库、模板库或 demo 播放。Lemo 风格只作参考，不搬运素材。
+- **内容：** 不做文生视频，没有素材库、模板库或 demo 播放。Lemo 风格只作参考；本包不内置、也不再分发 Lemo 的 demo 成片或素材。
 - **审美：** 插件只报事实，不评审美分；视觉判断属于评审技能和用户。
 - **版本：** 包版本遵循 [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)；`v4` 是管线代号，不是包版本。
 
@@ -145,6 +148,8 @@ dsh plugin --profile web add dsh-motion
 | `approval.missing` / `approval.pending` | 需求确认还没走完 | 先回答需求问题，再补齐剩余阶段。 |
 | `plan.invalid` | 时间轴有空隙、时长不符，或 fps/画幅不一致 | 让场景起点连续，并让时长与画幅和需求保持一致。 |
 | `scene.contract` | 缺 `window.render`/`__ready`，或用了禁用 API | 按 `issues` 修对应场景，再抽帧。 |
+| `scene.script.missing` | 本地 `<script src>` 指向的文件不存在 | 修正路径（相对场景目录），或把脚本内联。 |
+| CSS 动画 warning | 场景里写了 `transition`/`animation` | 改用 `render(t)` 驱动运动；墙钟动画逐帧不可复现。 |
 | 验收因缺音轨 `FAIL` | 需求要求旁白或音乐，但成片静音 | 补上声音，再验收带音轨成片。 |
 | `bgm=auto` 找不到音乐 | 离线，或没有可用的 CC0 结果 | 内置合成垫（氛围铺底）会兜底；也可以提供文件，或联网重试。 |
 
@@ -159,11 +164,11 @@ dsh plugin --profile web add dsh-motion
 | 工具 | 作用 |
 |---|---|
 | `motion_doctor` | 检查 Node、FFmpeg、FFprobe、Chrome、中文字体、Lemo 索引和渲染模块；返回 `ready`、`warnings`、`hints`。 |
-| `motion_library` | 搜索只读的 Lemo 索引（99 个风格），返回带理由和参考路径的匹配项；不下载、不播放 demo。 |
+| `motion_library` | 搜索只读的 Lemo 元数据索引（99 个风格），返回带理由和参考 URL 的匹配项；不下载、不播放、不分发 demo。 |
 | `motion_brief_questions` | 返回条件问题。只有要旁白时才问字幕；只出帧时不问背景音。 |
 | `motion_brief_approve` | 把用户答案落成 `requirements` 阶段并写 `APPROVALS.json`；必须带 `ask_user_question` 的 `confirmation`。 |
 | `motion_approvals` | 初始化、推进或检查分阶段审批记录；`requirements` 与 `start` 批准需要 confirmation。 |
-| `motion_html_frames` | 对指定时间点抽 PNG 并跑静态审计；`times` 支持全片绝对秒、`scene:秒` 和 `end`。 |
+| `motion_html_frames` | 对指定时间点抽 PNG 并跑静态审计；浏览器会话同时拦截非本地场景网络。`times` 支持全片绝对秒、`scene:秒` 和 `end`。 |
 | `motion_html_render` | 通过 Chrome 与 FFmpeg 把项目渲染成一个 MP4；支持 `frames` 短样本、`crf`、`quality`、`fps` 与输出覆盖。 |
 | `motion_narrate` | 按 `narration.json` 逐句合成，写出音频、`timing.json` 和 `captions.srt`。 |
 | `motion_audio_mix` | 渲染音效层，混合旁白、音乐与音效，归一化母带，并可选合并进 MP4。 |
@@ -215,7 +220,7 @@ dsh-motion-projects/<slug>/
 
 `brief.json` 必填字段是 `schema`、`id`、`subject`、`contentType`、`audience`、`language`、`duration`、`fps`、`aspect`。可选字段包括 `tone`、`mustInclude`、`styleRefs`、`notes`、`style`、`styleText`、`delivery`、`captions`、`narration`、`bgm`。确认答案存在 `APPROVALS.json`，`brief.json` 继续只做创作规格。
 
-`plan.json` 管时间轴：场景的 `start` 必须连续，第一幕从 0 开始，所有 duration 之和与 `duration` 相差不超过 1 帧。`scenes.json` 提供每个场景相对项目根的 `source`；文件必须存在，且以 `.html` / `.htm` 结尾。完整字段见 [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md)。
+`plan.json` 管时间轴：场景的 `start` 必须连续，第一幕从 0 开始，所有 duration 之和与 `duration` 相差不超过 1 帧。`scenes.json` 提供每个场景相对项目根的 `source`；文件必须存在，且以 `.html` / `.htm` 结尾。完整字段见英文权威文档 [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md)；[docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md) 是历史中文笔记。
 
 ### 场景契约
 
@@ -225,13 +230,25 @@ dsh-motion-projects/<slug>/
 |---|---|
 | 视口 | 16:9 → 1920×1080，9:16 → 1080×1920，1:1 → 1080×1080。自定义尺寸的宽高必须是偶数。 |
 | 时间 | `render(t)` 收到场景局部秒。首帧（`t = 0`）必须已经能看到这一幕的核心内容。 |
-| 纯函数 | 不用 `Date.now`、墙钟日期、`Math.random`、网络请求或远程模块。需要随机感时用固定种子 PRNG，并预生成静态数组。 |
-| CSS | 不用 `transition`、`animation`、`@keyframes`；所有变化由 `t` 算出来。静态 `transform`、`filter`、`mask` 可以。 |
+| 纯函数 | 不用 `Date.now`、墙钟日期、`Math.random`、网络请求或远程模块。需要随机感时用固定种子 PRNG，并预生成静态数组。渲染器还会在浏览器层拦截非本地网络。 |
+| CSS | 不用 `transition`、`animation`、`@keyframes`；所有变化由 `t` 算出来。静态 `transform`、`filter`、`mask` 可以。静态审计会把 CSS 动画声明报成可复现性 warning。 |
 | 资源 | 图片、纹理和字体都留在项目内；字体只用系统字体栈。 |
 | 版式 | 可读内容留在安全区内（离边 ≥ 5%）；不裁切、不压字。 |
 | 审计 | 可选 `window.__audit()` 返回文本盒信息，便于检查版式。 |
 
-静态审计会在抽帧和渲染前运行，检查缺失的 `window.render` / `window.__ready`、禁用 API、远程脚本与资源、缺失 charset/viewport，以及 Lemo demo 全局变量。error 级问题会阻止渲染，warning 会写进报告。匹配前会剥掉注释，避免注释里的提示造成误判。
+### 场景隔离：两层保障
+
+“只在本机”的场景契约由两层独立机制保障：
+
+1. **静态契约审计**（`lib/html/audit.js`）在抽帧和渲染前运行。它读取每个场景的源码（匹配前会剥掉注释，避免注释里的提示造成误判），报告：
+   - error：缺失 `window.render` / `window.__ready`、`Date.now` / `Math.random`、`fetch` / `XHR` / `WebSocket` / `sendBeacon`、远程模块与外部脚本、缺失 charset/viewport，以及指向不存在文件的本地 `<script src>`；
+   - warning：`performance.now`、外部资源 URL、缺失的本地样式表、CSS `transition` / `animation` 声明（墙钟动画破坏 `render(t)` 的确定性），以及 Lemo demo 全局变量。
+
+   error 级问题会阻止渲染。审计是**契约检查，不是沙箱**：它无法证明场景一定不联网。
+
+2. **运行时网络拦截**（`v2/src/render/browser.mjs`）在第一个场景页面加载之前，就在 headless Chrome 会话里生效。场景页面只能访问回环资源（项目自己的本地服务器、`localhost` / `127.0.0.1` / `[::1]`）和本地 scheme（`file:`、`data:`、`blob:`、`about:`）；其他请求都由浏览器拦截。抽帧和渲染默认开启，没有开关。
+
+Headless Chrome 为了在 CI 和容器里可启动，使用 `--no-sandbox`，这会关闭 Chrome 自带的 OS 级沙箱。请把场景代码当作在本机运行的代码：不要渲染来路不明的场景；不确定时在一次性环境里渲染。详见 [SECURITY.md](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md)。
 
 一个最小场景：
 
@@ -270,6 +287,7 @@ Chrome CDP
 
 - 不生成逐帧 PNG、不生成逐场景中间视频、不做拼接。
 - 静态审计发现错误时，在编码开始前拒绝渲染。
+- 场景网络在浏览器层被限制在回环/本地资源（见[场景隔离](#场景隔离两层保障)）。
 - 渲染失败会删除半成品 MP4。
 - `motion_html_frames` 是唯一会写 PNG 的工具，且只用于检查。
 
@@ -289,7 +307,7 @@ Chrome CDP
 
 插件不内置曲目。`captions.srt` 是外挂字幕文件；画面内烧录字幕由场景自己绘制。
 
-**隐私：** 画面管线在本地，但 edge-tts 会把旁白逐句发到 Edge TTS 服务，自动配乐会把情绪关键词发给 Openverse。需要完全离线时，旁白改用 `say`，背景音选 `none` 或使用本机文件。
+**隐私：** 画面管线在本地，场景页面也无法访问回环/本地资源以外的网络。可选的音频功能是仅有的联网例外：edge-tts 会把旁白逐句发到 Edge TTS 服务，自动配乐会把情绪关键词发给 Openverse。需要完全离线时，旁白改用 `say`，背景音选 `none` 或使用本机文件。
 
 ### 验收
 
@@ -335,14 +353,19 @@ node scripts/brief-questions.mjs "需求文本" --json
 node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ```
 
-`v2/` 里是 `motion_library` 读取的可选 Lemo 索引，加上开发者用的参考工具；它不在主渲染路径上，`npm run v2 -- list` 可查看参考命令。
+`v2/` 里是 `motion_library` 读取的可选 Lemo 元数据索引、主渲染复用的冻结 Chrome/FFmpeg 渲染层，以及开发者参考工具；它不在主产品路径上，`npm run v2 -- list` 可查看参考命令。旧的 showcase 成片已在 0.14.0 从 git 中移除，本地再生成方法见 [docs/v2/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/v2/README.md)。
 
 ### 开发
 
+发布出去的包**没有运行时依赖**。开发环境只用少量 dev 依赖（eslint、TypeScript）做 lint 与类型检查；它们不参与运行时，也不会进 tarball。
+
 ```bash
+npm ci                 # 安装 dev 工具（lint、typecheck、覆盖率）
 npm run check          # 逐个入口做语法检查
+npm run lint           # eslint .
+npm run typecheck      # tsc -p tsconfig.json（allowJs + checkJs，不产出文件）
 npm test               # node:test 套件，含验收项目
-npm run test:coverage  # 同一套测试，附 Node 内置覆盖率报告
+npm run test:coverage  # 覆盖率报告（CI 通过 COVERAGE_MIN 强制行覆盖率阈值）
 npm run smoke          # 打包与目录契约
 npm run check:docs     # 本地 Markdown 链接与标题锚点
 npm run check:examples # 校验 examples/<name>/ 下的每个示例项目
@@ -351,19 +374,21 @@ npm run changelog      # 从 git 历史重新生成 CHANGELOG.md
 npm pack --dry-run     # 检查发布文件清单
 ```
 
-测试覆盖项目校验、场景审计、抽帧、短样本渲染、验收、需求确认、音频卡点与配乐选择。音频集成测试需要带 numpy 的 Python；没有时会明确 skip，不会假通过。
+测试覆盖项目校验、场景审计、抽帧、短样本渲染、验收、需求确认、音频卡点与配乐选择，以及场景网络拦截、审计加固的回归测试。音频集成测试需要带 numpy 的 Python；本机没有时会明确 skip，不会假通过。CI（Node 22/24 测试任务与 coverage 任务）和发布工作流都设置 `MOTION_REQUIRE_INTEGRATION=1`，skip 会直接让任务失败，所以 CI 和发布都会真实跑音频集成测试。
 
-CI 在 Ubuntu Node 22/24 上安装 FFmpeg 与 numpy，另在 macOS/Windows 跑 `check` + `smoke`，并执行 Markdown 链接检查、包/tarball 校验、CodeQL 与每周定时任务。发布 tag 走 Trusted Publishing，发布说明由 git 历史自动生成；见 [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)。
+CI 在 Ubuntu Node 22/24 上安装 FFmpeg 与 numpy 跑完整套件，另有必需的 `quality` 任务（`npm run check`、`npm run lint`、`npm run typecheck`）、必需的 `coverage (node 22)` 任务（强制行覆盖率阈值，并把覆盖率徽章数据发布到 `badges` 分支）、`docs` 任务（Markdown 链接与示例校验）、`package` 任务（元数据 + tarball 安装冒烟），以及 macOS/Windows 上仅供参考的 `check` + `smoke`、CodeQL 与每周定时任务。coverage 任务在推送到 `main` 时把 `coverage.json` 发布到 `badges` 分支，README 上的覆盖率徽章读取的就是它。
+
+合入 `main` 的 PR 必需通过：`test (node 22)`、`test (node 24)`、`quality`、`docs`、`package`、`coverage (node 22)`。仓库 ruleset 要求走 PR 且这些检查全绿才能合入（不允许直接 push `main`）；macOS/Windows 的 `check+smoke` 仅供参考。发布 tag 走带环境门禁的 Trusted Publishing 工作流，发布说明由 git 历史自动生成；见 [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)。
 
 ```text
 lib/index.js            # 工具注册与参数 schema
 lib/html/               # doctor、library、project、gate、audit、render、review
 skills/                 # motion-director、motion-review、motion-style
 scripts/                # 旁白、配乐、音效、混音、变更记录与检查脚本
-v2/                     # 可选 Lemo 索引与参考工具
+v2/                     # 可选 Lemo 元数据索引、冻结渲染层与参考工具
 test/                   # node:test 套件与验收夹具
 examples/               # 可运行示例（仅在仓库，不随 npm 包发布）
-docs/                   # 中英文文档、schema、发布与兼容性
+docs/                   # 英文权威文档、schema、发布与兼容性
 locale/                 # 插件管理器元数据
 .github/                # CI、发布、CodeQL、Dependabot、issue/PR 模板
 ```
@@ -375,7 +400,9 @@ locale/                 # 插件管理器元数据
 - [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md) — 文档索引。
 - [docs/en/TOOLS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md) — 11 个工具的完整参考。
 - [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md) 与 [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — 项目字段与模块/管线边界。
+- [docs/en/DECISIONS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/DECISIONS.md) — 代码注释引用到的决策记录。
 - [docs/COMPATIBILITY.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md) — 已验证的平台与版本。
+- [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md) — 版本策略、历史空缺与回滚/弃用规则。
 - [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md) 与 [CHANGELOG.md](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — 发布流程与自动生成的变更记录。
 - [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) — 第三方许可与署名。
 
@@ -389,12 +416,12 @@ locale/                 # 插件管理器元数据
 - [赞助](https://github.com/sponsors/cogito0823) — 可选的项目支持渠道。
 - [变更记录](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — 由提交自动生成，不手写。
 
-欢迎提交 issue 与 PR。提交前请跑 `npm run check`、`npm test`、`npm run smoke`、`npm run check:docs` 和 `npm run check:package`；详见 [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md)。
+欢迎提交 issue 与 PR。提交前请跑 `npm run check`、`npm run lint`、`npm run typecheck`、`npm test`、`npm run test:coverage`、`npm run smoke`、`npm run check:docs`、`npm run check:examples` 和 `npm run check:package`；详见 [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md)。所有必需检查必须通过，且需要维护者 review 才能合入。
 
 ## 许可
 
 本项目以 [MIT License](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE) 发布。
 
-第三方内容不随包分发，并各自保留条款：Lemo-Opuscar 风格文档为 CC BY-NC 4.0（代码 MIT）；Chrome/Chromium、FFmpeg 与系统字体由本机安装；自动配乐会查询 Openverse，只下载带许可元数据的 CC0 曲目。
+第三方内容不随包分发，并各自保留条款。Lemo-Opuscar 使用逐文件的自定义许可（GitHub 元数据显示为 `NOASSERTION`）：其文档（含每个风格的 `STYLE.md`）为 CC BY-NC 4.0，demo 成片与图片为 CC BY 4.0，代码为 MIT。本包只携带 Lemo 风格元数据，并保留上游要求的署名（见 [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md)）；超出 Lemo 额外许可范围的文档商用需要 Lemo 授权。Chrome/Chromium、FFmpeg 与系统字体由本机安装；自动配乐会查询 Openverse，只下载带许可元数据的 CC0 曲目。
 
 `dsh-motion` 是 DeepSeek Harness 的社区插件。

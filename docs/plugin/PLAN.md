@@ -1,4 +1,12 @@
-# motion 插件 v4 · 代码驱动的动画制作
+# motion 插件 v4 · 代码驱动的动画制作（历史中文笔记 · Legacy Chinese notes）
+
+> **Legacy Chinese notes.** This is the original Chinese product/plan document, kept for
+> historical context. It describes early goals and phases that the project has since moved past;
+> do not treat it as current behaviour. Current references: [README.md](../../README.md),
+> [ARCHITECTURE.md](../../ARCHITECTURE.md), and [docs/en/TOOLS.md](../en/TOOLS.md).
+>
+> **历史参考。** 这是最初的中文产品/计划文档，仅作历史参考；其中的目标和阶段已经演进，请勿当作
+> 当前行为。现行参考见根目录 README、ARCHITECTURE 与英文工具文档。
 
 > 最终目标：Agent 拿到一个创作需求，能写出一支全新的 HTML/Canvas 动画；
 > 插件负责 **契约、风格参考、渲染、审计、修复闭环**，不再播放固定 demo。

@@ -9,15 +9,15 @@ on a best-effort basis; it is not a commercial support offering.
 | Need | Where to go |
 |---|---|
 | Usage, installation, requirements, limits, and common issues | [README.md](README.md) — the "Start here" section covers most questions |
-| Technical docs index | [docs/README.md](docs/README.md) — links to the English technical docs, the Chinese documents, architecture, schema, platform setup, compatibility, release, and governance |
+| Technical docs index | [docs/README.md](docs/README.md) — canonical English technical docs (architecture, schema, tools, platform setup, decisions), compatibility, versioning, release, governance, and the secondary Chinese references |
 | Platform setup and troubleshooting (macOS, Linux, Windows) | [docs/en/PLATFORM.md](docs/en/PLATFORM.md) |
 | Supported platforms, Node, Chrome, and FFmpeg versions | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) |
 | How the plugin is built and why | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Project, plan, scene, and audio field reference | [docs/plugin/SCHEMA.md](docs/plugin/SCHEMA.md) |
+| Project, plan, scene, and audio field reference | [docs/en/SCHEMA.md](docs/en/SCHEMA.md) (canonical English). [docs/plugin/SCHEMA.md](docs/plugin/SCHEMA.md) is a legacy Chinese note. |
 | Usage questions and open-ended ideas | [GitHub Discussions](https://github.com/cogito0823/dsh-motion/discussions) |
 | Bug report | Open an issue and choose the **Bug report** form |
 | Feature request | Open an issue and choose the **Feature request** form |
-| Security vulnerability | **Private only** — follow [SECURITY.md](SECURITY.md). Do not open a public issue. |
+| Security vulnerability | **Private only** — follow [SECURITY.md](SECURITY.md). Do not open a public issue with details; if the private advisory link is unavailable, open a minimal issue asking for a private channel and post nothing further. |
 | Code of conduct incident | **Private only** — follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Do not open a public issue. |
 
 Use [GitHub Discussions](https://github.com/cogito0823/dsh-motion/discussions)
@@ -32,10 +32,11 @@ discussion and the maintainer will redirect it.
    Node, Chrome, FFmpeg, FFprobe, CJK fonts, the Lemo style index, and the render
    modules. Most "nothing renders" reports are environment problems it names.
 2. Check the common-issues table in [README.md](README.md).
-3. Make sure you are on the latest release. Older lines are unsupported or
-   receive critical fixes only; see the support window in
-   [VERSIONING.md](VERSIONING.md) and the supported versions in
-   [SECURITY.md](SECURITY.md).
+3. Make sure you are on the latest release (`0.14.x` at the time of writing).
+   Older lines are unsupported or receive critical fixes only; see the support
+   window in [VERSIONING.md](VERSIONING.md) and the supported versions in
+   [SECURITY.md](SECURITY.md). Note that the npm history has gaps (`0.0.0-stage`
+   is an unsupported staging stub, and the `v0.11.8` tag was never published).
 4. Search open and closed issues. If you find the same problem, add your
    reproduction there instead of opening a duplicate.
 5. Try to reduce the problem to a minimal project or scene. A small reproduction
@@ -50,7 +51,10 @@ discussion and the maintainer will redirect it.
 - The tool or command you ran, with its arguments, and the full error output.
 - The error code if one was returned (`brief.invalid`, `plan.invalid`,
   `scene.missing`, `scene.contract`, `render.failed`, `review.failed`,
-  `approval.missing`, `approval.pending`).
+  `approval.missing`, `approval.pending`). For a scene-audit failure, also paste
+  the audit `issues` list; missing local scripts and CSS-animation warnings have
+  their own issue codes (`scene.script.missing`, `scene.stylesheet.missing`,
+  `scene.css-animation`).
 - The relevant project files (`brief.json`, `plan.json`, `scenes.json`) and a
   scene snippet, or an attached minimal project.
 - The tail of `$DSH_HOME/logs/motion.log` (default `~/.dsh/logs/motion.log`) if
