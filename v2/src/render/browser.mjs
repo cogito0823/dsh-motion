@@ -343,7 +343,7 @@ export function chromeArgs({ chrome, width = 1920, height = 1080, profileDir, we
   return args
 }
 
-async function waitForDevtoolsUrl(child, timeoutMs = 20000) {
+async function waitForDevtoolsUrl(child, timeoutMs = 30000) {
   return new Promise((resolve, reject) => {
     let buffer = ''
     const timer = setTimeout(() => {
@@ -395,7 +395,7 @@ export async function openBrowser(opts = {}) {
   const width = Number(opts.width ?? 1920)
   const height = Number(opts.height ?? 1080)
   const timeoutMs = Number(opts.timeoutMs ?? 30000)
-  const launchTimeoutMs = Number(opts.launchTimeoutMs ?? 20000)
+  const launchTimeoutMs = Number(opts.launchTimeoutMs ?? 30000)
   if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) {
     throw new Error(`视口尺寸非法：${width}x${height}`)
   }
