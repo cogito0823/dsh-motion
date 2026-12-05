@@ -26,6 +26,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { PACKAGE_REQUIRED_FILES, PACKAGE_REQUIRED_PACK_FILES } from './lib/contract.mjs'
+
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXPECTED_NAME = 'dsh-motion'
 const DESCRIPTION_MAX = 255 // npm 在 255 字符处截断 description
@@ -33,32 +35,6 @@ const DESCRIPTION_MAX = 255 // npm 在 255 字符处截断 description
 const PACK_BUDGET_BYTES = 1_500_000
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 const SPDX_RE = /^[A-Za-z0-9.+-]+$/
-
-const REQUIRED_FILES = [
-  ['README.md', '英文 README'],
-  ['docs/README.zh.md', '中文 README（翻译）'],
-  ['LICENSE', 'license 文本'],
-  ['NOTICE.md', '第三方许可/署名'],
-  ['ARCHITECTURE.md', '架构文档'],
-  ['cordis.patch.yml', 'DSH bundle patch 配置'],
-  ['lib/index.js', '插件入口'],
-  ['locale/en.json', '英文 locale'],
-  ['locale/zh.json', '中文 locale'],
-  ['skills', 'skills 目录'],
-]
-
-const REQUIRED_PACK_FILES = [
-  'README.md',
-  'docs/README.zh.md',
-  'LICENSE',
-  'NOTICE.md',
-  'ARCHITECTURE.md',
-  'cordis.patch.yml',
-  'lib/index.js',
-  'locale/en.json',
-  'locale/zh.json',
-  'package.json',
-]
 
 /** @type {[RegExp, string][]} */
 const FORBIDDEN_PACK_PATTERNS = [
@@ -151,7 +127,7 @@ function checkMetadata(root) {
 /** 检查发布必需文件 / 目录。 */
 function checkRequiredFiles(root) {
   const results = []
-  for (const [rel, label] of REQUIRED_FILES) {
+  for (const [rel, label] of PACKAGE_REQUIRED_FILES) {
     const abs = join(root, rel)
     if (!existsSync(abs)) {
       results.push({ ok: false, label: `必需文件 ${rel}`, detail: `不存在（${label}）` })
@@ -310,9 +286,9 @@ function checkPackedFiles(root, expectedPkg = null) {
   }
 
   const set = new Set(files)
-  const missing = REQUIRED_PACK_FILES.filter((file) => !set.has(file))
+  const missing = PACKAGE_REQUIRED_PACK_FILES.filter((file) => !set.has(file))
   if (missing.length > 0) add(false, '打包清单含关键文件', `缺少：${missing.join(', ')}`)
-  else add(true, '打包清单含关键文件', `${REQUIRED_PACK_FILES.length} 个关键文件齐全`)
+  else add(true, '打包清单含关键文件', `${PACKAGE_REQUIRED_PACK_FILES.length} 个关键文件齐全`)
 
   const expectedName = expectedPkg?.name ?? EXPECTED_NAME
   if (manifest.name !== expectedName) add(false, '打包 name', `期望 ${expectedName}，实际 ${manifest.name}`)

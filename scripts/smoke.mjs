@@ -8,6 +8,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { LIB_HTML_MODULES, LIB_INDEX, REQUIRED_DOCS, REQUIRED_SKILLS } from './lib/contract.mjs'
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
 
@@ -68,12 +70,12 @@ const htmlDir = requireFile('lib/html')
 if (existsSync(htmlDir)) {
   const htmlModules = readdirSync(htmlDir).filter((name) => name.endsWith('.js'))
   if (htmlModules.length === 0) fail('lib/html 下没有 .js 模块')
-  for (const module of ['doctor.js', 'library.js', 'project.js', 'render.js', 'audit.js', 'review.js']) {
+  for (const module of LIB_HTML_MODULES) {
     if (!htmlModules.includes(module)) fail(`缺少 lib/html/${module}`)
   }
 }
 
-const libIndexPath = requireFile('lib/index.js')
+const libIndexPath = requireFile(LIB_INDEX)
 const libIndex = readFileSync(libIndexPath, 'utf8')
 for (const tool of [
   'motion_doctor',
@@ -105,12 +107,9 @@ for (const legacy of ['templates/', 'python/', '../library/', 'routes/', 'blocks
 }
 
 // ── 3. 技能、示例、测试、文档 ───────────────────────────────────────────
-requireFile('skills/motion-director/SKILL.md')
-requireFile('skills/motion-review/SKILL.md')
+for (const skill of REQUIRED_SKILLS) requireFile(skill)
 requireFile('test/run-all.mjs')
-for (const doc of ['README.md', 'ARCHITECTURE.md', 'NOTICE.md', 'LICENSE', 'docs/plugin/PLAN.md', 'docs/plugin/SCHEMA.md']) {
-  requireFile(doc)
-}
+for (const doc of REQUIRED_DOCS) requireFile(doc)
 
 // test/fixtures/acceptance/sky-blue 必须是一个满足契约的真实项目
 const briefPath = requireFile('test/fixtures/acceptance/sky-blue/brief.json')

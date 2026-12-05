@@ -26,15 +26,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { TEST_FILES } from './lib/contract.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_JSON = 'coverage.json'
 const DEFAULT_TXT = 'coverage.txt'
-const TEST_FILES = [
-  'test/plugin-html.test.mjs',
-  'test/render-hardening.test.mjs',
-  'test/audio.test.mjs',
-  'test/music.test.mjs',
-]
 const COVERAGE_ARGS = ['--experimental-test-coverage', '--test', ...TEST_FILES]
 
 // 徽章颜色分档：行覆盖率 >=90 亮绿、>=80 绿、>=70 黄绿、>=60 黄，其余橙。
