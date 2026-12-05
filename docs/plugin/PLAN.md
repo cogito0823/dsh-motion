@@ -148,13 +148,15 @@ lib/
     render.js           # 静态服务 + Chrome CDP + ffmpeg
     audit.js            # 静态契约 + 首帧/空镜
     review.js           # REVIEW.md
+    brief-gate.js       # 需求门禁 / APPROVALS
+    errors.js           # MotionError
 skills/
   motion-director/
   motion-review/
 test/
   plugin-html.test.mjs
-examples/
-  sky-blue/             # 仅验收样例，不是模板库
+test/fixtures/acceptance/
+  sky-blue/             # 仅测试夹具，不是模板库
 ```
 
 ---

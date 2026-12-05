@@ -16,7 +16,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
@@ -545,6 +545,34 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
   }
 })
 
+
+test('review: 门禁要求音频但成片静音 → FAIL', { skip: chromeReady ? false : skipReason }, async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-review-audio-'))
+  try {
+    const project = await copyExample('matrix', join(tmp, 'matrix'))
+    writeFileSync(join(project, 'APPROVALS.json'), JSON.stringify({
+      version: 1,
+      projectId: 'matrix',
+      stages: {
+        requirements: {
+          status: 'approved',
+          brief: {
+            duration: '10s', aspect: '1920x1080', fps: '30fps',
+            delivery: 'narrated', style: 'auto', audience: 'general',
+            narration: 'zh-neutral', captions: 'burned-in', bgm: 'none',
+          },
+        },
+      },
+    }, null, 2))
+    const mp4 = join(tmp, 'silent.mp4')
+    await renderProject(project, { out: mp4, frames: 12 })
+    const reviewed = await reviewProject(project, { mp4, allowPartial: true })
+    assert.equal(reviewed.verdict, 'FAIL')
+    assert.ok(reviewed.issues.some((issue) => /缺少音轨/.test(issue.message)))
+  } finally {
+    await rm(tmp, { recursive: true, force: true })
+  }
+})
 
 /* ------------------------------------------------------------------ *
  * 4. 需求门禁：固定八题 + APPROVALS.json

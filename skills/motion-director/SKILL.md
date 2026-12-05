@@ -19,7 +19,7 @@ description: "任意题材动画/科普视频的制作入口：风格可来自 L
 | 调 `motion_frames` / `motion_render` / `motion_setup`，或写 manimgx / scaffold / scene.py | 旧 Python/manimgx 脚手架已移除；v4 工具见下表 |
 | 把旧 templates / blocks 当 scene 库来 import 或复制 | 模板库 ≠ scene 库；每个项目的 scene 由本案 brief 现场写 |
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
-| 改库或插件来迁就项目（v2/library、lib/**、examples/**、test/**） | 修复只改**自己的** scene 和分镜；库只读 |
+| 改库或插件来迁就项目（v2/library、lib/**、test/fixtures/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
 v4 工具（实际注册 11 个）：`motion_doctor` · `motion_library` · `motion_brief_questions` · `motion_brief_approve` · `motion_approvals` · `motion_html_frames` · `motion_html_render` · `motion_narrate` · `motion_audio_mix` · `motion_review` · `motion_probe`。
 PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要调用；公式靠写之前自己代数验证（见 §7 第 6 条）。
@@ -118,7 +118,7 @@ node scripts/approvals.mjs check <project>
    ```text
    motion_audio_mix({ project, video: "out/final.mp4", out: "out/final-narrated.mp4" })
    ```
-5. `motion_review` / `motion_probe` 对带音轨成片再做终检。
+5. `motion_review` / `motion_probe` 对带音轨成片再做终检；静音底片在要求旁白/BGM 的项目里会 FAIL。
 
 - macOS 默认 `provider: "say"`（离线，Tingting）；edge-tts 需 Python `edge-tts`；
 - 没有音频/字幕时不要承诺旁白；SRT 由 `motion_narrate` 生成，不是另写。
@@ -512,7 +512,7 @@ function prng(seed) {
 | 风格跑偏（仅当用户要求统一） | 每幕自己写了一套色/字 | 从 `storyboard.design` 取 tokens；没要求统一时不判这条 |
 | 渲染报 scene.contract | 页面没有 `window.render` / `__ready` / 用了禁止 API | 跑一次静态审计输出，按 errors 修；不要改插件 |
 | 字体回退成默认 | 引了 webfont 或写了本机没有的字体 | 只用 §5.9 的系统字体栈 |
-| 改了库才能跑 | 动了 v2/library、lib、examples | 回滚；项目必须只靠自己的 scene 成立 |
+| 改了库才能跑 | 动了 v2/library、lib、test/fixtures | 回滚；项目必须只靠自己的 scene 成立 |
 
 ---
 

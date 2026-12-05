@@ -34,14 +34,15 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 旁白是可选能力：macOS 用 `say` 离线兜底；edge-tts 需 Python（TTS 阶段才用）。
 音效/配乐也是可选的：`audio.bgm` + `audio.cues` 写在 `scenes.json` 里，`motion_audio_mix` 按 scene 锚点和 BPM 网格落位；没有旁白也能单独出声。字段见 `docs/plugin/SCHEMA.md`。
 需求门禁（条件八题 + `APPROVALS.json` 分阶段）保留；没有账本/requirements 未 approved 时，**frames 和 render 都拒绝**，不能绕过。
+门禁要求旁白/BGM 时，必须 `motion_narrate` / `motion_audio_mix` 出带音轨成片，再 `motion_review` 终审；静音底片会因缺音轨 FAIL。
 
-门禁升级说明（七题 → 八题，契约变更；目标版本 0.13.0）：
+门禁升级说明（七题 → 八题，契约变更；目标版本 0.13.2）：
 
 - 新增第 5 题「背景音」：`bgm: none / file / auto`（`synth` 作为旧值保留）；只对 MP4 交付询问，`delivery=frames`（只出帧）时不问；
 - **非加法破坏面有两处**：`motion_brief_approve` 对非出帧项目新增必答项 `bgm`（用旧答案重提会返回「还有题没答完：缺 bgm」）；`motion_brief_questions` 的返回从 7 条变 8 条，`QUESTION_IDS` 同步从 7 项变 8 项；
 - **加法变更**：`briefFromAnswers` 和落账的 brief 多一个 `bgm` 字段，不 `deepEqual` 整个 brief 就不受影响；
 - **旧项目的 `APPROVALS.json` 不需要迁移**：`briefHash` 只对账本里存的 brief 对象计算，`missingBriefFields` 不要求 `bgm`；七题时代落账的项目仍判 approved（已用 `spider-hero` 实测，并加了回归测试）；
-- **安装态需要重装**：0.12.0 的安装副本仍会出七题，也没有 `scripts/bed.mjs`；重装后代码和 skill 一起更新；
+- **安装态需要重装**：旧安装副本仍可能保留旧工具/skill；重装到 `0.13.2` 后代码和 skill 一起更新；
 - `bgm=file` 而 `scenes.json` 没有 `audio.bgm` 时，`motion_audio_mix` 报错；`bgm=auto` 会先查 Openverse 的 CC0 曲目，失败则自动回退合成垫。
 `formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
 
