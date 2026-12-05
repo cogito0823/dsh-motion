@@ -15,11 +15,19 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
-## Unreleased
+## 0.14.2 - 2026-12-05
 
 ### Bug Fixes
 
 - **render:** close the remaining scene-network isolation gaps (`81bf10f`)
+
+### Chores
+
+- **deps:** upgrade ESLint to v10 and fix the new lint findings (`fa8b07a`)
+
+### Other Changes
+
+- docs+ci: close the P2 review follow-ups (`c994344`)
 
 ## 0.14.1 - 2026-12-05
 
