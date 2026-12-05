@@ -495,6 +495,8 @@ function prng(seed) {
    需要逐帧空镜/CFR 自检时再 `motion_probe({ video: "<project>/out/final.mp4" })`（或直接看 render 返回的 `probe`；`sampleFps` 可降低逐帧扫描帧率）。
 
    如果这一轮只渲了短样本（`motion_html_render({ frames: 12 })`），review 要写成 `motion_review({ project: "<slug>", allowPartial: true })`，否则会因帧数/时长不足判 FAIL；**`allowPartial` 只配短样本迭代，交付前必须全片 render + 全片 review（不带 allowPartial）**。短样本 review 通过 ≠ 交付通过。
+
+   **草稿档 vs 交付档（只影响体积/质量，不提速）**：`motion_html_render` 的 `quality` 默认 94——草稿/短样本用 80–85 大约省 8–14% 渲染时间，交付前用 90+ 重渲；`crf` 默认 18——交付保持 18，草稿/上传副本用 20–22 可让文件小约 25–43%（墙钟不变）；**不要改 x264 preset 来提速**——编码与抓帧重叠、余量很大，实测墙钟差 <1%，同 CRF 下更快的 preset 通常还会让文件更大。
 5. **`verdict` 为 `FAIL` 不许交付**：`verdict` 分 `PASS` / `WARN` / `FAIL`（见 [motion-review](../motion-review/SKILL.md)）。`FAIL` = 有 P0，读 `REVIEW.md` 的 issue（scene + t + 现象），回到对应 scene 修，重抽帧 → 重渲染；`WARN` = 无 P0 但有 P1，逐条修掉或书面接受后才能交。**不许改 REVIEW.md 强行通过**。
 6. 数学/公式内容：v4 **没有公式校验工具**（`formula_check` 未注册，别调用）。写进画面前的每个恒等式自己验证：左右两边独立化简/代入数值，确认相等；推导过程记进 `storyboard.json` 的 `content`，画面只放结论。宁可不放公式，也不要放一个没验过的式子。
 
@@ -529,6 +531,7 @@ function prng(seed) {
 - [ ] 没有复制 Lemo demo 内容，没有 route / templates / manimgx / scaffold 依赖；
 - [ ] `motion_html_frames` 真实看过帧（不是只看代码）；
 - [ ] `motion_html_render` 全片出 `out/*.mp4`，`motion_review`（**全片、未加 `allowPartial`**）写 `REVIEW.md`：`verdict=PASS`（或 `WARN` 且 P1 已逐条接受）；
+- [ ] 交付渲染用的是交付档（`quality ≥90`、`crf` 18；草稿档的 80–85 / 20–22 不作为交付）；
 - [ ] attribution 已写入 storyboard / REVIEW。
 
 任一不过：回对应 § 修，不要交付“差不多”。

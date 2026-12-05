@@ -236,6 +236,12 @@ agent may not answer these questions on the user's behalf.
 | `project` | string | yes | — | Project name, relative path, or absolute path. Used for display/workspace resolution; the questions are computed from `briefText`. |
 | `briefText` | string | no | `""` | Original request text, used only to infer recommended options. It is not recorded automatically. |
 
+**Encoding is not the render bottleneck.** Capture runs at roughly 10–14 fps for 1080p on a
+reference Apple M3 Max while libx264 encodes 1080p at 200+ fps (4K ~72 fps), so encoding overlaps
+capture with a large margin. Do not change the x264 preset for speed: it measured under a 1%
+wall-clock difference and a faster preset tends to grow the file at the same CRF. Benchmark
+manually only on unusually slow CPUs or resolutions far above 4K.
+
 **Returns**
 
 | Field | Meaning |
@@ -456,8 +462,8 @@ trust.
 | `width` | integer ≥ 2 | no | from the project aspect | Override width; must be even. |
 | `height` | integer ≥ 2 | no | from the project aspect | Override height; must be even. |
 | `fps` | integer 1–120 | no | `plan.fps` | Override frame rate. |
-| `crf` | integer 0–51 | no | `18` | H.264 CRF; higher is smaller/lower quality. |
-| `quality` | integer 70–100 | no | `94` | JPEG screenshot quality feeding the encoder. |
+| `crf` | integer 0–51 | no | `18` | H.264 CRF. Trades size for fidelity, not speed: keep `18` for delivery; `20–22` for drafts/uploads (about 25–43% smaller). |
+| `quality` | integer 70–100 | no | `94` | JPEG screenshot quality feeding the encoder. Use 90–94 for delivery; 80–85 for drafts/short samples (about 8–14% faster; the extra JPEG noise can slightly grow the H.264 stream at the same CRF). |
 
 **Returns**
 

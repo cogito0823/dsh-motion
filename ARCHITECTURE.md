@@ -196,6 +196,14 @@ Defaults and overrides: `fps` defaults to `plan.fps`, `crf` is 18 (0–51), `qua
 and `width`/`height` are derived from the aspect ratio (custom sizes must be even). See
 [docs/en/TOOLS.md](docs/en/TOOLS.md#motion_html_render) for the full parameter list.
 
+**Performance characteristics.** The pipe is capture-bound, not encode-bound. On a reference Apple
+M3 Max, frame capture (scene render + screenshot + JPEG) runs at roughly 10–14 fps for 1080p, while
+libx264 encodes 1080p at 200+ fps and 4K at ~72 fps with the default settings, so encoding overlaps
+capture with a large margin. Consequently `crf` and `quality` are a size/fidelity trade-off, not a
+speed knob, and changing the x264 preset for speed measured under a 1% wall-clock difference. Drafts
+can use `quality: 80–85` (roughly 8–14% faster) and `crf: 20–22` (roughly 25–43% smaller); a
+delivered cut keeps `quality: 90–94` and `crf: 18`.
+
 ## Audio pipeline
 
 The picture is always encoded **silent** (`-an` is intentional). Sound is added afterwards as an
