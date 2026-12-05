@@ -15,6 +15,14 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.4 - 2026-12-05
+
+### Features
+
+- **brand:** finalize the bracket-play mark (v7) and height-balanced lockups (`c939d52`)
+- **brand:** use the app icon in the marketplace listing payload (`df13e9e`)
+- **brand:** add the dsh-motion logo suite and README lockup (`bf5fe96`)
+
 ## 0.14.3 - 2026-12-05
 
 ### Bug Fixes
