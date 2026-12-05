@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="256" viewBox="0 0 520 128" role="img" aria-label="dsh-motion">
+  <title>dsh-motion</title>
+  <defs>
+    <linearGradient id="ld-front" x1="18" y1="49" x2="102" y2="97" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6F8BFF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="ld-ghost" x1="28" y1="33" x2="112" y2="81" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6F8BFF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="ld-cursor" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F8BFF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <clipPath id="ld-frame-clip">
+      <rect x="18" y="49" width="84" height="48" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(20 16) scale(0.75)">
+    <g opacity="0.16"><rect x="38" y="33" width="84" height="48" rx="12" fill="url(#ld-ghost)"/></g>
+    <g opacity="0.36"><rect x="28" y="41" width="84" height="48" rx="12" fill="url(#ld-ghost)"/></g>
+    <g clip-path="url(#ld-frame-clip)">
+      <path fill="url(#ld-front)" fill-rule="evenodd"
+        d="M18 49h84v48H18z M51 62v22L76 73z"/>
+    </g>
+  </g>
+
+  <text x="136" y="83" fill="#F7F9FF" font-family="'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace"
+        font-size="58" font-weight="700" letter-spacing="-1.5" textLength="344" lengthAdjust="spacingAndGlyphs">dsh-motion</text>
+  <rect x="492" y="38" width="12" height="48" rx="4" fill="url(#ld-cursor)"/>
+</svg>

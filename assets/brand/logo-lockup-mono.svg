@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="256" viewBox="0 0 520 128" role="img" aria-label="dsh-motion">
+  <title>dsh-motion</title>
+  <defs>
+    <clipPath id="lm-frame-clip">
+      <rect x="18" y="49" width="84" height="48" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(20 16) scale(0.75)" fill="currentColor">
+    <g opacity="0.16"><rect x="38" y="33" width="84" height="48" rx="12"/></g>
+    <g opacity="0.36"><rect x="28" y="41" width="84" height="48" rx="12"/></g>
+    <g clip-path="url(#lm-frame-clip)">
+      <path fill="currentColor" fill-rule="evenodd"
+        d="M18 49h84v48H18z M51 62v22L76 73z"/>
+    </g>
+  </g>
+
+  <text x="136" y="83" fill="currentColor" font-family="'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace"
+        font-size="58" font-weight="700" letter-spacing="-1.5" textLength="344" lengthAdjust="spacingAndGlyphs">dsh-motion</text>
+  <rect x="492" y="38" width="12" height="48" rx="4" fill="currentColor" opacity="0.55"/>
+</svg>

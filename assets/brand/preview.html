@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dsh-motion brand preview</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 820px;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    background: #e9edf6;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  section { padding: 56px 60px; display: flex; flex-direction: column; gap: 36px; }
+  .light { background: #f7f9ff; color: #0b1020; }
+  .dark { background: #0b1020; color: #f7f9ff; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; }
+  .lockup { width: 440px; }
+  .row { display: flex; align-items: flex-end; gap: 32px; }
+  .row img.mark { width: 96px; height: 96px; }
+  .row img.mark.small { width: 56px; height: 56px; }
+  .row img.mark.tiny { width: 32px; height: 32px; }
+  .row img.appicon { width: 96px; height: 96px; border-radius: 22px; }
+  .caption { font-size: 13px; opacity: 0.55; }
+  .palette { display: flex; gap: 14px; margin-top: auto; }
+  .swatch { flex: 1; }
+  .chip { height: 56px; border-radius: 10px; border: 1px solid rgba(11, 16, 32, 0.12); }
+  .dark .chip { border-color: rgba(247, 249, 255, 0.18); }
+  .name { font-size: 12px; margin-top: 8px; opacity: 0.7; }
+  .hex { font-size: 11px; opacity: 0.45; }
+</style>
+</head>
+<body>
+  <section class="light">
+    <h2>Light · lockup</h2>
+    <img class="lockup" src="logo-lockup-light.svg" alt="dsh-motion lockup, light">
+    <div>
+      <h2>Mark</h2>
+      <div class="row">
+        <img class="mark" src="logo-mark.svg" alt="mark 96px">
+        <img class="mark small" src="logo-mark.svg" alt="mark 56px">
+        <img class="mark tiny" src="logo-mark.svg" alt="mark 32px">
+        <img class="appicon" src="icon-app.svg" alt="app icon">
+      </div>
+      <div class="caption" style="margin-top: 14px">96 / 56 / 32 px · app icon</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="chip" style="background:#4D6BFE"></div><div class="name">indigo</div><div class="hex">#4D6BFE</div></div>
+      <div class="swatch"><div class="chip" style="background:#8B5CF6"></div><div class="name">violet</div><div class="hex">#8B5CF6</div></div>
+      <div class="swatch"><div class="chip" style="background:#0B1020"></div><div class="name">ink</div><div class="hex">#0B1020</div></div>
+      <div class="swatch"><div class="chip" style="background:#F7F9FF"></div><div class="name">paper</div><div class="hex">#F7F9FF</div></div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <h2>Dark · lockup</h2>
+    <img class="lockup" src="logo-lockup-dark.svg" alt="dsh-motion lockup, dark">
+    <div>
+      <h2>Mark</h2>
+      <div class="row">
+        <img class="mark" src="logo-mark.svg" alt="mark 96px">
+        <img class="mark small" src="logo-mark.svg" alt="mark 56px">
+        <img class="mark tiny" src="logo-mark.svg" alt="mark 32px">
+        <img class="appicon" src="icon-app.svg" alt="app icon">
+      </div>
+      <div class="caption" style="margin-top: 14px">96 / 56 / 32 px · app icon</div>
+    </div>
+    <div class="caption">Frames in motion · code writes the animation, the renderer turns frames into video.</div>
+  </section>
+</body>
+</html>

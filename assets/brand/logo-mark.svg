@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="dsh-motion mark">
+  <defs>
+    <linearGradient id="dm-front" x1="18" y1="49" x2="102" y2="97" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4D6BFE"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="dm-ghost" x1="28" y1="33" x2="112" y2="81" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4D6BFE"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <clipPath id="dm-frame-clip">
+      <rect x="18" y="49" width="84" height="48" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <!-- trailing frames: the same 16:9 frame a moment earlier -->
+  <g opacity="0.16">
+    <rect x="38" y="33" width="84" height="48" rx="12" fill="url(#dm-ghost)"/>
+  </g>
+  <g opacity="0.36">
+    <rect x="28" y="41" width="84" height="48" rx="12" fill="url(#dm-ghost)"/>
+  </g>
+
+  <!-- current frame with a play triangle cut out -->
+  <g clip-path="url(#dm-frame-clip)">
+    <path fill="url(#dm-front)" fill-rule="evenodd"
+      d="M18 49h84v48H18z
+         M51 62v22L76 73z"/>
+  </g>
+</svg>
