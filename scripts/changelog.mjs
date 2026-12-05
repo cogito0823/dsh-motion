@@ -46,6 +46,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** `v1.2.3`, `1.2.3`, and prereleases such as `v1.2.3-rc.1` are valid tags. */
 const TAG_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
+
+/**
+ * Tagged versions that were never published to npm. Their history entry stays
+ * (the tag exists), but the changelog must say so instead of looking shippable.
+ * Keep this list in sync with VERSIONING.md "version history: gaps and jumps".
+ */
+const UNPUBLISHED_VERSIONS = new Map([
+  ['0.11.8', 'The tag is kept for history, but the release run was cancelled: this version was never published to npm, and 0.12.0 superseded it.'],
+])
 const COMMIT_FORMAT = `${['%H', '%h', '%aI', '%s', '%b'].join('%x1f')}%x1e`
 const RECORD_SEP = '\x1e'
 const FIELD_SEP = '\x1f'
@@ -417,13 +426,13 @@ function buildFullChangelog({ upcoming = null } = {}) {
       warn(`previous tag ${previous.tag} is not an ancestor of ${tag.tag}; range may include extra commits`)
     }
     const commits = readCommits(previous ? `${previous.commit}..${tag.commit}` : tag.commit)
-    sections.push(
-      renderChangelogSection({
-        label: tag.version,
-        date: tag.date,
-        commits,
-      }),
-    )
+    const section = renderChangelogSection({
+      label: tag.version,
+      date: tag.date,
+      commits,
+    })
+    const unpublished = UNPUBLISHED_VERSIONS.get(tag.version)
+    sections.push(unpublished ? `${section}\n\n> **Not published to npm.** ${unpublished}` : section)
   }
 
   return `${CHANGELOG_HEADER}\n\n${sections.join('\n\n')}`

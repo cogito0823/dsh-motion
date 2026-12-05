@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 仓库是纯 JavaScript/ESM（lib、scripts、test、v2），无编译步骤。
-        language: [javascript-typescript]
+        # JS/ESM 是主代码；scripts/lib/*.py 是混音/TTS 的 Python helper，也纳入扫描。
+        language: [javascript-typescript, python]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

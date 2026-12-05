@@ -38,7 +38,7 @@ renumbered.
 - **Consequence:** one tool call can mix both time bases, and `"0"` reliably means the first frame
   of the film. Scene names in the `scene:time` form must match the plan; an unknown scene is an
   error rather than a silently skipped sample.
-- **Code:** `lib/html/render.js` (`parseTimeSpec` and the frame-preview entry points).
+- **Code:** `lib/html/render.js` (`resolveTimeSpec`, `resolveSceneLocalTime`, `normalizeTimeRequests`).
 
 ## D-010 — Bundled skills registration is best-effort
 

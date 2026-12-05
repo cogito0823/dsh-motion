@@ -71,7 +71,7 @@ workflow rejects a tag that is lightweight, not `vX.Y.Z`, not equal to the
   be cancelled from the Actions UI.
 - **Branch protection / required checks** on `main`: the release pull request
   must pass the required jobs — `test (node 22)`, `test (node 24)`, `quality`,
-  `docs`, `package`, and `coverage (node 22)`. The `check+smoke (macos-latest)`
+  `docs`, `package`, `coverage (node 22)`, and `CodeQL`. The `check+smoke (macos-latest)`
   and `check+smoke (windows-latest)` jobs are informational, not required.
 - **Local tools**: git, Node >= 22, npm, and optionally the GitHub CLI (`gh`).
   Chrome/FFmpeg are needed for a full local test run, not for tagging.
@@ -283,7 +283,7 @@ if npm and GitHub are green.
       expected; do not promote rows without a run.
 - [ ] Check the coverage badge still renders
       (`https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cogito0823/dsh-motion/badges/coverage.json`);
-      the `coverage (node 22)` job updates the `badges` branch on pushes to
+      the separate `coverage badge` job updates the `badges` branch on pushes to
       `main`.
 - [ ] Do not edit `CHANGELOG.md` or the GitHub Release body by hand; fix the
       source commits and let the generator handle the next release.
