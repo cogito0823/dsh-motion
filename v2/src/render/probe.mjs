@@ -42,7 +42,7 @@ async function ffprobeJson(args, { label = 'ffprobe' } = {}) {
   try {
     return JSON.parse(result.stdout)
   } catch (error) {
-    throw new Error(`${label} 输出不是合法 JSON：${error.message}`)
+    throw new Error(`${label} 输出不是合法 JSON：${error.message}`, { cause: error })
   }
 }
 

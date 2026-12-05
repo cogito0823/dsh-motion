@@ -86,7 +86,7 @@ export async function runAsync(command, args, { timeout = 0, maxBuffer = 64 * 10
     return { stdout, stderr }
   } catch (error) {
     const detail = String(error?.stderr || error?.stdout || error?.message || '').trim()
-    throw new Error(`${command} 退出码 ${error?.code ?? '?'}${detail ? `\n${detail}` : ''}`)
+    throw new Error(`${command} 退出码 ${error?.code ?? '?'}${detail ? `\n${detail}` : ''}`, { cause: error })
   }
 }
 

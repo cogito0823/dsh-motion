@@ -356,7 +356,7 @@ export function placeCues(cues, ctx) {
 
   const sourceLength = (src) => {
     if (lengthCache.has(src)) return lengthCache.get(src)
-    let value = null
+    let value
     try {
       const probed = ctx.durationOf(src)
       value = isFiniteNumber(probed) && probed > 0 ? probed : null
