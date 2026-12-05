@@ -21,8 +21,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
+      # 音频集成测试（mix_audio.py / sfx.mjs / bed.mjs）需要 numpy。
+      # 用独立 venv，通过 MOTION_TTS_PYTHON 指给插件，避免 PEP 668 的 externally-managed 限制。
+      - name: Install numpy for audio tests
+        run: |
+          sudo apt-get install -y python3-venv
+          python3 -m venv .venv-audio
+          .venv-audio/bin/pip install "numpy>=1.26"
+          .venv-audio/bin/python -c "import numpy; print('numpy', numpy.__version__)"
+
       - run: node --version
       - run: npm run check
-      - run: npm test
+      - name: Run tests (audio integration enabled)
+        run: npm test
+        env:
+          MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
       - run: npm run smoke
       - run: npm pack --dry-run

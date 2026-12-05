@@ -547,25 +547,29 @@ test('lib/html/render · renderProject 12 帧短样本 + probe CFR + review.json
 
 
 /* ------------------------------------------------------------------ *
- * 4. 需求门禁：固定七题 + APPROVALS.json
+ * 4. 需求门禁：固定八题 + APPROVALS.json
  * ------------------------------------------------------------------ */
 
-test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async () => {
+test('brief gate: 条件八题 + 分阶段审批 + 未确认拒绝渲染', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-gate-'))
   try {
     const project = join(tmp, 'double-slit')
     const questions = buildBriefQuestions('双缝衍射科普，竖屏，10 分钟')
-    assert.equal(questions.length, 7, '门禁必须固定七题')
-    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'narration', 'captions', 'duration', 'aspect', 'fps'])
+    assert.equal(questions.length, 8, '门禁固定八题（出帧时 7 题）')
+    assert.deepEqual(questions.map((q) => q.id), ['audience', 'style', 'narration', 'captions', 'bgm', 'duration', 'aspect', 'fps'])
     assert.ok(questions[1].options.some((o) => o.value === 'auto'), '风格题必须保留“让你决定”')
     assert.ok(questions[1].options.some((o) => o.value === 'custom'), '风格题必须保留“自定义风格”')
-    assert.ok(questions[5].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
-    assert.ok(questions[6].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
+    assert.ok(questions[6].options.some((o) => o.value === '3840x2160'), '画幅题必须保留 4K')
+    assert.ok(questions[7].options.some((o) => o.value === 'auto'), '帧率题必须保留 auto')
     assert.deepEqual(questions[3].when, { id: 'narration', not: 'none' }, '字幕题必须依赖旁白=要')
-    assert.ok(questions[4].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
+    assert.ok(questions[5].options.some((o) => o.value === '600s'), '10 分钟应作为时长选项')
+    assert.deepEqual(questions[4].options.map((o) => o.value), ['none', 'file', 'auto'], '背景音题必须给出音源选项')
+    assert.equal(questions[4].options[0].value, 'none', '没提音乐时推荐“不要背景音”')
+    assert.equal(buildBriefQuestions('做一条带配乐的科普').find((q) => q.id === 'bgm').options[0].value, 'auto', '提到配乐时推荐自动配乐')
+    assert.equal(buildBriefQuestions('只出帧预览').some((q) => q.id === 'bgm'), false, '只出帧时不问背景音')
     assert.equal(readApprovals(project).status, 'missing')
 
-    // 没有账本：frames 和 render 都必须拒绝，不能绕过七题。
+    // 没有账本：frames 和 render 都必须拒绝，不能绕过门禁。
     let missingError = null
     try {
       requireApproval(project, { action: 'motion_html_frames' })
@@ -597,8 +601,15 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
     assert.equal(customStyle.styleText, '黑底白线，实验物理手册')
     assert.equal(brief.delivery, 'silent')
     assert.equal(brief.captions, 'none')
+    assert.equal(brief.bgm, 'none')
     assert.equal(brief.durationSec, 60)
     assert.equal(brief.gateMode, 'standard')
+
+    // 背景音三态：none / file / synth 都要落进 brief。
+    assert.equal(briefFromAnswers({ questions }, { ...answers, bgm: 'auto' }).bgm, 'auto')
+    assert.equal(briefFromAnswers({ questions }, { ...answers, bgm: 'file' }).bgm, 'file')
+    assert.equal(briefFromAnswers({ questions }, { ...answers, bgm: 'synth' }).bgm, 'synth', '旧值 synth 仍兼容')
+    assert.equal(briefFromAnswers({ questions }, { ...answers, bgm: 'auto' }).delivery, 'silent', '背景音不改变旁白交付形态')
 
     // 要旁白才问字幕：可以要字幕，也可以明确不要。
     const voiceNoCaptions = briefFromAnswers({ questions }, { ...answers, narration: 'zh-neutral', captions: 'none' })
@@ -616,6 +627,39 @@ test('brief gate: 条件七题 + 分阶段审批 + 未确认拒绝渲染', async
     assert.equal(approval.status, 'approved')
     assert.equal(approval.brief.style, 'colored-pencil')
     assert.equal(requireApproval(project, { action: 'motion_html_render' }).name, 'double-slit')
+  } finally {
+    await rm(tmp, { recursive: true, force: true })
+  }
+})
+
+test('brief gate: 旧账本（七题时代、无 bgm）不需要迁移', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-legacy-'))
+  try {
+    const project = join(tmp, 'legacy')
+    initApprovals(project, 'standard')
+    // 七题时代落账的 brief：没有任何 bgm 字段。
+    const legacyBrief = {
+      duration: '30s',
+      aspect: '1920x1080',
+      fps: '30fps',
+      delivery: 'silent',
+      style: 'auto',
+      styleText: '',
+      audience: 'general',
+      narration: 'none',
+      captions: 'none',
+      aspectKey: '16:9',
+      durationSec: 30,
+      gateMode: 'standard',
+    }
+    setStage(project, 'requirements', 'approved', { brief: legacyBrief, confirmation: 'q_legacy' })
+
+    const report = readApprovals(project)
+    assert.equal(report.status, 'pending', '后续阶段未批，整体仍是 pending')
+    assert.equal(report.data.stages.requirements.status, 'approved')
+    assert.equal(report.brief?.duration, '30s', '旧 brief 不能被判无效')
+    assert.equal(report.brief?.bgm, undefined)
+    assert.ok(!report.missing.some((item) => String(item).includes('bgm')), '缺 bgm 不能拦住旧账本')
   } finally {
     await rm(tmp, { recursive: true, force: true })
   }

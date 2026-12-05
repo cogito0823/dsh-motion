@@ -20,26 +20,36 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 |---|---|
 | `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
 | `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
-| `motion_brief_questions` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率 |
+| `motion_brief_questions` | 条件八题：观众/风格/是否旁白/（要旁白才问）字幕/背景音/时长/画幅/帧率 |
 | `motion_brief_approve` | 写 requirements；`confirmation` 必须是 ask_user_question id |
 | `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |
 | `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
 | `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg `image2pipe` 直出 MP4（无 PNG / 无中间 mp4 / 无 concat） |
 | `motion_narrate` | 读 `narration.json`，逐句 TTS（edge-tts / macOS say）→ 音频 + timing + SRT |
-| `motion_audio_mix` | 混音 + loudnorm，把音轨 mux 进已渲染 MP4 |
+| `motion_audio_mix` | 读 `scenes.json` 的 `audio`（bgm + 按 scene 卡点/BPM 量化的 cues）→ 音效层 → 混音 + loudnorm + mux；`bgm=auto` 时自动检索 CC0 曲目并快照 |
 | `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性，写 `REVIEW.md` |
 | `motion_probe` | 已有 MP4 的逐帧空镜 / CFR / VFR 自检 |
 
 旧版 manimgx 场景工具与 Python 脚手架已移除；插件启动不依赖 Python。
 旁白是可选能力：macOS 用 `say` 离线兜底；edge-tts 需 Python（TTS 阶段才用）。
-需求门禁（条件七题 + `APPROVALS.json` 分阶段）保留；没有账本/requirements 未 approved 时，**frames 和 render 都拒绝**，不能绕过。
+音效/配乐也是可选的：`audio.bgm` + `audio.cues` 写在 `scenes.json` 里，`motion_audio_mix` 按 scene 锚点和 BPM 网格落位；没有旁白也能单独出声。字段见 `docs/plugin/SCHEMA.md`。
+需求门禁（条件八题 + `APPROVALS.json` 分阶段）保留；没有账本/requirements 未 approved 时，**frames 和 render 都拒绝**，不能绕过。
+
+门禁升级说明（七题 → 八题，契约变更；目标版本 0.13.0）：
+
+- 新增第 5 题「背景音」：`bgm: none / file / auto`（`synth` 作为旧值保留）；只对 MP4 交付询问，`delivery=frames`（只出帧）时不问；
+- **非加法破坏面有两处**：`motion_brief_approve` 对非出帧项目新增必答项 `bgm`（用旧答案重提会返回「还有题没答完：缺 bgm」）；`motion_brief_questions` 的返回从 7 条变 8 条，`QUESTION_IDS` 同步从 7 项变 8 项；
+- **加法变更**：`briefFromAnswers` 和落账的 brief 多一个 `bgm` 字段，不 `deepEqual` 整个 brief 就不受影响；
+- **旧项目的 `APPROVALS.json` 不需要迁移**：`briefHash` 只对账本里存的 brief 对象计算，`missingBriefFields` 不要求 `bgm`；七题时代落账的项目仍判 approved（已用 `spider-hero` 实测，并加了回归测试）；
+- **安装态需要重装**：0.12.0 的安装副本仍会出七题，也没有 `scripts/bed.mjs`；重装后代码和 skill 一起更新；
+- `bgm=file` 而 `scenes.json` 没有 `audio.bgm` 时，`motion_audio_mix` 报错；`bgm=auto` 会先查 Openverse 的 CC0 曲目，失败则自动回退合成垫。
 `formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
 
 ## 3 步工作流
 
 ### 1. 规划（agent）
 
-- **先过需求门禁**：`motion_brief_questions` → 先问要不要旁白，要旁白才问字幕 → `motion_brief_approve` 写 requirements → `motion_approvals` 审批后续阶段；
+- **先过需求门禁**：`motion_brief_questions` → 先问要不要旁白，要旁白才问字幕，再问背景音（只出帧不问）→ `motion_brief_approve` 写 requirements → `motion_approvals` 审批后续阶段；
 - 读 `brief.json`：主题、受众、时长、画幅、语言；
 - 用 `motion_library` 选 1–3 个风格参考（STYLE.md / tokens / preview，只取风格语法，不复制 demo 内容）；
 - 写 `storyboard.json` / `plan.json` / `scenes.json`，并为每个 scene 写 `index.html`。
@@ -56,6 +66,28 @@ brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
 - 不落 PNG、不生成 per-scene 中间 mp4、不 concat；
 - `motion_probe` 查空镜/帧率，`motion_review` 写 `REVIEW.md`（P0/P1/P2 问题清单）；
 - 可选 `crf` / `quality`；10 分钟片按 `width/height/fps` 降规格。
+
+## 声音
+
+画面渲染（`motion_html_render`）永远是静音的；声音是后加的独立层：
+
+```bash
+node scripts/music.mjs discover dsh-motion-projects/foo   # 只列 CC0 候选，不下载
+node scripts/music.mjs pick     dsh-motion-projects/foo   # 检索 + 下载 + 写 audio/bgm/selection.json
+node scripts/bed.mjs  dsh-motion-projects/foo            # 合成垫（离线兜底；--preset cute 轻快版）
+node scripts/sfx.mjs  dsh-motion-projects/foo            # audio.cues → audio/sfx/stem.wav
+node scripts/mix.mjs  dsh-motion-projects/foo --cues      # bgm + 音效 + 可选旁白 → audio/master.wav
+node scripts/mix.mjs  dsh-motion-projects/foo --cues --mux out/final.mp4
+```
+
+- 需求门禁会问「背景音」：不要 / 用户给文件 / 自动配乐（Openverse CC0 优先，离线合成垫兜底）；
+- 插件**不内置任何曲目**：选中后把文件 + 许可 + sha256 写进项目 `audio/bgm/selection.json`，重跑不联网；
+- `bgm=file` 但 `scenes.json` 没有 `audio.bgm` 时，`mix.mjs` 报错；`bgm=auto` 失败会自动回退合成垫；
+
+- `at` 支持 `"hook:0"` / `"hook:end"` / 绝对秒；`align:"end"` 让 riser 尾音落在转场上；
+- `quantize`（beat/half-beat/bar/拍数）把命中点吸附到拍网格，`bpm` 必填；
+- 母带固定 -14 LUFS / -1 dBTP / 48 kHz 24-bit，BGM 默认在旁白下 ducking；
+- 没有 `timing.json`（无旁白）时用 `plan.duration` 定长，照样能混。
 
 ## 直出渲染
 
@@ -153,6 +185,9 @@ npm run check    # node --check 全部入口 + 测试入口
 npm test         # test/run-all.mjs（node:test）
 npm run smoke    # 打包/目录契约冒烟
 ```
+
+音频层的集成测试（sfx / mix / bed）需要 Python + numpy；没有 numpy 时这几项会明确 skip，不会假通过。
+CI 用 `.venv-audio` 提供 numpy，并通过 `MOTION_TTS_PYTHON` 指给插件；本地也可以用同一变量覆盖 Python 解释器。
 
 ## 许可
 

@@ -28,13 +28,13 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 |---|---|---|
 | `motion_doctor` | `{}` | 环境检查（Node / FFmpeg / Chrome / 字体），`ready` 全 true 才开工 |
 | `motion_library` | `{ query?, limit? }` | `results[]`（含 `id` / `nameZh` / `category` / `reference.styleUrl`）+ `needsInput`；空 query 不默认选片 |
-| `motion_brief_questions` | `{ project, briefText? }` | 条件七题：观众/风格/是否旁白/（要旁白才问）字幕/时长/画幅/帧率；**必须交给用户确认** |
+| `motion_brief_questions` | `{ project, briefText? }` | 条件八题：观众/风格/是否旁白/（要旁白才问）字幕/背景音/时长/画幅/帧率（只出帧 7 题）；**必须交给用户确认** |
 | `motion_brief_approve` | `{ project, answers, confirmation }` | 写 requirements；`confirmation` 是 ask_user_question id |
 | `motion_approvals` | `{ project, action, mode?, stage?, status?, confirmation?, note? }` | init/set/check/show；下游阶段审批 |
 | `motion_html_frames` | `{ project, times?, out? }` | `frames[]` PNG 路径 + `audit.issues`；省略 times 时每幕抽一张中段帧 |
 | `motion_html_render` | `{ project, out?, frames?, width?, height?, fps?, crf?, quality? }` | `mp4`、`probe`、`issues`；`frames` 可只渲短样本 |
 | `motion_narrate` | `{ project, provider?, voice?, rate?, force?, out? }` | 逐句 TTS + `audio/<provider>/timing.json` + `captions.srt` |
-| `motion_audio_mix` | `{ project, video?, out?, music?, python?, lufs? }` | `master.wav` + 可把音轨 mux 进 MP4 |
+| `motion_audio_mix` | `{ project, video?, out?, cues?, music?, musicGainDb?, sfx?, duration?, python?, lufs? }` | 读 `audio` 段渲染音效层 + 混音 `master.wav`，可 mux 进 MP4 |
 | `motion_review` | `{ project, video?, allowPartial? }` | 写 project/`REVIEW.md` + `review.json`，返回 `verdict`（PASS / WARN / FAIL） |
 | `motion_probe` | `{ video, sampleFps? }` | 成片逐帧空镜 / CFR / VFR / 时长 |
 
@@ -49,16 +49,17 @@ PLAN 里的 `formula_check` 是**可选能力，v4 默认不注册**——不要
 
 ## 0.5 需求门禁（硬门，不许跳过）
 
-**写 scene、抽帧、渲染之前，必须过固定七题 + 分阶段审批。**
+**写 scene、抽帧、渲染之前，必须过需求题（八题，只出帧时 7 题）+ 分阶段审批。**
 
-### 七题
+### 题目
 
 ```text
 motion_brief_questions({ project, briefText })
-→ 观众 / 风格 / 是否要旁白 /（要旁白才问）字幕 / 时长 / 画幅 / 帧率
+→ 观众 / 风格 / 是否要旁白 /（要旁白才问）字幕 / 背景音 / 时长 / 画幅 / 帧率
    - 第 3 题先问“要不要旁白”；
-   - 选“不要旁白”：跳过字幕题，captions=none；
+   - 选“不要旁白”：跳过字幕题，captions=none；但要问背景音；
    - 选“要旁白”：第 4 题才出现“要不要字幕”；
+   - 背景音三选一：不要 / 我提供文件 / 自动配乐（CC0 曲库优先，离线合成垫兜底）；只出帧时不问；
    - 风格题含 Lemo top3 + “自定义风格…” + “让你决定”；选自定义时把用户描述写进 `styleText`；画幅含 4K；帧率含 auto
 ```
 
@@ -122,6 +123,66 @@ node scripts/approvals.mjs check <project>
 - macOS 默认 `provider: "say"`（离线，Tingting）；edge-tts 需 Python `edge-tts`；
 - 没有音频/字幕时不要承诺旁白；SRT 由 `motion_narrate` 生成，不是另写。
 - 字幕烧录是 scene 内文字；`captions.srt` 是旁白字幕文件，二者不要混。
+- 旁白和背景音是两条独立轨：`motion_audio_mix` 会同时读 `narration` 的 timing 和 `scenes.json` 的 `audio`。
+
+### 配乐与音效
+
+`motion_html_render` 出的是**静音底片**，声音必须单独加。门禁的 `bgm` 答案决定背景音来源：
+
+| 门禁答案 | 怎么落实 |
+|---|---|
+| `none` | 不写 `audio.bgm`；只做旁白/音效 |
+| `file` | 让用户把文件放进 `<project>/bgm/`；写 `"bgm": { "src": "bgm/<文件名>", "gainDb": -20 }` |
+| `auto`（默认） | **不用写 `audio.bgm`**：`motion_audio_mix` 会先读 `audio/bgm/selection.json`，没有就查 Openverse 的 CC0 曲目、下载并快照；离线或挑不到时自动生成合成垫 |
+| `synth`（旧值） | 只要合成垫：跑 `node scripts/bed.mjs <project>`，或直接依赖 `mix` 的自动兜底 |
+
+自动配乐的顺手命令（排查用）：
+
+```bash
+node scripts/music.mjs discover <project>   # 只看候选（不下载）
+node scripts/music.mjs pick <project>       # 检索 + 下载 + 写 audio/bgm/selection.json
+node scripts/music.mjs show <project>       # 看选中的曲目/许可/分数
+```
+
+- 插件**不内置曲目**：`selection.json` 只存在项目里，用户级缓存是可选加速（不可写也不影响交付）；
+- 只收 CC0：免署名、可商用；选中后把来源/许可/sha256 写进 `selection.json`；
+- 首次挑选需要联网（Openverse 免 key）；之后重跑直接用快照，不联网；
+- 不满意就改门禁答案为 `file` 或手动换 `bgm/` 里的文件。
+
+**校验是软的兜底**：`bgm=file` 但 `scenes.json` 没有 `audio.bgm.src` 时，`motion_audio_mix` 会直接报错；`auto`/`synth` 不会报错，会自动回退合成垫（`bed.mjs --preset calm|cute`，默认 calm）。
+
+写 `audio` 的位置（字段见 `docs/plugin/SCHEMA.md`）：
+
+```json
+"audio": {
+  "bpm": 120,
+  "quantize": "beat",
+  "bgm": { "src": "bgm/bed.mp3", "gainDb": -20 },
+  "cues": [
+    { "at": "hook:2.0", "src": "sfx/whoosh.wav", "gainDb": -10 },
+    { "at": "reveal:end", "src": "sfx/riser.wav", "align": "end", "gainDb": -6 },
+    { "at": "reveal:end", "src": "sfx/impact.wav", "gainDb": -4 },
+    { "at": "data:0.4", "src": "sfx/tick.wav", "gainDb": -16, "repeat": { "every": 0.08, "count": 12 } }
+  ]
+}
+```
+
+写法与电平（照这个来，不要自由发挥）：
+
+- **转场**只放 whoosh/swish（-8~-12 dB）；**揭示**用 riser（`align:"end"`，尾音落在揭示帧）+ impact（-3~-6 dB）；**数据/计数**用 tick（-14~-18 dB，`repeat` 等间隔）；**不要每个 cut 都加音效**。
+- BGM 比旁白低 18~22 dB（`gainDb: -20` 起）；有旁白时 `duck` 保持默认 true。
+- `quantize` 默认 `beat`；BPM 90~120。全片 cue 数控制在 `时长/3` 以内（30s ≈ 10 条），多了会吵。
+- 素材必须真实存在：放 `bgm/` 和 `sfx/` 目录；没有文件就不要写 `src`，先找 CC0（freesound / kenney）或问用户，**不要编造路径**。
+
+流程：
+
+1. 先 `motion_html_render` 出静音底片；
+2. 按上表落实 bgm 音源（`auto` 什么都不用做；`file` 要等用户放文件；`synth` 可跑 `bed.mjs`）；
+3. 写 `audio`（有旁白就同时写 `narration.json` 并 `motion_narrate`）；
+4. `motion_audio_mix({ project })` —— 默认 `cues:true`，自动渲染 `audio/sfx/stem.wav`、带上 bgm 和已有旁白，混成 `audio/master.wav` 并 mux 成 `out/final-narrated.mp4`；
+5. 看 `audio/sfx/cues.json` 的 `start/end` 是否落在预期位置（量化后会偏移到拍点），再 `motion_probe` 确认成片有音轨。
+
+没有旁白也可以只做 bgm + 音效；`duration` 默认取 `plan.duration`。
 
 ---
 
@@ -142,7 +203,7 @@ node scripts/approvals.mjs check <project>
   plan.json           # 时间轴（工具校验）
   scenes.json         # scene 清单（工具校验）
   scenes/<id>/index.html   # 每个 scene 一个自包含 HTML
-  APPROVALS.json      # 需求门禁：七题确认后才允许出帧/渲染
+  APPROVALS.json      # 需求门禁：需求题确认后才允许出帧/渲染
   out/                # 工具写 frames / final.mp4
   REVIEW.md           # motion_review 写
 ```

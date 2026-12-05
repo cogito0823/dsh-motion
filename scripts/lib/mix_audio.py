@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""把逐句人声、可选音乐铺底合成 48 kHz 立体声母带。
+"""把逐句人声、可选音乐铺底、可选音效 stem 合成 48 kHz 立体声母带。
 
 人声按 timing.json 的 start 放置；音乐自动对齐人声电平，
-并在人声出现时只压中高频（保留低频），最后写 24-bit WAV。
+并在人声出现时只压中高频（保留低频）；音效 stem 原样叠加、不参与 ducking。
+最后写 24-bit WAV。
 
 用法：
   python mix_audio.py --timing audio/edge/timing.json --out audio/premaster.wav \
-    --music audio/bed.wav --duck 0.35
+    --music audio/bed.wav --sfx audio/sfx/stem.wav --duck 0.35
+  python mix_audio.py --duration 15 --music audio/bed.wav --sfx audio/sfx/stem.wav --out audio/premaster.wav
 """
 from __future__ import annotations
 
@@ -114,18 +116,56 @@ def smooth_envelope(x: np.ndarray, attack: float = 0.015, release: float = 0.25)
     return envelope
 
 
-def fit_music(music: np.ndarray, length: int) -> np.ndarray:
-    if len(music) >= length:
-        return music[:length].copy()
-    repeats = math.ceil(length / len(music))
-    return np.tile(music, (repeats, 1))[:length]
+def fit_music(music: np.ndarray, length: int, loop: bool = True, start: float = 0.0) -> np.ndarray:
+    """音乐床：按 start 落位；短了按 loop 决定循环铺满还是补静音。"""
+    offset = max(0, min(length, int(round(start * SR))))
+    body_len = length - offset
+    if body_len <= 0:
+        return np.zeros((length, 2), dtype=np.float64)
+    if len(music) >= body_len:
+        body = music[:body_len].copy()
+    elif loop:
+        repeats = math.ceil(body_len / len(music))
+        body = np.tile(music, (repeats, 1))[:body_len]
+    else:
+        body = np.vstack([music, np.zeros((body_len - len(music), music.shape[1]))])
+    out = np.zeros((length, 2), dtype=np.float64)
+    out[offset:] = body
+    return out
+
+
+def apply_fade(music: np.ndarray, fade_in: float, fade_out: float) -> np.ndarray:
+    n = len(music)
+    if fade_in > 0:
+        k = min(n, int(round(fade_in * SR)))
+        if k:
+            music[:k] *= np.linspace(0.0, 1.0, k)[:, None] ** 0.7
+    if fade_out > 0:
+        k = min(n, int(round(fade_out * SR)))
+        if k:
+            music[-k:] *= np.linspace(1.0, 0.0, k)[:, None] ** 0.7
+    return music
+
+
+def fit_stem(stem: np.ndarray, length: int) -> np.ndarray:
+    """音效 stem：短了补静音，绝不循环（循环会把音效变成节拍器）。"""
+    if len(stem) >= length:
+        return stem[:length].copy()
+    pad = np.zeros((length - len(stem), stem.shape[1]), dtype=stem.dtype)
+    return np.vstack([stem, pad])
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="旁白人声 + 音乐混音")
-    parser.add_argument("--timing", required=True)
+    parser = argparse.ArgumentParser(description="旁白人声 + 音乐 + 音效混音")
+    parser.add_argument("--timing", default="", help="旁白 timing.json；无旁白时省略并给 --duration")
     parser.add_argument("--out", required=True, help="输出 premaster WAV")
     parser.add_argument("--music", default="", help="可选音乐 WAV/MP3")
+    parser.add_argument("--sfx", default="", help="可选音效 stem WAV（sfx.mjs 产出）")
+    parser.add_argument("--music-gain-db", type=float, default=None, help="音乐叠加增益 dB；不给则自动对齐人声电平")
+    parser.add_argument("--music-loop", type=int, default=1, help="1=短了循环铺满，0=补静音（默认 1）")
+    parser.add_argument("--music-start", type=float, default=0.0, help="音乐入点（秒）")
+    parser.add_argument("--music-fade-in", type=float, default=0.0, help="音乐淡入（秒）")
+    parser.add_argument("--music-fade-out", type=float, default=0.0, help="音乐淡出（秒）")
     parser.add_argument("--duck", type=float, default=0.35, help="人声期间中高频压低比例，0–0.8")
     parser.add_argument("--music-db", type=float, default=-18.0, help="音乐 RMS 相对人声 RMS 的 dB")
     parser.add_argument("--duration", type=float, default=0.0)
@@ -133,19 +173,27 @@ def main() -> None:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    timing_path = Path(args.timing).resolve()
-    timing = json.loads(timing_path.read_text(encoding="utf-8"))
-    lines = timing.get("lines") or []
-    if not lines:
-        raise SystemExit(f"{timing_path} 里没有 lines")
+    timing_path = None
+    timing = None
+    lines: list[dict] = []
+    if args.timing:
+        timing_path = Path(args.timing).resolve()
+        timing = json.loads(timing_path.read_text(encoding="utf-8"))
+        lines = timing.get("lines") or []
+        if not lines:
+            raise SystemExit(f"{timing_path} 里没有 lines")
 
-    duration = args.duration or float(timing.get("duration") or 0)
+    duration = args.duration or float((timing or {}).get("duration") or 0)
     if not duration:
+        if not lines:
+            raise SystemExit("没有旁白时必须给 --duration（成片时长）")
         duration = max(float(line.get("audioEnd") or line["end"]) for line in lines) + 0.5
+    if not args.timing and not args.music and not args.sfx:
+        raise SystemExit("没有可混的内容：需要 --timing / --music / --sfx 至少一个")
     length = int(round(duration * SR))
 
     voice = np.zeros(length, dtype=np.float64)
-    stems_dir = timing_path.parent
+    stems_dir = timing_path.parent if timing_path else None
     warnings: list[str] = []
     used = 0
     for line in lines:
@@ -175,13 +223,20 @@ def main() -> None:
         source = Path(args.music).resolve()
         if not source.exists():
             raise SystemExit(f"找不到音乐: {source}")
-        music = fit_music(decode(source, 2), length)
+        music = fit_music(
+            decode(source, 2), length,
+            loop=bool(args.music_loop), start=max(0.0, args.music_start),
+        )
+        music = apply_fade(music, max(0.0, args.music_fade_in), max(0.0, args.music_fade_out))
         music_rms = rms(music)
-        voice_rms = rms(voice)
-        if music_rms > 0 and voice_rms > 0:
-            target = voice_rms * 10 ** (args.music_db / 20.0)
-            music *= target / music_rms
-            music_rms = rms(music)
+        if args.music_gain_db is not None:
+            music *= 10 ** (args.music_gain_db / 20.0)
+        else:
+            voice_rms = rms(voice)
+            if music_rms > 0 and voice_rms > 0:
+                target = voice_rms * 10 ** (args.music_db / 20.0)
+                music *= target / music_rms
+        music_rms = rms(music)
         duck = min(0.8, max(0.0, args.duck))
         envelope = smooth_envelope(voice)
         peak = float(np.max(envelope)) if envelope.size else 0.0
@@ -191,7 +246,16 @@ def main() -> None:
         high = music - low
         music = low + high * (1.0 - duck * envelope[:, None])
 
-    mix = voice[:, None] + music
+    sfx = np.zeros((length, 2), dtype=np.float64)
+    sfx_rms = 0.0
+    if args.sfx:
+        sfx_path = Path(args.sfx).resolve()
+        if not sfx_path.exists():
+            raise SystemExit(f"找不到音效 stem: {sfx_path}")
+        sfx = fit_stem(decode(sfx_path, 2), length)
+        sfx_rms = rms(sfx)
+
+    mix = voice[:, None] + music + sfx
     fade_in = min(length, int(0.25 * SR))
     fade_out = min(length, int(0.45 * SR))
     if fade_in:
@@ -221,6 +285,11 @@ def main() -> None:
         "stems": used,
         "voiceRms": round(rms(voice), 6),
         "musicRms": round(music_rms, 6),
+        "musicGainDb": args.music_gain_db,
+        "musicStart": args.music_start,
+        "musicLoop": bool(args.music_loop),
+        "sfx": str(Path(args.sfx).resolve()) if args.sfx else None,
+        "sfxRms": round(sfx_rms, 6),
         "duck": args.duck,
         "gaps": gaps,
         "gapWarnings": gap_warnings,

@@ -31,6 +31,8 @@ const REQUIRED = [
   ['test/fixtures/acceptance/matrix/plan.json', 'P3 · matrix plan'],
   ['test/fixtures/acceptance/matrix/scenes.json', 'P3 · matrix scenes'],
   ['test/plugin-html.test.mjs', 'P3 · 验收测试'],
+  ['test/audio.test.mjs', 'P4 · 音频阶段验收'],
+  ['test/music.test.mjs', 'P4 · 自动配乐验收'],
 ]
 
 const missing = []
@@ -100,9 +102,9 @@ const chromeHint = process.env.MOTION_CHROME
     : '未知（测试内用 isChromeAvailable() 判断）')
 console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、acceptance fixtures 2 支片、${scenePages.length} 个 scene 页面。`)
 console.log(`[test/run-all] Chrome：${chromeHint}`)
-console.log('[test/run-all] 运行 test/plugin-html.test.mjs …')
+console.log('[test/run-all] 运行 test/plugin-html.test.mjs + test/audio.test.mjs + test/music.test.mjs …')
 
-const result = spawnSync(process.execPath, ['--test', 'test/plugin-html.test.mjs'], {
+const result = spawnSync(process.execPath, ['--test', 'test/plugin-html.test.mjs', 'test/audio.test.mjs', 'test/music.test.mjs'], {
   cwd: ROOT,
   stdio: 'inherit',
   env: process.env,
@@ -118,7 +120,7 @@ if (result.signal) {
   process.exit(1)
 }
 if (result.status !== 0) {
-  console.error(`[test/run-all] FAIL：plugin-html 测试退出码 ${result.status}`)
+  console.error(`[test/run-all] FAIL：测试退出码 ${result.status}`)
   process.exit(result.status ?? 1)
 }
-console.log('[test/run-all] PASS：plugin-html 全部通过（Chrome 不可用时渲染断言会明确 skip）')
+console.log('[test/run-all] PASS：plugin-html + audio + music 全部通过（Chrome/ffmpeg/numpy 不可用时对应断言会明确 skip）')

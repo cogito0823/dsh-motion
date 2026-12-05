@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 需求门禁 CLI：固定七题。
+ * 需求门禁 CLI：固定八题（只出帧时 7 题，不问背景音）。
  *
  *   node scripts/brief-questions.mjs "双缝衍射科普，竖屏，3 分钟" --json
  */
@@ -19,7 +19,7 @@ if (json) {
   process.exit(0)
 }
 console.log(`需求: ${brief}`)
-console.log(`题数: ${questions.length}（固定七题）`)
+console.log(`题数: ${questions.length}（八题；只出帧时 7 题）`)
 for (const [index, question] of questions.entries()) {
   console.log(`\n${index + 1}. [${question.header}] ${question.question}`)
   for (const option of question.options) console.log(`   - ${option.label}：${option.description}`)

@@ -85,6 +85,7 @@ export async function probeMp4(file) {
   ])
   const stream = (data.streams ?? []).find((s) => s.codec_type === 'video')
   if (!stream) throw new Error(`没有视频流：${file}`)
+  const audioStream = (data.streams ?? []).find((s) => s.codec_type === 'audio') ?? null
 
   const containerDuration = Number(data.format?.duration ?? stream.duration)
   let duration = Number.isFinite(containerDuration) && containerDuration > 0 ? containerDuration : NaN
@@ -121,6 +122,18 @@ export async function probeMp4(file) {
   const cfr = rateAgrees && countAgrees
   const vfr = !cfr
 
+  const audioDuration = Number(audioStream?.duration)
+  const audio = audioStream
+    ? {
+        present: true,
+        codec: audioStream.codec_name ?? null,
+        sampleRate: Number(audioStream.sample_rate) || null,
+        channels: Number(audioStream.channels) || null,
+        duration: Number.isFinite(audioDuration) ? Math.round(audioDuration * 1e6) / 1e6 : null,
+        drift: Number.isFinite(audioDuration) ? Math.round((audioDuration - duration) * 1e6) / 1e6 : null,
+      }
+    : { present: false, codec: null, sampleRate: null, channels: null, duration: null, drift: null }
+
   return {
     ok: true,
     file,
@@ -137,6 +150,7 @@ export async function probeMp4(file) {
     bitrate: Number(data.format?.bit_rate) || null,
     frameSource,
     fpsSource,
+    audio,
   }
 }
 

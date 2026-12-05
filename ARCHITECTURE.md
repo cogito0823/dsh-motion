@@ -9,7 +9,7 @@
    ▼
 DSH agent（模型）· skills/motion-director
    ├─ motion_library        读 v2/library/lemo/index.json（风格参考索引，不含 demo）
-   ├─ motion_brief_questions / approve：固定七题 → APPROVALS.json（硬门）
+   ├─ motion_brief_questions / approve：固定八题 → APPROVALS.json（硬门）
    ├─ 写 brief/storyboard/plan/scenes + scenes/<id>/index.html
    ▼
 motion_html_frames
@@ -36,7 +36,7 @@ motion_probe / motion_review
 | `lib/html/doctor.js` | Node、Chrome、ffmpeg、中文字体、Lemo 索引 | 只报告，不安装 |
 | `lib/html/library.js` | 读 Lemo 索引，关键词/标签 top N + reasons | 只读索引，不下载 demo |
 | `lib/html/project.js` | 解析/校验 brief/plan/scenes/source/时间线 | 只校验，不改项目 |
-| `lib/html/brief-gate.js` | 固定七题、`APPROVALS.json`、`requireApproval` 硬门 | 不替用户做选择 |
+| `lib/html/brief-gate.js` | 固定八题、`APPROVALS.json`、`requireApproval` 硬门 | 不替用户做选择 |
 | `lib/html/render.js` | 抽帧 PNG；整片 JPEG→ffmpeg 直出；probe | 不关心画面美学 |
 | `lib/html/audit.js` | 静态检查 `__ready`/`render(t)`/禁时钟/随机/网络 | 不评审美分 |
 | `lib/html/review.js` | probe/空镜/首帧/一致性 → `REVIEW.md` | 不打 10 分制 |
@@ -93,6 +93,32 @@ scene HTTP 页面
 - 失败删除半成品 mp4；
 - `motion_html_frames` 是唯一会写 PNG 的工具（用于看帧），不自动删除。
 
+## 声音管线
+
+画面永远静音（`-an` 是有意的）；声音是独立的后加层：
+
+```text
+brief.bgm=auto → scripts/music.mjs → Openverse CC0 检索 → audio/bgm/track.* + selection.json
+  （失败）→ scripts/bed.mjs → audio/bgm/bed.wav（确定性氛围垫）
+scenes.json audio{bpm,quantize,bgm,cues}
+  → scripts/lib/cues.mjs   锚点解析（scene:秒 / scene:end）+ BPM 量化 + align=end 落位
+  → scripts/lib/sfx.mjs    ffmpeg: anullsrc 定长 + adelay 各自落位 + amix
+  → audio/sfx/stem.wav + audio/sfx/cues.json
+
+narration.json
+  → scripts/narrate.mjs    TTS → audio/<provider>/timing.json + captions.srt
+
+audio/sfx + timing + bgm
+  → scripts/mix.mjs        mix_audio.py：人声 + bgm（RMS 对齐 + ducking）+ sfx（不 duck）
+  → audio/master.wav       loudnorm 两遍 → -14 LUFS / -1 dBTP / 48k 24-bit
+  → ffmpeg mux             → out/final-narrated.mp4
+```
+
+- `cues` 的量化只作用在命中点：`align:"end"` 的 riser 尾音吸附到拍，起点由素材时长反推；
+- 无旁白时 `mix.mjs` 用 `plan.duration` 定长，照样出 bgm + 音效；
+- `motion_probe` 会报音轨（codec / 采样率 / 声道 / 与画面的 drift）；
+- `bgm=file` 且没有 `audio.bgm` 时 `mix.mjs` 报错；`bgm=auto` 自动检索并快照，失败回退合成垫；插件不内置曲目。
+
 ## 项目契约
 
 ```text
@@ -102,7 +128,7 @@ dsh-motion-projects/<slug>/
   plan.json
   scenes.json
   scenes/<id>/index.html
-  APPROVALS.json    # 七题确认后才允许出帧/渲染
+  APPROVALS.json    # 需求题确认后才允许出帧/渲染
   out/
   REVIEW.md
 ```

@@ -1,6 +1,6 @@
 {
   "name": "dsh-motion",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "任意动画生成插件：Agent 为 brief 写 HTML/Canvas scene，motion 工具做契约校验、JPEG→ffmpeg 直出、probe 与 review。",
   "license": "MIT",
   "type": "module",
@@ -47,7 +47,7 @@
   "scripts": {
     "test": "node test/run-all.mjs",
     "test:plugin": "node test/run-all.mjs",
-    "check": "node --check lib/index.js && for f in lib/html/*.js test/*.mjs scripts/*.mjs; do node --check \"$f\" || exit 1; done && node --check v2/src/render/stream.mjs",
+    "check": "node --check lib/index.js && for f in lib/html/*.js test/*.mjs scripts/*.mjs scripts/lib/*.mjs v2/src/render/*.mjs; do node --check \"$f\" || exit 1; done",
     "smoke": "node scripts/smoke.mjs",
     "v2": "node v2/bin/video.mjs",
     "prepack": "npm run check && npm test && npm run smoke",

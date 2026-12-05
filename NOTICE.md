@@ -11,6 +11,13 @@
   如下游商用，需自行取得 Lemo 授权，并遵守 CC BY-NC 条款。
 - `motion_library` 返回的参考条目会保留来源与许可字段；生成成片如需署名，按参考条目的来源标注。
 
+## Openverse / Freesound（运行时检索，不打包）
+
+- `scripts/music.mjs` 的自动配乐会请求 Openverse 公共 API（https://api.openverse.org）检索 CC0 音频；
+  首次挑选会把情绪关键词（如 calm / cinematic）发出去，不发送项目正文；
+- 音频文件不随包分发：选中后下载到项目 `audio/bgm/`，来源、许可与 sha256 记录在 `selection.json`；
+- 使用该功能需遵守 Openverse 与上游站点（Freesound 等）的服务条款；第三方音频的许可由上游提供，本包不代为担保。
+
 ## Chrome / Chromium（不打包）
 
 - 渲染由本机已安装的 Google Chrome / Chromium（或 Playwright headless shell）完成；
