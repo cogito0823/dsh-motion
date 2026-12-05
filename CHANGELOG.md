@@ -15,6 +15,12 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.5 - 2026-12-05
+
+### Features
+
+- **dsh:** export the bundle icon and use a markdown README banner (`85b550a`)
+
 ## 0.14.4 - 2026-12-05
 
 ### Features
