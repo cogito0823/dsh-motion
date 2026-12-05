@@ -114,12 +114,14 @@ render assertions and the audio integration tests, and it sets
 
 CI runs the full suite on Linux with Node 22 and 24 (FFmpeg and numpy installed),
 a required `quality` job (`check` + `lint` + `typecheck`), a required
-`coverage (node 22)` job (line-coverage threshold enforced in CI, publishing the
-badge data to the `badges` branch), a `docs` job (link checks + example validation), a `package`
-job (metadata + tarball install smoke), and informational `check` + `smoke` runs
-on macOS and Windows. Required checks for a pull request to `main`:
-`test (node 22)`, `test (node 24)`, `quality`, `docs`, `package`, and
-`coverage (node 22)`.
+`coverage (node 22)` job (line-coverage threshold enforced in CI), a required
+`CodeQL` job (JavaScript/TypeScript and Python), a `docs` job (link checks +
+example validation), a `package` job (metadata + tarball install smoke), and
+informational `check` + `smoke` runs on macOS and Windows. A separate
+`coverage badge` job publishes the badge JSON to the `badges` branch on pushes
+to `main`. Required checks for a pull request to `main`: `test (node 22)`,
+`test (node 24)`, `quality`, `docs`, `package`, `coverage (node 22)`, and
+`CodeQL`.
 
 ### Repository layout
 

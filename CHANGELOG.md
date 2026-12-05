@@ -15,6 +15,12 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## Unreleased
+
+### Bug Fixes
+
+- **render:** close the remaining scene-network isolation gaps (`81bf10f`)
+
 ## 0.14.1 - 2026-12-05
 
 ### Refactoring
@@ -117,6 +123,8 @@ Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 ### Bug Fixes
 
 - close frames gate bypass (`492954f`)
+
+> **Not published to npm.** The tag is kept for history, but the release run was cancelled: this version was never published to npm, and 0.12.0 superseded it.
 
 ## 0.11.7 - 2026-12-05
 

@@ -96,6 +96,14 @@ jobs:
       - name: Install dev dependencies for lint and typecheck
         run: npm ci
 
+      # npm auto-includes root README* files and its readme detection globs
+      # {README,README.*}; the root README.zh.md is only a redirect stub for old
+      # GitHub links (the real Chinese README lives in docs/). Hide it before the
+      # quality gate and publish so neither the dry-run pack nor the published
+      # tarball/readme picks it up.
+      - name: Hide the root README.zh.md redirect stub
+        run: mv README.zh.md "$RUNNER_TEMP/README.zh.md.root-stub"
+
       - name: Quality gate
         run: |
           node --version

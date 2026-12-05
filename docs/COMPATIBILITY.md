@@ -78,8 +78,8 @@ row was promoted. "—" means not part of that environment.
 ### Component details
 
 **Node.js.** CI runs the full suite on Node 22 and 24 on Ubuntu, a `quality`
-job (lint + type check + syntax checks), a required `coverage (node 22)` job,
-and `check` + `smoke` on Node 22 on macOS and Windows
+job (lint + type check + syntax checks), a required `coverage (node 22)` job, a
+required `CodeQL` check (JavaScript/TypeScript and Python), and `check` + `smoke` on Node 22 on macOS and Windows
 (`.github/workflows/ci.yml`). The maintainer workstation runs Node 26.8.2.
 Only Node >= 22 is supported; there is no claim for older versions even where
 the JavaScript might parse.

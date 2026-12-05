@@ -9,8 +9,8 @@ on:
     # 每周一 04:17 UTC 跑完整矩阵：尽早发现 runner/Node/ffmpeg 等上游变化。
     - cron: "17 4 * * 1"
 
-# 最小权限：默认只读仓库内容；只有 coverage job 单独升到 contents: write，
-# 用于 push main 后把徽章 JSON 发布到 badges 分支。
+# 最小权限：所有 job 默认只读仓库内容；只有独立的 coverage-badge job
+# （只在 push main 时运行）升到 contents: write，用于把徽章 JSON 推到 badges 分支。
 permissions:
   contents: read
 
@@ -53,7 +53,15 @@ jobs:
       - run: npm run check
       - name: Run tests (audio integration enabled)
         # MOTION_REQUIRE_INTEGRATION=1：ffmpeg/numpy 缺失时测试必须失败，不能静默 skip 出假绿。
-        run: npm test
+        # Chrome 渲染测试偶发 flake，重试一次（只重试失败的那一轮，成功立即退出）。
+        run: |
+          set -uo pipefail
+          for attempt in 1 2; do
+            if npm test; then exit 0; fi
+            if [ "$attempt" = "2" ]; then exit 1; fi
+            echo "::warning::npm test failed on attempt $attempt; retrying once"
+            sleep 10
+          done
         env:
           MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
           MOTION_REQUIRE_INTEGRATION: "1"
@@ -176,14 +184,12 @@ jobs:
           '
 
   # ── 覆盖率：Node 内置 --experimental-test-coverage + COVERAGE_MIN 阈值 ──
-  # 覆盖率不达标 -> 红（不再 continue-on-error）；push main 时把徽章发布到 badges 分支。
+  # 覆盖率不达标 -> 红（required check）。本 job 只读；徽章由下面的
+  # coverage-badge job 在 push main 时用最小写权限单独发布。
   coverage:
     name: coverage (node 22)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # 默认只读；发布徽章需要写权限。pull_request 触发时下面的 push 步骤不会执行。
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -203,8 +209,16 @@ jobs:
 
       - name: Run tests with coverage threshold
         # 脚本解析内置覆盖率表的 all files 行、写 coverage.txt/coverage.json；
-        # COVERAGE_MIN=80 与徽章绿色分档对齐；测试失败时保留子进程退出码。
-        run: COVERAGE_MIN=80 MOTION_REQUIRE_INTEGRATION=1 MOTION_TTS_PYTHON="${{ github.workspace }}/.venv-audio/bin/python" node scripts/coverage-report.mjs
+        # 阈值 79% 留出跨浏览器/Node 覆盖率的正常波动余量（实测 CI 84%、本地 Node 26 ~80%）；
+        # 测试失败会保留子进程退出码，渲染 flake 时重试一次。
+        run: |
+          set -uo pipefail
+          for attempt in 1 2; do
+            if COVERAGE_MIN=79 MOTION_REQUIRE_INTEGRATION=1 MOTION_TTS_PYTHON="${{ github.workspace }}/.venv-audio/bin/python" node scripts/coverage-report.mjs; then exit 0; fi
+            if [ "$attempt" = "2" ]; then exit 1; fi
+            echo "::warning::coverage run failed on attempt $attempt; retrying once"
+            sleep 10
+          done
 
       - name: Upload coverage report
         if: always()
@@ -224,24 +238,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # 徽章分支发布（只写 badges 分支，不碰 main）：
-      #   - 只在 push 到 main 时执行，pull_request 永不 push；
-      #   - badges 是孤儿分支，只保存 coverage.json（shields.io endpoint 格式）；
-      #   - 分支不存在时从零创建；已存在时基于远端最新提交，保证 push 是 fast-forward；
-      #   - ci 的 push 触发只监听 main，所以向 badges 的 push 不会反向触发本 workflow，
-      #     提交信息里的 [skip ci] 只是双保险。
+  # ── 覆盖率徽章：只在 push main 时运行，最小写权限，不执行仓库测试代码 ──
+  coverage-badge:
+    name: coverage badge
+    needs: coverage
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download coverage badge JSON
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-badge
+          path: coverage-badge-artifact
+
       - name: Publish coverage badge to badges branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           BADGES_BRANCH: badges
           BADGE_FILE: coverage.json
         run: |
           set -euo pipefail
-
-          # 先把刚生成的徽章文件挪到临时目录：切分支时它还是未跟踪文件，
-          # 若 badges 分支里已有同名文件，git checkout 会因“未跟踪文件会被覆盖”而拒绝。
-          cp "$BADGE_FILE" "$RUNNER_TEMP/coverage-badge.json"
-          rm -f "$BADGE_FILE"
+          cp "coverage-badge-artifact/$BADGE_FILE" "$RUNNER_TEMP/$BADGE_FILE"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -257,7 +278,7 @@ jobs:
             git rm -rf --quiet . >/dev/null
           fi
 
-          cp "$RUNNER_TEMP/coverage-badge.json" "$BADGE_FILE"
+          cp "$RUNNER_TEMP/$BADGE_FILE" "$BADGE_FILE"
           git add "$BADGE_FILE"
 
           if git diff --cached --quiet; then

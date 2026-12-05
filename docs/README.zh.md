@@ -299,7 +299,7 @@ Chrome CDP
 - `crf`（0–51，默认 18）控制 H.264 的体积/画质权衡，不是速度。交付保持 18；草稿和上传副本用 20–22，体积大约小 25–43%，墙钟时间不变。
 - 不要为了提速改 x264 preset。编码和抓帧是重叠的，余量很大（实测 1080p 抓帧约 10–14 fps，而 Apple M3 Max 上 1080p libx264 编码 200+ fps、4K 约 72 fps），所以 preset/CRF 的墙钟差异实测 <1%；同 CRF 下更快的 preset 通常还会让文件更大。只有在异常慢的 CPU 或远超 4K 的分辨率下才需要自行 benchmark。
 
-参考数据：450 帧的 `sky-blue` 示例（15 秒、1920×1080、30 fps、CRF 18）在 Apple M3 Max 上单进程渲染约 **33.3 秒**，包含 Chrome 启动时间。
+参考数据：450 帧的 `sky-blue` 示例（15 秒、1920×1080、30 fps、CRF 18）在 Apple M3 Max 上单进程渲染约 **33.3 秒**，包含 Chrome 启动时间。本节与编码相关的数字由 `node scripts/bench-render.mjs`（dev-only 脚本）测得，环境为 2026-12-05：macOS 27.3、Apple M3 Max、Node 26.8.2、Google Chrome 158.0.8127.108、FFmpeg/FFprobe 9.0.2。请在自有硬件上重跑该脚本后再引用；这些数字是参考值，不是保证。
 
 ### 声音
 
@@ -382,9 +382,9 @@ npm pack --dry-run     # 检查发布文件清单
 
 测试覆盖项目校验、场景审计、抽帧、短样本渲染、验收、需求确认、音频卡点与配乐选择，以及场景网络拦截、审计加固的回归测试。音频集成测试需要带 numpy 的 Python；本机没有时会明确 skip，不会假通过。CI（Node 22/24 测试任务与 coverage 任务）和发布工作流都设置 `MOTION_REQUIRE_INTEGRATION=1`，skip 会直接让任务失败，所以 CI 和发布都会真实跑音频集成测试。
 
-CI 在 Ubuntu Node 22/24 上安装 FFmpeg 与 numpy 跑完整套件，另有必需的 `quality` 任务（`npm run check`、`npm run lint`、`npm run typecheck`）、必需的 `coverage (node 22)` 任务（强制行覆盖率阈值，并把覆盖率徽章数据发布到 `badges` 分支）、`docs` 任务（Markdown 链接与示例校验）、`package` 任务（元数据 + tarball 安装冒烟），以及 macOS/Windows 上仅供参考的 `check` + `smoke`、CodeQL 与每周定时任务。coverage 任务在推送到 `main` 时把 `coverage.json` 发布到 `badges` 分支，README 上的覆盖率徽章读取的就是它。
+CI 在 Ubuntu Node 22/24 上安装 FFmpeg 与 numpy 跑完整套件，另有必需的 `quality` 任务（`npm run check`、`npm run lint`、`npm run typecheck`）、必需的 `coverage (node 22)` 任务（强制行覆盖率阈值）、必需的 `CodeQL` 任务（JavaScript/TypeScript 与 Python）、`docs` 任务（Markdown 链接与示例校验）、`package` 任务（元数据 + tarball 安装冒烟），以及 macOS/Windows 上仅供参考的 `check` + `smoke` 与每周定时任务。另外有一个只在 push `main` 时运行的 `coverage badge` 任务：它用最小写权限下载覆盖率 artifact 并把 `coverage.json` 发布到 `badges` 分支，README 上的覆盖率徽章读取的就是它。依赖 Chrome 的任务失败时会自动重试一次再判红。
 
-合入 `main` 的 PR 必需通过：`test (node 22)`、`test (node 24)`、`quality`、`docs`、`package`、`coverage (node 22)`。仓库 ruleset 要求走 PR 且这些检查全绿才能合入（不允许直接 push `main`）；macOS/Windows 的 `check+smoke` 仅供参考。发布 tag 走带环境门禁的 Trusted Publishing 工作流，发布说明由 git 历史自动生成；见 [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)。
+合入 `main` 的 PR 必需通过：`test (node 22)`、`test (node 24)`、`quality`、`docs`、`package`、`coverage (node 22)`、`CodeQL`。仓库 ruleset 要求走 PR 且这些检查全绿才能合入（不允许直接 push `main`）；macOS/Windows 的 `check+smoke` 仅供参考。发布 tag 走带环境门禁的 Trusted Publishing 工作流，发布说明由 git 历史自动生成；见 [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)。
 
 ```text
 lib/index.js            # 工具注册与参数 schema

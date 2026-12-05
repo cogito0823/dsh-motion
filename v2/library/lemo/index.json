@@ -6,9 +6,16 @@
     "url": "https://github.com/lemomo-ai/lemo-opuscar"
   },
   "license": {
-    "id": "CC-BY-NC-4.0",
+    "id": "NOASSERTION",
+    "name": "Lemo-Opuscar custom per-file license",
     "commercial": false,
-    "attribution": "Lemo-Opuscar contributors"
+    "attribution": "Lemo-Opuscar by Lemomo (LemoLab)",
+    "terms": {
+      "docs": "CC-BY-NC-4.0",
+      "films": "CC-BY-4.0",
+      "code": "MIT"
+    },
+    "url": "https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE"
   },
   "count": 99,
   "cachedCount": 0,
@@ -24,7 +31,7 @@
       "demoEntry": "library/lemo/caption-news/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/caption-news",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/newsreel",
@@ -37,7 +44,7 @@
       "demoEntry": "library/lemo/newsreel/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/newsreel",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/countdown",
@@ -50,7 +57,7 @@
       "demoEntry": "library/lemo/countdown/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/countdown",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/city-symphony",
@@ -63,7 +70,7 @@
       "demoEntry": "library/lemo/city-symphony/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/city-symphony",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/visual-investigation",
@@ -76,7 +83,7 @@
       "demoEntry": "library/lemo/visual-investigation/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/visual-investigation",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/kino-montage",
@@ -89,7 +96,7 @@
       "demoEntry": "library/lemo/kino-montage/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/kino-montage",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/telestrator",
@@ -102,7 +109,7 @@
       "demoEntry": "library/lemo/telestrator/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/telestrator",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/news-package",
@@ -115,7 +122,7 @@
       "demoEntry": "library/lemo/news-package/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/news-package",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/crayon-book",
@@ -128,7 +135,7 @@
       "demoEntry": "library/lemo/crayon-book/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/crayon-book",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/watercolor",
@@ -141,7 +148,7 @@
       "demoEntry": "library/lemo/watercolor/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/watercolor",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/impasto",
@@ -154,7 +161,7 @@
       "demoEntry": "library/lemo/impasto/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/impasto",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/urban-sketch",
@@ -167,7 +174,7 @@
       "demoEntry": "library/lemo/urban-sketch/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/urban-sketch",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/colored-pencil",
@@ -180,7 +187,7 @@
       "demoEntry": "library/lemo/colored-pencil/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/colored-pencil",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/one-line",
@@ -193,7 +200,7 @@
       "demoEntry": "library/lemo/one-line/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/one-line",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/whiteboard",
@@ -206,7 +213,7 @@
       "demoEntry": "library/lemo/whiteboard/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/whiteboard",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/chalkboard",
@@ -219,7 +226,7 @@
       "demoEntry": "library/lemo/chalkboard/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/chalkboard",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/sketchnote",
@@ -232,7 +239,7 @@
       "demoEntry": "library/lemo/sketchnote/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/sketchnote",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/stick-explainer",
@@ -245,7 +252,7 @@
       "demoEntry": "library/lemo/stick-explainer/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/stick-explainer",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/ipad-sketch",
@@ -258,7 +265,7 @@
       "demoEntry": "library/lemo/ipad-sketch/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/ipad-sketch",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/marker-paper",
@@ -271,7 +278,7 @@
       "demoEntry": "library/lemo/marker-paper/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/marker-paper",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/ink-wash",
@@ -284,7 +291,7 @@
       "demoEntry": "library/lemo/ink-wash/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/ink-wash",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/shadow-puppet",
@@ -297,7 +304,7 @@
       "demoEntry": "library/lemo/shadow-puppet/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/shadow-puppet",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/ukiyoe",
@@ -310,7 +317,7 @@
       "demoEntry": "library/lemo/ukiyoe/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/ukiyoe",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/papercut-red",
@@ -323,7 +330,7 @@
       "demoEntry": "library/lemo/papercut-red/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/papercut-red",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/paper-lantern",
@@ -336,7 +343,7 @@
       "demoEntry": "library/lemo/paper-lantern/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/paper-lantern",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/stained-glass",
@@ -349,7 +356,7 @@
       "demoEntry": "library/lemo/stained-glass/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/stained-glass",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/gilded-illumination",
@@ -362,7 +369,7 @@
       "demoEntry": "library/lemo/gilded-illumination/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/gilded-illumination",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/risograph",
@@ -375,7 +382,7 @@
       "demoEntry": "library/lemo/risograph/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/risograph",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/halftone-dossier",
@@ -388,7 +395,7 @@
       "demoEntry": "library/lemo/halftone-dossier/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/halftone-dossier",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/woodcut",
@@ -401,7 +408,7 @@
       "demoEntry": "library/lemo/woodcut/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/woodcut",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/engraving",
@@ -414,7 +421,7 @@
       "demoEntry": "library/lemo/engraving/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/engraving",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/silkscreen-poster",
@@ -427,7 +434,7 @@
       "demoEntry": "library/lemo/silkscreen-poster/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/silkscreen-poster",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/printed-long-take",
@@ -440,7 +447,7 @@
       "demoEntry": "library/lemo/printed-long-take/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/printed-long-take",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/pop-art",
@@ -453,7 +460,7 @@
       "demoEntry": "library/lemo/pop-art/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/pop-art",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/vintage-collage",
@@ -466,7 +473,7 @@
       "demoEntry": "library/lemo/vintage-collage/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/vintage-collage",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/swiss-motion",
@@ -479,7 +486,7 @@
       "demoEntry": "library/lemo/swiss-motion/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/swiss-motion",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/spy-titles",
@@ -492,7 +499,7 @@
       "demoEntry": "library/lemo/spy-titles/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/spy-titles",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/art-deco",
@@ -505,7 +512,7 @@
       "demoEntry": "library/lemo/art-deco/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/art-deco",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/pictogram-motion",
@@ -518,7 +525,7 @@
       "demoEntry": "library/lemo/pictogram-motion/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/pictogram-motion",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/bauhaus-shapes",
@@ -531,7 +538,7 @@
       "demoEntry": "library/lemo/bauhaus-shapes/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/bauhaus-shapes",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/flat-space-explainer",
@@ -544,7 +551,7 @@
       "demoEntry": "library/lemo/flat-space-explainer/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/flat-space-explainer",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/text-flash-cuts",
@@ -557,7 +564,7 @@
       "demoEntry": "library/lemo/text-flash-cuts/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/text-flash-cuts",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/silhouette-rhythm",
@@ -570,7 +577,7 @@
       "demoEntry": "library/lemo/silhouette-rhythm/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/silhouette-rhythm",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/blueprint",
@@ -583,7 +590,7 @@
       "demoEntry": "library/lemo/blueprint/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/blueprint",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/iso-infographic",
@@ -596,7 +603,7 @@
       "demoEntry": "library/lemo/iso-infographic/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/iso-infographic",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/teardown",
@@ -609,7 +616,7 @@
       "demoEntry": "library/lemo/teardown/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/teardown",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/hardcore-info",
@@ -622,7 +629,7 @@
       "demoEntry": "library/lemo/hardcore-info/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/hardcore-info",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/precise-mechanism",
@@ -635,7 +642,7 @@
       "demoEntry": "library/lemo/precise-mechanism/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/precise-mechanism",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/instruction-manual",
@@ -648,7 +655,7 @@
       "demoEntry": "library/lemo/instruction-manual/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/instruction-manual",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/pen-plotter",
@@ -661,7 +668,7 @@
       "demoEntry": "library/lemo/pen-plotter/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/pen-plotter",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/assembly-line-diagram",
@@ -674,7 +681,7 @@
       "demoEntry": "library/lemo/assembly-line-diagram/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/assembly-line-diagram",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/rubber-hose",
@@ -687,7 +694,7 @@
       "demoEntry": "library/lemo/rubber-hose/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/rubber-hose",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/cel-anime-80s",
@@ -700,7 +707,7 @@
       "demoEntry": "library/lemo/cel-anime-80s/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/cel-anime-80s",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/scifi-toon",
@@ -713,7 +720,7 @@
       "demoEntry": "library/lemo/scifi-toon/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/scifi-toon",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/midcentury-toon",
@@ -726,7 +733,7 @@
       "demoEntry": "library/lemo/midcentury-toon/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/midcentury-toon",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/comic-history",
@@ -739,7 +746,7 @@
       "demoEntry": "library/lemo/comic-history/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/comic-history",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/manga-panels",
@@ -752,7 +759,7 @@
       "demoEntry": "library/lemo/manga-panels/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/manga-panels",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/pixel-rpg",
@@ -765,7 +772,7 @@
       "demoEntry": "library/lemo/pixel-rpg/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/pixel-rpg",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/hd-2d",
@@ -778,7 +785,7 @@
       "demoEntry": "library/lemo/hd-2d/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/hd-2d",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/microgame",
@@ -791,7 +798,7 @@
       "demoEntry": "library/lemo/microgame/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/microgame",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/game-show",
@@ -804,7 +811,7 @@
       "demoEntry": "library/lemo/game-show/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/game-show",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/ascii-crt",
@@ -817,7 +824,7 @@
       "demoEntry": "library/lemo/ascii-crt/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/ascii-crt",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/silent-film",
@@ -830,7 +837,7 @@
       "demoEntry": "library/lemo/silent-film/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/silent-film",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/backrooms",
@@ -843,7 +850,7 @@
       "demoEntry": "library/lemo/backrooms/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/backrooms",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/scratch-film",
@@ -856,7 +863,7 @@
       "demoEntry": "library/lemo/scratch-film/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/scratch-film",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/double-exposure",
@@ -869,7 +876,7 @@
       "demoEntry": "library/lemo/double-exposure/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/double-exposure",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/dark-keynote",
@@ -882,7 +889,7 @@
       "demoEntry": "library/lemo/dark-keynote/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/dark-keynote",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/living-screencast",
@@ -895,7 +902,7 @@
       "demoEntry": "library/lemo/living-screencast/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/living-screencast",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/hologram-hud",
@@ -908,7 +915,7 @@
       "demoEntry": "library/lemo/hologram-hud/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/hologram-hud",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/desktop-flythrough",
@@ -921,7 +928,7 @@
       "demoEntry": "library/lemo/desktop-flythrough/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/desktop-flythrough",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/spreadsheet",
@@ -934,7 +941,7 @@
       "demoEntry": "library/lemo/spreadsheet/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/spreadsheet",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/one-bit-dither",
@@ -947,7 +954,7 @@
       "demoEntry": "library/lemo/one-bit-dither/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/one-bit-dither",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/circuit-board",
@@ -960,7 +967,7 @@
       "demoEntry": "library/lemo/circuit-board/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/circuit-board",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/firefly-pointillism",
@@ -973,7 +980,7 @@
       "demoEntry": "library/lemo/firefly-pointillism/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/firefly-pointillism",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/flow-field",
@@ -986,7 +993,7 @@
       "demoEntry": "library/lemo/flow-field/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/flow-field",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/oscilloscope-math",
@@ -999,7 +1006,7 @@
       "demoEntry": "library/lemo/oscilloscope-math/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/oscilloscope-math",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/neon-tubes",
@@ -1012,7 +1019,7 @@
       "demoEntry": "library/lemo/neon-tubes/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/neon-tubes",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/brick-toy",
@@ -1025,7 +1032,7 @@
       "demoEntry": "library/lemo/brick-toy/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/brick-toy",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/paper-popup",
@@ -1038,7 +1045,7 @@
       "demoEntry": "library/lemo/paper-popup/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/paper-popup",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/tilt-shift",
@@ -1051,7 +1058,7 @@
       "demoEntry": "library/lemo/tilt-shift/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/tilt-shift",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/lowpoly-island",
@@ -1064,7 +1071,7 @@
       "demoEntry": "library/lemo/lowpoly-island/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/lowpoly-island",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/glass-product",
@@ -1077,7 +1084,7 @@
       "demoEntry": "library/lemo/glass-product/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/glass-product",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/memphis-diorama",
@@ -1090,7 +1097,7 @@
       "demoEntry": "library/lemo/memphis-diorama/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/memphis-diorama",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/isometric-picture-book",
@@ -1103,7 +1110,7 @@
       "demoEntry": "library/lemo/isometric-picture-book/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/isometric-picture-book",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/crayon-world",
@@ -1116,7 +1123,7 @@
       "demoEntry": "library/lemo/crayon-world/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/crayon-world",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/satellite-briefing",
@@ -1129,7 +1136,7 @@
       "demoEntry": "library/lemo/satellite-briefing/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/satellite-briefing",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/briefing-board",
@@ -1142,7 +1149,7 @@
       "demoEntry": "library/lemo/briefing-board/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/briefing-board",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/lidar-survey",
@@ -1155,7 +1162,7 @@
       "demoEntry": "library/lemo/lidar-survey/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/lidar-survey",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/microscope",
@@ -1168,7 +1175,7 @@
       "demoEntry": "library/lemo/microscope/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/microscope",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/archive-lighttable",
@@ -1181,7 +1188,7 @@
       "demoEntry": "library/lemo/archive-lighttable/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/archive-lighttable",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/security-xray",
@@ -1194,7 +1201,7 @@
       "demoEntry": "library/lemo/security-xray/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/security-xray",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/dark-documentary",
@@ -1207,7 +1214,7 @@
       "demoEntry": "library/lemo/dark-documentary/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/dark-documentary",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/thermal-camera",
@@ -1220,7 +1227,7 @@
       "demoEntry": "library/lemo/thermal-camera/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/thermal-camera",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/dataviz",
@@ -1233,7 +1240,7 @@
       "demoEntry": "library/lemo/dataviz/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/dataviz",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/white-model",
@@ -1246,7 +1253,7 @@
       "demoEntry": "library/lemo/white-model/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/white-model",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/data-physical",
@@ -1259,7 +1266,7 @@
       "demoEntry": "library/lemo/data-physical/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/data-physical",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/transit-map",
@@ -1272,7 +1279,7 @@
       "demoEntry": "library/lemo/transit-map/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/transit-map",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/map-explainer",
@@ -1285,7 +1292,7 @@
       "demoEntry": "library/lemo/map-explainer/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/map-explainer",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     },
     {
       "id": "lemo/pip-simulation",
@@ -1298,7 +1305,7 @@
       "demoEntry": "library/lemo/pip-simulation/demo/index.html",
       "cached": false,
       "source": "https://github.com/lemomo-ai/lemo-opuscar/tree/main/styles/pip-simulation",
-      "license": "CC-BY-NC-4.0 styles/docs; code MIT"
+      "license": "docs CC-BY-NC-4.0; films CC-BY-4.0; code MIT"
     }
   ]
 }

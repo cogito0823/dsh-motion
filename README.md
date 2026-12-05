@@ -306,7 +306,7 @@ size and fidelity, not speed:
   wall-clock difference; a faster preset also tends to grow the file at the same CRF. Benchmark
   before changing this on unusually slow CPUs or on resolutions far above 4K.
 
-For reference, the 450-frame `sky-blue` sample (15 s, 1920×1080, 30 fps, CRF 18) rendered in **33.3 s** on an Apple M3 Max, including Chrome startup and a single Node process.
+For reference, the 450-frame `sky-blue` sample (15 s, 1920×1080, 30 fps, CRF 18) rendered in **33.3 s** on an Apple M3 Max, including Chrome startup and a single Node process. The performance and encoding numbers in this section were measured with `node scripts/bench-render.mjs` (dev-only script) on 2026-12-05: macOS 27.3, Apple M3 Max, Node 26.8.2, Google Chrome 158.0.8127.108, FFmpeg/FFprobe 9.0.2. Re-run the script on your own hardware before drawing conclusions; treat the numbers as reference points, not guarantees.
 
 ### Sound
 
@@ -366,13 +366,16 @@ node scripts/brief-questions.mjs "request text" --json
 node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ```
 
-`v2/` contains the optional Lemo metadata index that `motion_library` reads, the frozen Chrome/FFmpeg render layer that main rendering reuses, and developer reference tooling. It is not part of the main product path; `npm run v2 -- list` shows the reference commands. The old tracked showcase videos were removed from git in 0.14.0 — see [docs/v2/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/v2/README.md) to regenerate reference clips locally.
+`v2/` contains the frozen Chrome/FFmpeg render layer that the main pipeline reuses (its `v2/src/render` modules are imported directly by `lib/html/render.js`), plus the optional Lemo metadata index that `motion_library` reads and developer reference tooling. The Lemo index and the `v2/bin/video.mjs` CLI are optional; `npm run v2 -- list` shows the reference commands. The old tracked showcase videos were removed from git in 0.14.0 — see [docs/v2/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/v2/README.md) to regenerate reference clips locally.
 
 ### Development
 
 The published package has **no runtime dependencies**. Development uses a small
 set of dev-only dependencies (eslint and TypeScript) for linting and type
 checking; they are not needed at runtime and are not shipped in the tarball.
+The npm tarball also ships only the runtime plugin files: the repository's test
+suite, fixtures, examples and dev-only scripts are not included, so run the
+development commands from a git checkout rather than from `node_modules`.
 
 ```bash
 npm ci                 # install dev-only tooling (lint, type check, coverage)
@@ -401,15 +404,17 @@ run there instead of passing silently.
 CI runs the full suite on Ubuntu with Node 22 and 24 (FFmpeg and numpy
 installed), a required `quality` job (`npm run check`, `npm run lint`,
 `npm run typecheck`), a required `coverage (node 22)` job that enforces the
-line-coverage threshold and publishes the coverage badge data to the `badges`
-branch, a `docs` job (Markdown links + example validation), a `package` job
-(metadata + tarball install smoke), informational `check+smoke` runs on macOS
-and Windows, CodeQL, and a weekly schedule. The coverage job publishes
-`coverage.json` to the `badges` branch on pushes to `main`, which is what the
-README coverage badge reads.
+line-coverage threshold, a `docs` job (Markdown links + example validation), a
+`package` job (metadata + tarball install smoke), informational `check+smoke`
+runs on macOS and Windows, CodeQL (JavaScript/TypeScript and Python), and a
+weekly schedule. A separate `coverage badge` job runs only on pushes to `main`,
+downloads the coverage artifact, and publishes `coverage.json` to the `badges`
+branch with a write-scoped token; that file is what the README coverage badge
+reads. Chrome-backed jobs retry once on failure before turning the check red.
 
 Required checks for a pull request to `main`: `test (node 22)`,
-`test (node 24)`, `quality`, `docs`, `package`, and `coverage (node 22)`.
+`test (node 24)`, `quality`, `docs`, `package`, `coverage (node 22)`, and
+`CodeQL`.
 A repository ruleset requires a pull request and those checks before merge (no
 direct pushes to `main`); the macOS and Windows `check+smoke` jobs are
 informational. Release tags run the
@@ -426,6 +431,7 @@ test/                   # node:test suites and acceptance fixtures
 examples/               # runnable example projects (repo-only, not packaged)
 docs/                   # canonical English docs, schema, release, compatibility
 locale/                 # Plugin Manager metadata
+market/                 # awesome-dsh-plugin listing payload (one YAML file)
 .github/                 # CI, release, CodeQL, Dependabot, issue/PR templates
 ```
 
