@@ -9,7 +9,8 @@
  *     locale/*.json、cordis.patch.yml、lib/index.js、skills；
  *   - locale JSON 可解析且结构与 meta.title/description 完整；
  *   - `npm pack --dry-run --json` 不包含 __pycache__ / .pyc 等本地垃圾文件，
- *     且打包清单包含关键文件。
+ *     不包含 dev-only scripts（它们依赖未打包的 test/ 与 examples/），
+ *     打包体积不超过预算，且打包清单包含关键文件。
  *
  * 注意：pack 时带 `--ignore-scripts`，避免触发 prepack（check + test + smoke 在 CI 里
  * 已经单独跑过；这里只校验打包清单）。
@@ -28,12 +29,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXPECTED_NAME = 'dsh-motion'
 const DESCRIPTION_MAX = 255 // npm 在 255 字符处截断 description
+// 解压体积预算：文档、脚本、locale、skills、渲染层与 Lemo 索引。
+const PACK_BUDGET_BYTES = 1_500_000
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 const SPDX_RE = /^[A-Za-z0-9.+-]+$/
 
 const REQUIRED_FILES = [
   ['README.md', '英文 README'],
-  ['README.zh.md', '中文 README'],
+  ['docs/README.zh.md', '中文 README（翻译）'],
   ['LICENSE', 'license 文本'],
   ['NOTICE.md', '第三方许可/署名'],
   ['ARCHITECTURE.md', '架构文档'],
@@ -46,7 +49,7 @@ const REQUIRED_FILES = [
 
 const REQUIRED_PACK_FILES = [
   'README.md',
-  'README.zh.md',
+  'docs/README.zh.md',
   'LICENSE',
   'NOTICE.md',
   'ARCHITECTURE.md',
@@ -57,8 +60,10 @@ const REQUIRED_PACK_FILES = [
   'package.json',
 ]
 
+/** @type {[RegExp, string][]} */
 const FORBIDDEN_PACK_PATTERNS = [
   [/__pycache__/, '__pycache__'],
+  [/(^|\/)scripts\/(?:check-docs|check-examples|check-package|smoke|verify-publish|changelog)\.mjs$/, 'dev-only scripts'],
   [/\.pyc$/, '.pyc'],
   [/(^|\/)node_modules\//, 'node_modules'],
   [/(^|\/)\.venv/, '.venv'],
@@ -285,6 +290,15 @@ function checkPackedFiles(root, expectedPkg = null) {
   const manifest = packed[0]
   const files = manifest.files.map((file) => String(file.path))
   add(true, 'npm pack --dry-run', `${files.length} 个文件，tarball ${manifest.filename ?? '未知'}`)
+
+  const packedBytes = Number(manifest.unpackedSize ?? 0)
+  if (!Number.isFinite(packedBytes) || packedBytes <= 0) {
+    add(false, '打包体积', '打包清单缺少 unpackedSize')
+  } else if (packedBytes > PACK_BUDGET_BYTES) {
+    add(false, '打包体积', `${Math.round(packedBytes / 1024)} KiB > 预算 ${Math.round(PACK_BUDGET_BYTES / 1024)} KiB`)
+  } else {
+    add(true, '打包体积', `${Math.round(packedBytes / 1024)} KiB <= 预算 ${Math.round(PACK_BUDGET_BYTES / 1024)} KiB`)
+  }
 
   for (const [re, label] of FORBIDDEN_PACK_PATTERNS) {
     const hits = files.filter((file) => re.test(file))

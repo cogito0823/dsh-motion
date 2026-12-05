@@ -2,13 +2,15 @@ name: ci
 
 on:
   push:
+    # 只监听 main：发布覆盖率徽章时向 `badges` 分支的 push 因此不会反向触发本 workflow。
     branches: [main]
   pull_request:
   schedule:
     # 每周一 04:17 UTC 跑完整矩阵：尽早发现 runner/Node/ffmpeg 等上游变化。
     - cron: "17 4 * * 1"
 
-# 最小权限：CI 只需要读仓库内容（不用 GitHub token 写任何东西）。
+# 最小权限：默认只读仓库内容；只有 coverage job 单独升到 contents: write，
+# 用于 push main 后把徽章 JSON 发布到 badges 分支。
 permissions:
   contents: read
 
@@ -50,15 +52,35 @@ jobs:
       - run: node --version
       - run: npm run check
       - name: Run tests (audio integration enabled)
+        # MOTION_REQUIRE_INTEGRATION=1：ffmpeg/numpy 缺失时测试必须失败，不能静默 skip 出假绿。
         run: npm test
         env:
           MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
+          MOTION_REQUIRE_INTEGRATION: "1"
       - run: npm run smoke
 
       # tarball 内容在 package job 里做完整安装/导入冒烟；
       # 这里保留一次 dry-run 以尽早发现 files 配置问题（--ignore-scripts 跳过 prepack 全量测试）。
       - name: Pack dry-run
         run: npm pack --dry-run --ignore-scripts
+
+  # ── 代码质量：lint + typecheck（Node 22，需要 devDependencies）───────────
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - run: node --version
+      # eslint / typescript / @eslint/js / globals 是 devDependencies，必须走 npm ci。
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check
 
   # ── macOS / Windows：check + smoke（Node 22）────────────────────────────
   compat:
@@ -147,19 +169,21 @@ jobs:
             if (pkg.name !== "dsh-motion") throw new Error(`unexpected package name: ${pkg.name}`)
             if (mod.name !== "motion") throw new Error(`unexpected plugin export name: ${mod.name}`)
             if (typeof mod.apply !== "function") throw new Error("plugin entry does not export apply()")
-            for (const rel of ["lib/index.js", "locale/en.json", "locale/zh.json", "README.zh.md"]) {
+            for (const rel of ["README.md", "lib/index.js", "locale/en.json", "locale/zh.json", "docs/README.zh.md"]) {
               readFileSync(`node_modules/dsh-motion/${rel}`)
             }
             console.log(`import OK: ${pkg.name}@${pkg.version} (${Object.keys(mod).length} exports)`)
           '
 
-  # ── 覆盖率：Node 内置 --experimental-test-coverage，报告用，不设阈值 ────
+  # ── 覆盖率：Node 内置 --experimental-test-coverage + COVERAGE_MIN 阈值 ──
+  # 覆盖率不达标 -> 红（不再 continue-on-error）；push main 时把徽章发布到 badges 分支。
   coverage:
     name: coverage (node 22)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # 覆盖率是诊断信息：不因为覆盖率达到/达不到某个数字而让 CI 变红（也不会成为必需检查）。
-    continue-on-error: true
+    # 默认只读；发布徽章需要写权限。pull_request 触发时下面的 push 步骤不会执行。
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -177,14 +201,10 @@ jobs:
           python3 -m venv .venv-audio
           .venv-audio/bin/pip install "numpy>=1.26"
 
-      - name: Run tests with built-in coverage
-        # 与 npm test 相同的三个测试文件；不传 --test-coverage-* 阈值参数。
-        run: |
-          set -o pipefail
-          node --experimental-test-coverage --test \
-            test/plugin-html.test.mjs test/audio.test.mjs test/music.test.mjs 2>&1 | tee coverage.txt
-        env:
-          MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
+      - name: Run tests with coverage threshold
+        # 脚本解析内置覆盖率表的 all files 行、写 coverage.txt/coverage.json；
+        # COVERAGE_MIN=80 与徽章绿色分档对齐；测试失败时保留子进程退出码。
+        run: COVERAGE_MIN=80 MOTION_REQUIRE_INTEGRATION=1 MOTION_TTS_PYTHON="${{ github.workspace }}/.venv-audio/bin/python" node scripts/coverage-report.mjs
 
       - name: Upload coverage report
         if: always()
@@ -194,3 +214,56 @@ jobs:
           path: coverage.txt
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Upload coverage badge JSON
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-badge
+          path: coverage.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 徽章分支发布（只写 badges 分支，不碰 main）：
+      #   - 只在 push 到 main 时执行，pull_request 永不 push；
+      #   - badges 是孤儿分支，只保存 coverage.json（shields.io endpoint 格式）；
+      #   - 分支不存在时从零创建；已存在时基于远端最新提交，保证 push 是 fast-forward；
+      #   - ci 的 push 触发只监听 main，所以向 badges 的 push 不会反向触发本 workflow，
+      #     提交信息里的 [skip ci] 只是双保险。
+      - name: Publish coverage badge to badges branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BADGES_BRANCH: badges
+          BADGE_FILE: coverage.json
+        run: |
+          set -euo pipefail
+
+          # 先把刚生成的徽章文件挪到临时目录：切分支时它还是未跟踪文件，
+          # 若 badges 分支里已有同名文件，git checkout 会因“未跟踪文件会被覆盖”而拒绝。
+          cp "$BADGE_FILE" "$RUNNER_TEMP/coverage-badge.json"
+          rm -f "$BADGE_FILE"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 显式 fetch 到 refs/remotes/origin/badges：actions/checkout 的默认 fetch refspec
+          # 只映射触发分支（main），`git fetch origin badges` 只会写 FETCH_HEAD，不会建远端跟踪引用。
+          if git fetch --depth=1 --no-tags origin "+refs/heads/$BADGES_BRANCH:refs/remotes/origin/$BADGES_BRANCH"; then
+            echo "badges 分支已存在：基于 origin/$BADGES_BRANCH 更新"
+            git checkout -B "$BADGES_BRANCH" "refs/remotes/origin/$BADGES_BRANCH"
+          else
+            echo "badges 分支不存在：创建孤儿分支（不带 main 历史）"
+            git checkout --orphan "$BADGES_BRANCH"
+            git rm -rf --quiet . >/dev/null
+          fi
+
+          cp "$RUNNER_TEMP/coverage-badge.json" "$BADGE_FILE"
+          git add "$BADGE_FILE"
+
+          if git diff --cached --quiet; then
+            echo "覆盖率未变化：跳过 commit/push"
+            exit 0
+          fi
+
+          git commit -m "chore(coverage): update badge [skip ci]"
+          git push origin "HEAD:$BADGES_BRANCH"

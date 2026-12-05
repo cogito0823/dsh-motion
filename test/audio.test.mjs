@@ -4,6 +4,10 @@
  * 分两层：
  *   1. 纯逻辑：锚点解析 / BPM 量化 / repeat 展开 / align=end 落位；
  *   2. 集成（ffmpeg + numpy 可用时）：sfx.mjs 出 stem、mix.mjs 出 master 并 mux。
+ *
+ * CI 用 MOTION_REQUIRE_INTEGRATION=1 强制集成测试必须真实执行：缺 ffmpeg/numpy 时
+ * 在模块加载阶段直接抛错（node --test 判红），而不是静默 skip 出一片假绿。
+ * 未设置该变量时保持原行为：缺依赖 skip 并写明原因。
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -41,8 +45,7 @@ function hasFfmpeg() {
   return spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
 }
 
-function hasNumpy() {
-  const python = resolvePython()
+function hasNumpy(python = resolvePython()) {
   return spawnSync(python, ['-c', 'import numpy'], { stdio: 'ignore' }).status === 0
 }
 
@@ -219,9 +222,24 @@ function runScript(script, args) {
   return JSON.parse(result.stdout)
 }
 
-const integrationSkip = !hasFfmpeg()
-  ? 'ffmpeg 不可用'
-  : (!hasNumpy() ? `${resolvePython()} 缺少 numpy（可用 MOTION_TTS_PYTHON 指定解释器）` : false)
+/* 集成测试依赖探针；MOTION_REQUIRE_INTEGRATION=1 时缺依赖必须失败而不是 skip。 */
+const STRICT_INTEGRATION = process.env.MOTION_REQUIRE_INTEGRATION === '1'
+
+function integrationSkipReason() {
+  if (!hasFfmpeg()) return 'ffmpeg 不可用（请安装 ffmpeg 或让它出现在 PATH）'
+  const python = resolvePython()
+  if (!hasNumpy(python)) return `${python} 缺少 numpy（可用 MOTION_TTS_PYTHON 指定带 numpy 的解释器）`
+  return false
+}
+
+const integrationSkip = integrationSkipReason()
+
+if (integrationSkip && STRICT_INTEGRATION) {
+  throw new Error(
+    `MOTION_REQUIRE_INTEGRATION=1 要求音频集成测试必须真实运行，但依赖缺失：${integrationSkip}。` +
+    '安装缺失依赖（CI 里用安装 ffmpeg + numpy venv 的步骤）或去掉 MOTION_REQUIRE_INTEGRATION 后重试。',
+  )
+}
 
 test('audio 集成: sfx.mjs 按 scene/BPM 出 stem，mix.mjs 混成 -14 LUFS 并 mux 进视频', { skip: integrationSkip }, () => {
   const dir = makeProject()

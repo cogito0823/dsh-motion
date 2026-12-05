@@ -1,0 +1,22 @@
+{
+  "//": "Type checking only: JavaScript with JSDoc, no emit. The plugin ships no compiled output.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force"
+  },
+  "include": ["lib/**/*.js", "v2/src/**/*.mjs", "v2/bin/**/*.mjs", "scripts/**/*.mjs"],
+  "exclude": ["node_modules", "test", "examples", "docs", "dsh-motion-projects", "v2/out"]
+}

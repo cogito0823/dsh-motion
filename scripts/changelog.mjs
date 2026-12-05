@@ -8,6 +8,8 @@
  *   - the section for one released version (`--version v0.13.5`);
  *   - an arbitrary git range (`--from <ref> --to <ref>`);
  *   - the unreleased section since the latest tag (`--unreleased`);
+ *   - the full changelog with an upcoming release's section, generated before
+ *     the tag exists (`--release vX.Y.Z`);
  *   - GitHub release-notes files for any of the single-range modes (`--notes <file>`).
  *
  * The release workflow (.github/workflows/release.yml) uses this script, so
@@ -368,17 +370,31 @@ bookkeeping commits (\`chore(release): …\`, \`chore(changelog): …\`) are omi
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).`
 
-function buildFullChangelog() {
+/**
+ * Full CHANGELOG.md. With `upcoming`, the commits since the latest tag are
+ * rendered under that version instead of an "Unreleased" section. This is the
+ * release-prep mode: it lets the release commit include its own section before
+ * the tag exists (the tag is created on that commit afterwards).
+ *
+ * @param {{upcoming?: {version: string, date: string} | null}} [options]
+ */
+function buildFullChangelog({ upcoming = null } = {}) {
   const tags = listTags()
+  const head = resolveRev('HEAD')
   if (tags.length === 0) {
-    fail('No semver tags found; cannot group git history into releases. Create a vX.Y.Z tag first.')
+    if (!upcoming) {
+      fail('No semver tags found; cannot group git history into releases. Create a vX.Y.Z tag first.')
+    }
+    const body = renderChangelogSection({ label: upcoming.version, date: upcoming.date, commits: readCommits('HEAD') })
+    return `${CHANGELOG_HEADER}\n\n${body}`
   }
 
-  const head = resolveRev('HEAD')
   const reachable = tags.filter((tag) => isAncestor(tag.commit, head))
   if (reachable.length === 0) {
-    warn('no semver tag is reachable from HEAD; generating a single Unreleased section')
-    return `${CHANGELOG_HEADER}\n\n${renderChangelogSection({ label: 'Unreleased', date: null, commits: readCommits(`${head}`) })}`
+    const label = upcoming ? upcoming.version : 'Unreleased'
+    const date = upcoming ? upcoming.date : null
+    warn('no semver tag is reachable from HEAD; generating a single section')
+    return `${CHANGELOG_HEADER}\n\n${renderChangelogSection({ label, date, commits: readCommits(`${head}`) })}`
   }
   if (reachable.length !== tags.length) {
     const skipped = tags.filter((tag) => !reachable.includes(tag)).map((tag) => tag.tag)
@@ -388,7 +404,9 @@ function buildFullChangelog() {
   const sections = []
   const latest = reachable[reachable.length - 1]
   const unreleased = readCommits(`${latest.commit}..HEAD`)
-  if (hasUserFacingEntries(unreleased)) {
+  if (upcoming) {
+    sections.push(renderChangelogSection({ label: upcoming.version, date: upcoming.date, commits: unreleased }))
+  } else if (hasUserFacingEntries(unreleased)) {
     sections.push(renderChangelogSection({ label: 'Unreleased', date: null, commits: unreleased }))
   }
 
@@ -409,6 +427,28 @@ function buildFullChangelog() {
   }
 
   return `${CHANGELOG_HEADER}\n\n${sections.join('\n\n')}`
+}
+
+/**
+ * Release-prep changelog: full CHANGELOG.md with a section for a version that
+ * is about to be tagged. Commit the output (normally as a PR), then create the
+ * annotated tag on that commit; the release workflow regenerates the file from
+ * the tag and fails if it differs.
+ *
+ * @param {string} wanted e.g. "v0.14.0" / "0.14.0"
+ */
+function buildReleaseChangelog(wanted) {
+  const match = String(wanted ?? '').trim().match(TAG_PATTERN)
+  if (!match) fail(`--release needs a semver version such as v0.14.0 (got "${wanted}")`)
+  const [, major, minor, patch, prerelease = null] = match
+  const version = `${Number(major)}.${Number(minor)}.${Number(patch)}${prerelease ? `-${prerelease}` : ''}`
+  const existing = listTags().find((tag) => tag.version === version)
+  if (existing) {
+    fail(`version ${version} already has tag ${existing.tag}; use --version ${wanted} for a released version`)
+  }
+  const date = commitDate('HEAD')
+  if (!date) fail('cannot read HEAD commit date')
+  return buildFullChangelog({ upcoming: { version, date } })
 }
 
 function buildVersionSection(wanted) {
@@ -482,6 +522,8 @@ Modes (choose at most one; default: full changelog):
   --from <ref>         Section for an arbitrary git range <from>..<to>
   --to <ref>           (must be used together)
   --unreleased         Section for the commits since the latest reachable tag
+  --release <v>        Full CHANGELOG.md with a section for the upcoming
+                       version (release prep; the tag must not exist yet)
 
 Output:
   --output <file>      Write the changelog/section to <file> instead of stdout
@@ -495,6 +537,7 @@ Examples:
   node scripts/changelog.mjs --output CHANGELOG.md
   node scripts/changelog.mjs --version v0.13.5 --notes /tmp/release-notes.md
   node scripts/changelog.mjs --from v0.13.0 --to HEAD --notes /tmp/notes.md
+  node scripts/changelog.mjs --release v0.14.0 --output CHANGELOG.md
   node scripts/changelog.mjs --unreleased
 
 Commit format: Conventional Commits (feat, fix, docs, refactor, perf, test,
@@ -512,9 +555,10 @@ function parseArgs(argv) {
     from: null,
     to: null,
     unreleased: false,
+    release: null,
     help: false,
   }
-  const valueFlags = { version: 'version', output: 'output', notes: 'notes', from: 'from', to: 'to' }
+  const valueFlags = { version: 'version', output: 'output', notes: 'notes', from: 'from', to: 'to', release: 'release' }
 
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]
@@ -543,10 +587,10 @@ function parseArgs(argv) {
 }
 
 function validate(cli) {
-  const modeCount = [Boolean(cli.version), Boolean(cli.from || cli.to), cli.unreleased].filter(Boolean).length
-  if (modeCount > 1) fail('use only one of --version, --from/--to, or --unreleased')
+  const modeCount = [Boolean(cli.version), Boolean(cli.from || cli.to), cli.unreleased, Boolean(cli.release)].filter(Boolean).length
+  if (modeCount > 1) fail('use only one of --version, --from/--to, --unreleased, or --release')
   if (Boolean(cli.from) !== Boolean(cli.to)) fail('--from and --to must be used together')
-  if (cli.notes && modeCount === 0) {
+  if (cli.notes && (modeCount === 0 || cli.release)) {
     fail('--notes requires a single-range mode: --version <v>, --from/--to, or --unreleased')
   }
 }
@@ -565,6 +609,17 @@ function main(argv) {
     return
   }
   validate(cli)
+
+  // Release prep: full changelog with the upcoming version section.
+  if (cli.release) {
+    const content = buildReleaseChangelog(cli.release)
+    if (cli.output) {
+      writeFile(cli.output, content)
+    } else {
+      process.stdout.write(`${content}\n`)
+    }
+    return
+  }
 
   // Full changelog mode: no single-range selector.
   if (!cli.version && !cli.from && !cli.to && !cli.unreleased) {
@@ -603,6 +658,7 @@ if (isMain) {
 export {
   buildFullChangelog,
   buildRangeSection,
+  buildReleaseChangelog,
   buildUnreleasedSection,
   buildVersionSection,
   compareVersions,
