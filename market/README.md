@@ -32,6 +32,6 @@ The entry describes the current feature set, not the old Manim-era product:
 - **Local and deterministic:** no npm runtime dependencies, no hosted render service; scene
   network is restricted to the project's own render-server origin and local schemes.
 
-Both descriptions are one sentence, end with a period, and use the same claims as the root
+The optional `icon` field points at the 180×180 app-icon PNG from `assets/brand/` (GitHub-hosted raster, as the upstream index requires); the square gradient tile is designed for that card. Both descriptions are one sentence, end with a period, and use the same claims as the root
 [README.md](../README.md). The live listing on the community site may lag this file until the
 update PR is merged upstream.
