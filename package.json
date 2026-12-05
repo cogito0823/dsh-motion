@@ -89,10 +89,10 @@
   },
   "packageManager": "npm@11.19.1",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   }
 }
