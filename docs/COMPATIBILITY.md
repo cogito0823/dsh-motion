@@ -6,12 +6,12 @@ exercised, and how to diagnose the common mismatches. It is deliberately
 conservative: **"tested" means someone ran it and observed the result**;
 everything else is marked as expected or unknown.
 
-- Current package version: **0.14.5**.
+- Current package version: **0.14.6**.
 - Runtime requirements and versions: last verified **2026-12-05** (0.14.0); 0.14.1 was
   documentation/tooling only, 0.14.2 hardened scene-network isolation, 0.14.3 removed
-  `file:` from the scene allowlist (both covered by the CI isolation tests), 0.14.4/0.14.5
-  change only the brand/README and the Plugin Manager icon — none re-verified the platform
-  matrix.
+  `file:` from the scene allowlist (both covered by the CI isolation tests), and 0.14.4–0.14.6
+  change only the brand/README, the Plugin Manager icon and its detail image — none
+  re-verified the platform matrix.
 - Versioning and support window: [`../VERSIONING.md`](../VERSIONING.md).
 - Release process (this page is reviewed during each release):
   [`RELEASE.md`](RELEASE.md).
@@ -20,7 +20,7 @@ everything else is marked as expected or unknown.
 
 | Status | Meaning |
 | --- | --- |
-| **Tested** | Ran successfully on this exact component version at least once for 0.14.0 (0.14.1/0.14.4/0.14.5 are docs/brand only; 0.14.2/0.14.3 change only the scene-network sandbox, exercised by CI). |
+| **Tested** | Ran successfully on this exact component version at least once for 0.14.0 (0.14.1/0.14.4/0.14.5/0.14.6 are docs/brand only; 0.14.2/0.14.3 change only the scene-network sandbox, exercised by CI). |
 | **Expected** | Works by design / has been used, but was not verified on that exact version for this release. Report a problem if it does not. |
 | **Not supported** | Known not to work or explicitly out of scope. |
 
@@ -64,7 +64,7 @@ space; there is no GPU acceleration dependency.
 
 ## Tested environment matrix
 
-Observed for `dsh-motion` 0.14.0 (2026-12-05); 0.14.1/0.14.4/0.14.5 are docs/brand only and
+Observed for `dsh-motion` 0.14.0 (2026-12-05); 0.14.1/0.14.4/0.14.5/0.14.6 are docs/brand only and
 0.14.2/0.14.3 change only the scene-network sandbox. The 0.14.0
 verification re-ran on the
 same maintainer workstation and the same CI matrix as 0.13.5; no new platform

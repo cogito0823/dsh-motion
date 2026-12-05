@@ -15,6 +15,12 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.6 - 2026-12-05
+
+### Bug Fixes
+
+- **brand:** restore the README lockup and add a DSH detail feature image (`f98a170`)
+
 ## 0.14.5 - 2026-12-05
 
 ### Features
