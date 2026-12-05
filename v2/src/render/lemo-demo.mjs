@@ -64,7 +64,7 @@ export async function renderLemoDemo(demoDir, opts = {}) {
   const startedAt = Date.now()
   try {
     server = await startStaticServer(libraryRoot)
-    browser = await openBrowser({ chrome: opts.chrome, width, height, webgl: true })
+    browser = await openBrowser({ chrome: opts.chrome, width, height, webgl: true, allowedOrigins: [server.url] })
     await browser.addInitScript(READY_ALIAS)
     let readyError = null
     try {

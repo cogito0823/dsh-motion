@@ -57,7 +57,8 @@ node v2/bin/video.mjs render blueprint --duration 8 --out /tmp/lemo-blueprint
 `render` accepts `--duration`, `--fps`, `--frames`, `--out DIR`, and `--json`. The default output
 directory is `v2/out/lemo/<slug>/` (gitignored); pass `--out` to write elsewhere. The renderer goes
 through the same `browser.mjs` as the main pipeline, so the runtime scene-network enforcement also
-applies here (only loopback/local resources load).
+applies here (only that project's exact render-server origin and local schemes load; the non-HTTP
+network APIs are disabled and external DNS resolution fails).
 
 ## Showcase videos: removed in 0.14.0
 

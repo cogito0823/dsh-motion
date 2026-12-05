@@ -35,8 +35,9 @@ node v2/bin/video.mjs render blueprint --duration 8 --out /tmp/lemo-blueprint
 
 `render` accepts `--duration`, `--fps`, `--frames`, `--out DIR`, and `--json`; the defaults are 8 s,
 30 fps, and the demo's own 1920×1080 canvas. Rendering uses the same `v2/src/render/browser.mjs` as
-the main pipeline, so the runtime scene-network enforcement applies (only loopback/local resources
-load).
+the main pipeline, so the runtime scene-network enforcement applies (only that project's exact
+render-server origin and local schemes load; the non-HTTP network APIs are disabled and external DNS
+resolution fails).
 
 **Do not commit the result.** Reference clips and any fetched Lemo material are local reference
 material, and the directory is excluded from the npm package (`.npmignore`). If you publish

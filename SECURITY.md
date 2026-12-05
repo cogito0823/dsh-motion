@@ -77,15 +77,19 @@ the report.
 
 - **Plugin code**: `lib/index.js`, `lib/html/`, `scripts/` (including the
   Python helpers in `scripts/lib/`), and `v2/src/`.
-- **Scene execution and isolation**: bypasses of the renderer's two scene
-  controls — the runtime network enforcement in the browser session (scene
-  pages may only reach loopback/local resources) and the static contract audit —
-  that let an agent-authored scene load remote content, read local files it
-  should not reach, escape the intended project boundary, or otherwise defeat
-  isolation in a way with concrete impact. The static audit is a contract check,
-  not a sandbox; a report limited to "an audit rule can be evaded" is not enough
-  on its own. Also in scope: something that lets a scene escape the
-  network-blocked browser session into a *different* origin/network path.
+- **Scene execution and isolation**: bypasses of the renderer's scene controls
+  — the runtime network enforcement in the browser session (a scene page may
+  reach only that project's render-server origin and local schemes; WebSocket,
+  EventSource, workers, Service Worker registration, WebRTC, WebTransport and
+  `sendBeacon` are disabled before page scripts run; external DNS resolution
+  fails) and the static contract audit — that let an agent-authored scene load
+  remote content, read local files it should not reach, escape the intended
+  project boundary, or otherwise defeat isolation in a way with concrete impact.
+  The static audit is a contract check, not a sandbox; a report limited to "an
+  audit rule can be evaded" is not enough on its own. Also in scope: something
+  that lets a scene escape the network-restricted browser session into a
+  *different* origin or network path (bypassing the exact-origin allowlist, the
+  disabled network APIs, or the DNS rule).
 - **Path traversal**: project resolution, `scenes.json` sources, media and asset
   paths, or output paths that allow reading or writing files outside the project
   directory or the intended cache/output location.
@@ -111,9 +115,9 @@ the report.
   see [NOTICE.md](NOTICE.md).
 - **The documented `--no-sandbox` launch**: headless Chrome is launched with
   `--no-sandbox` for portability in CI and containers. This is a documented
-  deliberate configuration (the runtime network allowlist is the isolation layer
-  that ships with it), so "Chrome has no OS sandbox" alone is not a vulnerability
-  report. A report still needs a concrete impact beyond that known trade-off,
+  deliberate configuration (the runtime exact-origin allowlist, disabled network
+  APIs, and DNS rule are the isolation layers that ship with it), so "Chrome has
+  no OS sandbox" alone is not a vulnerability report. A report still needs a concrete impact beyond that known trade-off,
   such as remote content being loaded despite the network enforcement, or scene
   code escaping the project boundary.
 - **Documented network behavior**: narration through `edge-tts` sends narration

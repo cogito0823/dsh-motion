@@ -241,12 +241,12 @@ dsh-motion-projects/<slug>/
 “只在本机”的场景契约由两层独立机制保障：
 
 1. **静态契约审计**（`lib/html/audit.js`）在抽帧和渲染前运行。它读取每个场景的源码（匹配前会剥掉注释，避免注释里的提示造成误判），报告：
-   - error：缺失 `window.render` / `window.__ready`、`Date.now` / `Math.random`、`fetch` / `XHR` / `WebSocket` / `sendBeacon`、远程模块与外部脚本、缺失 charset/viewport，以及指向不存在文件的本地 `<script src>`；
+   - error：缺失 `window.render` / `window.__ready`、`Date.now` / `Math.random`、`fetch` / `XHR` / `WebSocket` / `EventSource` / `sendBeacon`、Service Worker 注册、WebRTC / WebTransport、`Worker` / `SharedWorker`、远程模块与外部脚本、缺失 charset/viewport，以及指向不存在文件的本地 `<script src>`；
    - warning：`performance.now`、外部资源 URL、缺失的本地样式表、CSS `transition` / `animation` 声明（墙钟动画破坏 `render(t)` 的确定性），以及 Lemo demo 全局变量。
 
    error 级问题会阻止渲染。审计是**契约检查，不是沙箱**：它无法证明场景一定不联网。
 
-2. **运行时网络拦截**（`v2/src/render/browser.mjs`）在第一个场景页面加载之前，就在 headless Chrome 会话里生效。场景页面只能访问回环资源（项目自己的本地服务器、`localhost` / `127.0.0.1` / `[::1]`）和本地 scheme（`file:`、`data:`、`blob:`、`about:`）；其他请求都由浏览器拦截。抽帧和渲染默认开启，没有开关。
+2. **运行时网络拦截**（`v2/src/render/browser.mjs`）在第一个场景页面加载之前，就在 headless Chrome 会话里生效。场景页面只能访问**本项目自己的 render server origin**（服务该项目的精确 `http://127.0.0.1:<port>`）和本地 scheme（`file:`、`data:`、`blob:`、`about:`）；其他回环 host/端口与所有外部请求都会被 CDP `Fetch` 拦截。页面脚本执行前，沙箱还会把 WebSocket、EventSource、`Worker`/`SharedWorker`、`navigator.serviceWorker.register`、WebRTC、WebTransport、`sendBeacon` 替换成抛错实现，并让 Chrome 的外部 DNS 解析失败——`Fetch` 覆盖不到的 WebSocket/SW/Worker/非 HTTP 通道由这层关闭。抽帧和渲染默认开启，没有开关。
 
 Headless Chrome 为了在 CI 和容器里可启动，使用 `--no-sandbox`，这会关闭 Chrome 自带的 OS 级沙箱。请把场景代码当作在本机运行的代码：不要渲染来路不明的场景；不确定时在一次性环境里渲染。详见 [SECURITY.md](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md)。
 

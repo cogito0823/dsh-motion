@@ -395,9 +395,10 @@ Requirement-gate step for previews: captures PNG frames from the agent-authored 
 returns the static audit. It is the only tool that writes PNGs, and it is meant for visual
 iteration: look at the frames, fix the scenes, capture again.
 
-Previews run in a headless browser with runtime network enforcement: scene pages may load only
-loopback/local resources and local schemes, and all other requests are blocked before the first page
-loads.
+Previews run in a headless browser with runtime network enforcement: scene pages may load only that
+project's exact render-server origin and local schemes; other loopback hosts/ports and external
+requests are blocked, non-HTTP network APIs (WebSocket, EventSource, workers, Service Worker, WebRTC,
+WebTransport, `sendBeacon`) are disabled before page scripts run, and external DNS resolution fails.
 
 **Parameters**
 
@@ -446,7 +447,8 @@ Renders the whole project to one MP4 through headless Chrome and FFmpeg: Chrome 
 JPEG-encoded in memory and piped into `ffmpeg image2pipe` (H.264 / `yuv420p` / `faststart`). There
 are no per-frame PNGs, no per-scene clips, and no concat step. A static audit runs first; any
 error-level scene issue rejects the render before encoding. During rendering the browser session
-also enforces local-only scene network (loopback/local resources and local schemes only).
+also enforces scene-network isolation (only that project's exact render-server origin and local
+schemes; non-HTTP network APIs are disabled and external DNS resolution fails).
 
 Headless Chrome is launched with `--no-sandbox` for portability; that disables Chrome's OS-level
 sandbox and is documented in [SECURITY.md](../../SECURITY.md). Do not render scene code you do not

@@ -14,6 +14,7 @@
  * 纯 Node（PNG 用 node:zlib 自行解 filter），不依赖网络；Chrome/ffmpeg 不可用时 skip 并写明原因，
  * 绝不伪造 pass。
  */
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -445,6 +446,21 @@ const chromeReady = (() => {
 })()
 
 const skipReason = 'Chrome 不可用（未找到 Chrome/Chromium 或 MOTION_CHROME 无效），跳过真实渲染断言；静态契约测试仍然有效'
+
+if (process.env.MOTION_REQUIRE_INTEGRATION === '1') {
+  const ffmpegReady = (() => {
+    try {
+      return spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
+    } catch {
+      return false
+    }
+  })()
+  if (!chromeReady || !ffmpegReady) {
+    throw new Error(
+      `MOTION_REQUIRE_INTEGRATION=1 要求 Chrome 与 ffmpeg 可用（chrome=${chromeReady}, ffmpeg=${ffmpegReady}）：${chromeReady ? '' : skipReason}`,
+    )
+  }
+}
 
 test('lib/html/render · renderFrames: 抽 6 帧并验证 1920×1080 + 首帧非空', { skip: chromeReady ? false : skipReason }, async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'dsh-motion-qa-frames-'))
