@@ -5,7 +5,7 @@ change, how deprecations and support windows work, and how to read the
 pipeline codenames that appear in the code ("v4", "v2") without confusing them
 with package versions.
 
-- Current package version: **0.13.5** (released 2026-12-05).
+- Current package version: **0.13.6** (released 2026-12-05).
 - Source of truth: `version` in [`package.json`](package.json).
 - Changelog of record: [`CHANGELOG.md`](CHANGELOG.md), generated from git history.
 - Release process: [`docs/RELEASE.md`](docs/RELEASE.md).
@@ -162,7 +162,7 @@ Support is rolling, not calendar-long-term:
 - There is no long-term-support (LTS) version. The latest published version is
   the supported version.
 
-Support status as of **0.13.5** (2026-12-05):
+Support status as of **0.13.6** (2026-12-05):
 
 | Line | Status |
 | --- | --- |
@@ -208,7 +208,7 @@ as
 [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/plugin/PLAN.md`](docs/plugin/PLAN.md),
 code comments, and tool descriptions.
 
-- "v4" is **not** the npm package version. The package is `0.13.5`; there has
+- "v4" is **not** the npm package version. The package is `0.13.6`; there has
   never been a `dsh-motion` 4.x release, and a future package `4.0.0` would be
   an unrelated semver MAJOR that says nothing about the pipeline generation.
 - "v4" is not a compatibility marker and is not a product name. Do not use it

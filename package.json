@@ -1,6 +1,6 @@
 {
   "name": "dsh-motion",
-  "version": "0.13.5",
+  "version": "0.13.6",
   "description": "DeepSeek Harness plugin for making animated short videos. Describe the video you want; the agent writes the animation as code; dsh-motion shows preview frames, turns the code into an MP4, adds optional narration and music, and checks the final video.",
   "license": "MIT",
   "type": "module",

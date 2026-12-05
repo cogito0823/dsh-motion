@@ -6,7 +6,7 @@ exercised, and how to diagnose the common mismatches. It is deliberately
 conservative: **"tested" means someone ran it and observed the result**;
 everything else is marked as expected or unknown.
 
-- Current package version: **0.13.5**.
+- Current package version: **0.13.6**.
 - Runtime requirements and versions: last verified **2026-12-05** (0.13.5).
 - Versioning and support window: [`../VERSIONING.md`](../VERSIONING.md).
 - Release process (this page is reviewed during each release):
