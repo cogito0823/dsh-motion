@@ -35,7 +35,7 @@ copied Lemo demo assets, or new runtime dependencies (see the rules below).
 
 ## Before you start
 
-1. Search the existing issues and pull requests. If someone already reported
+1. Search the existing issues, pull requests, and discussions. If someone already reported
    it, add your reproduction there instead of opening a duplicate.
 2. For a large change, prove the need in an issue first: describe the problem,
    the proposed change, and the compatibility impact.

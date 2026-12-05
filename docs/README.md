@@ -63,6 +63,7 @@ stay available for readers and for cross-checking field-level details.
 | [SECURITY.md](../SECURITY.md) | How to report vulnerabilities privately. |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Community behavior expectations (Contributor Covenant). |
 | [SUPPORT.md](../SUPPORT.md) | Where to ask questions and get help. |
+| [GitHub Discussions](https://github.com/cogito0823/dsh-motion/discussions) | Usage questions and open-ended ideas. |
 | [GOVERNANCE.md](../GOVERNANCE.md) | Project decision-making and roles. |
 | [MAINTAINERS.md](../MAINTAINERS.md) | Current maintainers and their areas. |
 | [ROADMAP.md](../ROADMAP.md) | Direction and planned work. |

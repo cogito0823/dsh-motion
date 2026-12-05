@@ -14,15 +14,17 @@ on a best-effort basis; it is not a commercial support offering.
 | Supported platforms, Node, Chrome, and FFmpeg versions | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) |
 | How the plugin is built and why | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Project, plan, scene, and audio field reference | [docs/plugin/SCHEMA.md](docs/plugin/SCHEMA.md) |
+| Usage questions and open-ended ideas | [GitHub Discussions](https://github.com/cogito0823/dsh-motion/discussions) |
 | Bug report | Open an issue and choose the **Bug report** form |
 | Feature request | Open an issue and choose the **Feature request** form |
 | Security vulnerability | **Private only** — follow [SECURITY.md](SECURITY.md). Do not open a public issue. |
 | Code of conduct incident | **Private only** — follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Do not open a public issue. |
 
-GitHub Discussions are **not enabled** for this repository. For normal questions
-about usage or behavior, open an issue using the closest template. If you are
-unsure which template fits, choose the bug report form and describe what you are
-trying to do.
+Use [GitHub Discussions](https://github.com/cogito0823/dsh-motion/discussions)
+for usage questions, setup help, and open-ended ideas. Use the issue forms for a
+reproducible bug or a concrete feature request; security and conduct reports stay
+private as described above. If you are unsure which route fits, start a
+discussion and the maintainer will redirect it.
 
 ## Before opening an issue
 

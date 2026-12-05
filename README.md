@@ -383,7 +383,7 @@ locale/                 # Plugin Manager metadata
 
 - [Contributing](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md) — development setup, tests, commit and PR rules.
 - [Security policy](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md) — private vulnerability reporting.
-- [Support](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — where to ask for help.
+- [Support](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) and [Discussions](https://github.com/cogito0823/dsh-motion/discussions) — where to ask for help.
 - [Governance](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) and [maintainers](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md).
 - [Roadmap](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) and [releases](https://github.com/cogito0823/dsh-motion/releases).
 - [Sponsor](https://github.com/sponsors/cogito0823) — optional support for the project.

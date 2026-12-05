@@ -383,7 +383,7 @@ locale/                 # 插件管理器元数据
 
 - [贡献指南](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md) — 开发环境、测试、提交与 PR 规则。
 - [安全策略](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md) — 私下报告漏洞。
-- [支持](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — 去哪里提问。
+- [支持](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) 与 [Discussions](https://github.com/cogito0823/dsh-motion/discussions) — 去哪里提问。
 - [治理](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) 与 [维护者](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md)。
 - [路线图](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) 与 [发布页](https://github.com/cogito0823/dsh-motion/releases)。
 - [赞助](https://github.com/sponsors/cogito0823) — 可选的项目支持渠道。
