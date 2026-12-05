@@ -15,6 +15,12 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.3 - 2026-12-05
+
+### Bug Fixes
+
+- **render:** drop file: from the scene allowlist, assert WebRTC stubs, add platform render smoke (`02e8f25`)
+
 ## 0.14.2 - 2026-12-05
 
 ### Bug Fixes
