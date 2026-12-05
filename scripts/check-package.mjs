@@ -39,7 +39,7 @@ const SPDX_RE = /^[A-Za-z0-9.+-]+$/
 /** @type {[RegExp, string][]} */
 const FORBIDDEN_PACK_PATTERNS = [
   [/__pycache__/, '__pycache__'],
-  [/(^|\/)scripts\/(?:check-docs|check-examples|check-package|smoke|verify-publish|changelog)\.mjs$/, 'dev-only scripts'],
+  [/(^|\/)scripts\/(?:check-docs|check-examples|check-package|smoke|verify-publish|changelog|coverage-report|bench-render)\.mjs$/, 'dev-only scripts'],
   [/\.pyc$/, '.pyc'],
   [/(^|\/)node_modules\//, 'node_modules'],
   [/(^|\/)\.venv/, '.venv'],
@@ -151,7 +151,7 @@ function checkRequiredFiles(root) {
 
   const skillsDir = join(root, 'skills')
   if (existsSync(skillsDir) && statSync(skillsDir).isDirectory()) {
-    let skillFiles = []
+    let skillFiles
     try {
       skillFiles = readdirSync(skillsDir, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())

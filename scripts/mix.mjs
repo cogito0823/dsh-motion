@@ -181,11 +181,10 @@ function main() {
   const python = resolvePython(args.python)
   const helper = join(repoRoot, 'scripts', 'lib', 'mix_audio.py')
 
-  let audioSpec = null
   let sfxCues = null
   let sfx = args.sfx ? resolve(args.sfx) : ''
   // BGM 永远从 scenes.json 的 audio 读取；--cues 只决定是否额外渲染音效 stem。
-  audioSpec = readProjectAudio(project).spec
+  const audioSpec = readProjectAudio(project).spec
   if (args.cues) {
     if (audioSpec && sfx) {
       preWarnings.push('已给 --sfx，跳过音效层重渲染（仍使用 audio.bgm 参数）')

@@ -3,8 +3,8 @@
  * dsh-motion · Markdown local link + heading-anchor checker.
  *
  * 只依赖 Node 内置模块：
- *   - 检查 README.md、README.zh.md、仓库根目录的 *.md（CONTRIBUTING/SECURITY/… 有才查），
- *     以及 docs/**\/*.md；
+ *   - 检查仓库根目录的 *.md（README/CONTRIBUTING/SECURITY/…）、docs 下所有 Markdown、
+ *     skills / v2 / examples / market / .github 下的 Markdown；
  *   - 校验相对链接的目标是否存在（http(s)/mailto 等外部链接跳过）；
  *   - 校验 `file.md#anchor` 与同文件 `#anchor` 是否命中 GitHub 风格标题锚点；
  *   - 代码围栏（``` / ~~~）里的内容不当作链接。
@@ -91,7 +91,7 @@ function walkMarkdown(dir, out) {
 /** 收集要检查的 Markdown：根目录 *.md（含 README）+ docs\/**\/*.md。 */
 function collectMarkdown(root) {
   const files = new Set()
-  let rootEntries = []
+  let rootEntries
   try {
     rootEntries = readdirSync(root, { withFileTypes: true })
   } catch {
@@ -101,8 +101,8 @@ function collectMarkdown(root) {
     if (entry.isFile() && MARKDOWN_RE.test(entry.name)) files.add(join(root, entry.name))
   }
   // User-facing Markdown outside docs/ is part of the documentation too:
-  // examples/README.md, market/README.md, and any nested notes.
-  for (const dirName of ['docs', 'examples', 'market']) {
+  // skills/*/SKILL.md, v2/README.md + v2/showcase/README.md, examples/*, market/*.
+  for (const dirName of ['docs', 'examples', 'market', 'skills', 'v2', '.github']) {
     const dir = join(root, dirName)
     if (!existsSync(dir)) continue
     const nested = []

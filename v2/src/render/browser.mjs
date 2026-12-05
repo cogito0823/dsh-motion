@@ -135,7 +135,7 @@ export function chromeCandidates() {
 
   for (const cache of playwrightCaches()) {
     if (!existsSync(cache)) continue
-    let entries = []
+    let entries
     try {
       entries = readdirSync(cache)
     } catch {
@@ -732,6 +732,6 @@ export async function openBrowser(opts = {}) {
   } catch (error) {
     await cleanup().catch(() => {})
     const hint = stderrTail.trim() ? `\nChrome stderr 末尾：\n${stderrTail.slice(-2500)}` : ''
-    throw new Error(`启动 headless Chrome 失败：${error.message}${hint}`)
+    throw new Error(`启动 headless Chrome 失败：${error.message}${hint}`, { cause: error })
   }
 }

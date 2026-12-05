@@ -32,7 +32,7 @@ export function readProjectAudio(projectDir) {
   try {
     json = JSON.parse(readFileSync(file, 'utf8'))
   } catch (error) {
-    throw new Error(`scenes.json 不是合法 JSON：${file}（${error.message}）`)
+    throw new Error(`scenes.json 不是合法 JSON：${file}（${error.message}）`, { cause: error })
   }
   if (Array.isArray(json)) return { file, raw: null, spec: null }
   if (!isPlainObject(json)) throw new Error(`scenes.json 结构不合法：${file}`)
