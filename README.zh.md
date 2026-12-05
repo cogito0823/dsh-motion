@@ -385,6 +385,7 @@ locale/                 # 插件管理器元数据
 - [支持](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — 去哪里提问。
 - [治理](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) 与 [维护者](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md)。
 - [路线图](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) 与 [发布页](https://github.com/cogito0823/dsh-motion/releases)。
+- [赞助](https://github.com/sponsors/cogito0823) — 可选的项目支持渠道。
 - [变更记录](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — 由提交自动生成，不手写。
 
 欢迎提交 issue 与 PR。提交前请跑 `npm run check`、`npm test`、`npm run smoke`、`npm run check:docs` 和 `npm run check:package`；详见 [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md)。

@@ -385,6 +385,7 @@ locale/                 # Plugin Manager metadata
 - [Support](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — where to ask for help.
 - [Governance](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) and [maintainers](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md).
 - [Roadmap](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) and [releases](https://github.com/cogito0823/dsh-motion/releases).
+- [Sponsor](https://github.com/sponsors/cogito0823) — optional support for the project.
 - [Changelog](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — generated from commits, not edited by hand.
 
 Issues and pull requests are welcome. Run `npm run check`, `npm test`, `npm run smoke`, `npm run check:docs`, and `npm run check:package` before opening a PR; see [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md).

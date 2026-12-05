@@ -66,6 +66,7 @@ stay available for readers and for cross-checking field-level details.
 | [GOVERNANCE.md](../GOVERNANCE.md) | Project decision-making and roles. |
 | [MAINTAINERS.md](../MAINTAINERS.md) | Current maintainers and their areas. |
 | [ROADMAP.md](../ROADMAP.md) | Direction and planned work. |
+| [Sponsor](https://github.com/sponsors/cogito0823) | Optional financial support. |
 
 ## License and third-party notices
 

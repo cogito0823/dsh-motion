@@ -75,5 +75,9 @@
     "url": "https://github.com/cogito0823/dsh-motion/issues"
   },
   "author": "cogito0823 (https://github.com/cogito0823)",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/cogito0823"
+  },
   "packageManager": "npm@11.19.1"
 }
