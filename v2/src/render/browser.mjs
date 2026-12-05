@@ -3,7 +3,8 @@
  *
  * v2 render pipeline only needs a handful of DevTools calls:
  *   Page.enable / Runtime.enable / Page.navigate / Runtime.evaluate /
- *   Page.captureScreenshot / Emulation.setDeviceMetricsOverride
+ *   Page.captureScreenshot / Emulation.setDeviceMetricsOverride /
+ *   Fetch.enable + Fetch.requestPaused（运行期离线白名单）
  * so we speak raw CDP over Node's global `WebSocket` instead of adding a
  * puppeteer/playwright dependency. Nothing here imports the legacy
  * `scripts/lib/browser.mjs`.
@@ -15,6 +16,35 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 export const CHROME_ENV = 'MOTION_CHROME'
+
+/** 不访问网络的本地 scheme：页面只加载这些协议时放行。 */
+const LOCAL_SCHEMES = new Set(['file:', 'data:', 'blob:', 'about:'])
+
+/** 唯一允许访问的网络主机：必须是回环地址（静态资源服务器就在回环上）。 */
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
+
+/**
+ * 渲染页面允许发起这个请求吗？
+ *
+ * 运行期离线约束的白名单（见 openBrowser 里的 CDP Fetch 拦截）：
+ *   - 允许本地 scheme：file: / data: / blob: / about:；
+ *   - 允许 http(s)/ws(s)，但主机必须是回环：127.0.0.1 / localhost / [::1]；
+ *   - 其余（外部 http(s)/ws(s)、其它协议）一律拦截。
+ *
+ * @param {string} rawUrl
+ * @returns {boolean}
+ */
+export function isAllowedNetworkUrl(rawUrl) {
+  let url
+  try {
+    url = new URL(String(rawUrl))
+  } catch {
+    return false
+  }
+  if (LOCAL_SCHEMES.has(url.protocol)) return true
+  if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) return false
+  return LOOPBACK_HOSTS.has(url.hostname.toLowerCase())
+}
 
 const isMac = process.platform === 'darwin'
 const isWin = process.platform === 'win32'
@@ -313,7 +343,11 @@ function isHeadlessShell(chrome) {
   return /headless[-_]shell/i.test(chrome)
 }
 
-/** Offline/deterministic flags shared by all launches. */
+/**
+ * 离线/确定性 Chrome flags（所有 launch 共用）。
+ * @param {{chrome?:string, width?:number, height?:number, profileDir?:string, webgl?:boolean}} [opts]
+ * @returns {string[]}
+ */
 export function chromeArgs({ chrome, width = 1920, height = 1080, profileDir, webgl = false } = {}) {
   const args = []
   if (!isHeadlessShell(chrome)) args.push('--headless=new')
@@ -334,6 +368,9 @@ export function chromeArgs({ chrome, width = 1920, height = 1080, profileDir, we
     ...(webgl
       ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl']
       : ['--disable-gpu']),
+    // --no-sandbox：headless 逐帧渲染常在 CI/容器里以 root 等受限身份运行，关掉沙箱
+    // Chrome 才起得来（默认保留）。它降低渲染进程隔离，所以网络侧另有一道运行期
+    // 约束兜底：openBrowser 用 CDP Fetch 白名单拦截 scene 页面的所有外部请求。
     '--no-sandbox',
     '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
@@ -387,8 +424,23 @@ async function fetchJson(url, { timeoutMs = 5000 } = {}) {
  * Launch one headless Chrome and attach to its first page target.
  * Callers must always `await session.close()`.
  *
+ * 网络：打开后立即启用 CDP Fetch 白名单（isAllowedNetworkUrl），scene 页面只能
+ * 访问回环静态服务与 file:/data:/blob:/about:，外部请求在浏览器网络层失败。
+ * Fetch 覆盖主文档、子资源与 WebSocket 握手，因此不需要另外的 host-resolver 规则。
+ *
  * @param {{chrome?:string,width?:number,height?:number,timeoutMs?:number,
- *          launchTimeoutMs?:number,userDataDir?:string}} [opts]
+ *          launchTimeoutMs?:number,userDataDir?:string,webgl?:boolean}} [opts]
+ * @returns {Promise<{chrome:string,width:number,height:number,
+ *   goto:(url:string,opts?:object)=>Promise<void>,
+ *   addInitScript:(source:string)=>Promise<object>,
+ *   setTime:(t:number)=>Promise<void>,
+ *   capture:(outPath:string,options?:object)=>Promise<string>,
+ *   captureBuffer:(options?:object)=>Promise<Buffer>,
+ *   evaluate:(expression:string,opts?:object)=>Promise<any>,
+ *   waitReady:(opts?:object)=>Promise<void>,
+ *   awaitPaint:()=>Promise<void>,
+ *   blockedRequests:()=>Array<{url:string,resourceType:string|null}>,
+ *   close:()=>Promise<void>}>}
  */
 export async function openBrowser(opts = {}) {
   const chrome = requireChrome(opts.chrome)
@@ -462,6 +514,30 @@ export async function openBrowser(opts = {}) {
     pageCdp = await connectCdp(page.webSocketDebuggerUrl, { timeoutMs })
     await pageCdp.send('Page.enable', {}, { timeoutMs })
     await pageCdp.send('Runtime.enable', {}, { timeoutMs })
+
+    // 运行期离线约束（在第一次导航之前生效）：scene 页面只允许回环静态服务与
+    // 本地 scheme，其余请求一律在网络层失败，而不是只靠静态审计提示。
+    // Fetch.requestPaused 是同步事件；这里必须在 Fetch.enable 之前注册监听，
+    // 否则首批请求可能在监听就绪前被暂停而无人继续。
+    const blockedRequests = []
+    pageCdp.on('Fetch.requestPaused', (params) => {
+      const requestId = params?.requestId
+      if (!requestId) return
+      const url = params?.request?.url ?? ''
+      if (isAllowedNetworkUrl(url)) {
+        pageCdp.send('Fetch.continueRequest', { requestId }).catch(() => {})
+        return
+      }
+      blockedRequests.push({ url, resourceType: params?.resourceType ?? null })
+      // BlockedByClient 与 Chrome 自己的离线/拦截语义一致，页面侧会看到网络错误。
+      pageCdp.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {})
+    })
+    await pageCdp.send(
+      'Fetch.enable',
+      { patterns: [{ urlPattern: '*', requestStage: 'Request' }] },
+      { timeoutMs },
+    )
+
     await pageCdp.send(
       'Emulation.setDeviceMetricsOverride',
       { width, height, deviceScaleFactor: 1, mobile: false, screenWidth: width, screenHeight: height },
@@ -579,6 +655,8 @@ export async function openBrowser(opts = {}) {
       evaluate,
       waitReady,
       awaitPaint,
+      /** 被运行期离线约束拦下的请求（诊断/测试用；返回快照）。 */
+      blockedRequests: () => blockedRequests.map((item) => ({ ...item })),
       close: cleanup,
     }
   } catch (error) {

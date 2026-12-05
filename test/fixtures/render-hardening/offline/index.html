@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>render fixture · offline</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #0b1d33; }
+  img { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+<!-- 运行期离线约束回归夹具：本地回环资源必须可加载，外部请求必须在浏览器层失败。 -->
+<img id="local-image" src="pixel.svg" alt="local pixel">
+<script>
+  window.__ready = false;
+  window.__probe = { external: null, loopback: null, image: null };
+
+  const external = fetch('http://example.com/render-hardening-blocked.json').then(
+    () => { window.__probe.external = 'allowed'; },
+    (error) => { window.__probe.external = `blocked:${error.name}`; },
+  );
+  const loopback = fetch('loopback.txt').then(
+    (response) => response.text().then((text) => { window.__probe.loopback = `ok:${text.trim()}`; }),
+    (error) => { window.__probe.loopback = `failed:${error.name}`; },
+  );
+  const image = new Promise((resolve) => {
+    const element = document.getElementById('local-image');
+    const settle = () => resolve(element.naturalWidth > 0 ? 'loaded' : 'failed');
+    if (element.complete && element.naturalWidth > 0) settle();
+    else { element.onload = settle; element.onerror = settle; }
+  });
+
+  Promise.all([external, loopback, image]).then((results) => {
+    window.__probe.image = results[2];
+    window.__ready = true;
+  });
+
+  window.render = function render(t) { window.__t = t; };
+</script>
+</body>
+</html>

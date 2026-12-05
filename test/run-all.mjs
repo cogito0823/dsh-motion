@@ -3,7 +3,7 @@
  * dsh-motion v4 · 测试总入口（package.json → test / test:plugin）。
  *
  * 先检查 P1（lib/html）与 P3（acceptance fixtures）是否已交付，缺文件直接 FAIL 并列出清单；
- * 随后运行 test/plugin-html.test.mjs（node:test）。
+ * 随后运行 test/plugin-html.test.mjs 与 test/render-hardening.test.mjs（node:test）。
  *
  * 约定：
  *   - 缺 lib/html 时明确 exit 1 —— P1 未交付时 QA 不能绿；
@@ -31,6 +31,7 @@ const REQUIRED = [
   ['test/fixtures/acceptance/matrix/plan.json', 'P3 · matrix plan'],
   ['test/fixtures/acceptance/matrix/scenes.json', 'P3 · matrix scenes'],
   ['test/plugin-html.test.mjs', 'P3 · 验收测试'],
+  ['test/render-hardening.test.mjs', 'P3 · 渲染/审计硬化回归'],
   ['test/audio.test.mjs', 'P4 · 音频阶段验收'],
   ['test/music.test.mjs', 'P4 · 自动配乐验收'],
 ]
@@ -102,9 +103,15 @@ const chromeHint = process.env.MOTION_CHROME
     : '未知（测试内用 isChromeAvailable() 判断）')
 console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、acceptance fixtures 2 支片、${scenePages.length} 个 scene 页面。`)
 console.log(`[test/run-all] Chrome：${chromeHint}`)
-console.log('[test/run-all] 运行 test/plugin-html.test.mjs + test/audio.test.mjs + test/music.test.mjs …')
+console.log('[test/run-all] 运行 test/plugin-html.test.mjs + test/render-hardening.test.mjs + test/audio.test.mjs + test/music.test.mjs …')
 
-const result = spawnSync(process.execPath, ['--test', 'test/plugin-html.test.mjs', 'test/audio.test.mjs', 'test/music.test.mjs'], {
+const result = spawnSync(process.execPath, [
+  '--test',
+  'test/plugin-html.test.mjs',
+  'test/render-hardening.test.mjs',
+  'test/audio.test.mjs',
+  'test/music.test.mjs',
+], {
   cwd: ROOT,
   stdio: 'inherit',
   env: process.env,
@@ -123,4 +130,4 @@ if (result.status !== 0) {
   console.error(`[test/run-all] FAIL：测试退出码 ${result.status}`)
   process.exit(result.status ?? 1)
 }
-console.log('[test/run-all] PASS：plugin-html + audio + music 全部通过（Chrome/ffmpeg/numpy 不可用时对应断言会明确 skip）')
+console.log('[test/run-all] PASS：plugin-html + render-hardening + audio + music 全部通过（Chrome/ffmpeg/numpy 不可用时对应断言会明确 skip）')

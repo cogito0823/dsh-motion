@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Lemo style CLI: search index, fetch demo, render demo via the generic adapter.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -27,6 +27,7 @@ function parse(argv) {
   return out
 }
 
+/** @param {string} slug @param {{cacheRoot?: string}} [opts] */
 function fetchDemo(slug, { cacheRoot } = {}) {
   const cache = lemoCacheRoot(cacheRoot)
   const lib = loadLemoLibrary(V2, { cacheRoot: cache })

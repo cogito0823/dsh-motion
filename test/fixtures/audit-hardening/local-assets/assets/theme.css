@@ -1,0 +1,2 @@
+/* audit fixture：本地样式表存在，不应报 scene.stylesheet.missing。 */
+body { margin: 0; }

@@ -14,7 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { briefFromAnswers, buildBriefQuestions, checkApprovals, initApprovals, readApprovals, setStage } from '../lib/html/brief-gate.js'
+import { briefFromAnswers, buildBriefQuestions, checkApprovals, initApprovals, setStage } from '../lib/html/brief-gate.js'
 
 function fail(message) { console.error(message); process.exit(1) }
 

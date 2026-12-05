@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>audit fixture · missing-script</title>
+</head>
+<body>
+<!-- 本地脚本不存在：应报 scene.script.missing（error）。 -->
+<script src="missing-local-script.js"></script>
+<script>
+  window.render = function render(t) { window.__t = t; };
+  window.__ready = true;
+</script>
+</body>
+</html>

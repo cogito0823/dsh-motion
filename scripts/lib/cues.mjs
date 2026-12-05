@@ -27,16 +27,29 @@ function round6(value) {
   return Math.round(value * 1e6) / 1e6
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, any>}
+ */
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is number}
+ */
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
+/**
+ * @param {string} path
+ * @param {string} message
+ * @returns {never}
+ */
 function fail(path, message) {
-  const error = new Error(`${path}: ${message}`)
+  const error = /** @type {Error & {code?: string}} */ (new Error(`${path}: ${message}`))
   error.code = 'audio.invalid'
   throw error
 }

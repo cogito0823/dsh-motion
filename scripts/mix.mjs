@@ -14,10 +14,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { ffprobeDuration, ffprobeVideoEnd, repoRoot, resolvePython, run } from './lib/audio.mjs'
+import { ffmpegBin, ffprobeBin, ffprobeDuration, ffprobeVideoEnd, repoRoot, resolvePython, run } from './lib/audio.mjs'
 import { readProjectAudio, renderSfxStem } from './lib/sfx.mjs'
 
+/** @type {(...args: any[]) => null} */
 const recordMetric = () => null
+/** @type {(...args: any[]) => (() => void)} */
 const acquireProjectLock = () => () => {}
 
 const HELP = `用法: node scripts/mix.mjs <project> [选项]
@@ -79,7 +81,7 @@ function parseLoudnorm(stderr) {
 }
 
 function measure(file, lufs, tp) {
-  const result = run('ffmpeg', [
+  const result = run(ffmpegBin(), [
     '-hide_banner',
     '-i', file,
     '-af', `loudnorm=I=${lufs}:TP=${tp}:LRA=11:print_format=json`,
@@ -89,7 +91,7 @@ function measure(file, lufs, tp) {
 }
 
 function audioStream(file) {
-  const result = run('ffprobe', [
+  const result = run(ffprobeBin(), [
     '-v', 'error',
     '-select_streams', 'a:0',
     '-show_entries', 'stream=sample_rate,channels,bits_per_sample',
@@ -301,7 +303,7 @@ function main() {
         'linear=true',
       ].join(':')
     }
-    run('ffmpeg', [
+    run(ffmpegBin(), [
       '-v', 'error', '-y',
       '-i', premaster,
       '-af', filter,
@@ -364,7 +366,7 @@ function main() {
       const pad = Math.max(0, audioDuration - videoDuration + 0.05)
       if (pad > 0.05) {
         // 画面比人声短：克隆最后一帧补足，避免旁白落在冻结/黑屏上。
-        run('ffmpeg', [
+        run(ffmpegBin(), [
           '-v', 'error', '-y',
           '-i', video,
           '-i', out,
@@ -383,7 +385,7 @@ function main() {
         ], { timeout: 30 * 60 * 1000 })
         summary.padded = Number(pad.toFixed(3))
       } else {
-        run('ffmpeg', [
+        run(ffmpegBin(), [
           '-v', 'error', '-y',
           '-i', video,
           '-i', out,

@@ -13,9 +13,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { ffprobeDuration, repoRoot, resolvePython, run, runAsync, srtTime, wrapCaption } from './lib/audio.mjs'
+import { ffmpegBin, ffprobeDuration, repoRoot, resolvePython, run, runAsync, srtTime, wrapCaption } from './lib/audio.mjs'
 
+/** @type {(...args: any[]) => null} */
 const recordMetric = () => null
+/** @type {(...args: any[]) => (() => void)} */
 const acquireProjectLock = () => () => {}
 
 const HELP = `用法: node scripts/narrate.mjs <project> [选项]
@@ -151,7 +153,7 @@ function sayOne({ text, voice, rate, out }) {
   const aiff = `${out}.aiff`
   run('say', ['-v', voice, '-r', String(rate), '-o', aiff, text], { timeout: 5 * 60 * 1000 })
   try {
-    run('ffmpeg', ['-v', 'error', '-y', '-i', aiff, '-ar', '48000', '-ac', '1', '-b:a', '192k', out])
+    run(ffmpegBin(), ['-v', 'error', '-y', '-i', aiff, '-ar', '48000', '-ac', '1', '-b:a', '192k', out])
   } finally {
     rmSync(aiff, { force: true })
   }

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>audit fixture · css-animation</title>
+<style>
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin {
+    /* 墙钟动画：应报 scene.css-animation（warning）。 */
+    animation: spin 1s linear infinite;
+    transition: opacity 200ms ease-out;
+  }
+</style>
+<script>
+  window.render = function render(t) { window.__t = t; };
+  window.__ready = true;
+</script>
+</head>
+<body><div class="spin" style="transition: transform 1s;">x</div></body>
+</html>

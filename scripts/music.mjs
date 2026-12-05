@@ -14,7 +14,6 @@ import { join, resolve } from 'node:path'
 import {
   detectMoods,
   isUsableTrack,
-  pickTrack,
   queryForMood,
   readSelection,
   resolveAutoMusic,

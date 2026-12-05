@@ -71,7 +71,10 @@ async function countPackets(file) {
  * @returns {Promise<{
  *   ok:true, file:string, duration:number, fps:number, avgFps:number,
  *   frames:number, cfr:boolean, vfr:boolean, width:number|null, height:number|null,
- *   codec:string|null, pixFmt:string|null, bitrate:number|null, frameSource:'container'|'packets'|'derived'
+ *   codec:string|null, pixFmt:string|null, bitrate:number|null,
+ *   frameSource:'container'|'packets'|'derived', fpsSource:string,
+ *   audio:{present:boolean, codec:string|null, sampleRate:number|null,
+ *          channels:number|null, duration:number|null, drift:number|null}
  * }>}
  */
 export async function probeMp4(file) {
@@ -96,6 +99,7 @@ export async function probeMp4(file) {
   if (!Number.isFinite(fps) || fps <= 0) throw new Error(`无法解析帧率：${file}`)
 
   let frames = Number(stream.nb_frames)
+  /** @type {'container'|'packets'|'derived'} */
   let frameSource = 'container'
   if (!Number.isFinite(frames) || frames <= 0) {
     frames = await countPackets(file)

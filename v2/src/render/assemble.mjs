@@ -170,7 +170,7 @@ export async function encodeFrames(framesDir, outMp4, opts = {}) {
  * @param {string[]} clips
  * @param {string} outMp4
  * @param {{fps?:number, crf?:number, preset?:string, reencode?:boolean}} [opts]
- * @returns {Promise<{ok:true, path:string, bytes:number, method:'copy'|'reencode', clips:string[]}>}
+ * @returns {Promise<{ok:true, path:string, bytes:number, method:'copy'|'reencode', clips:string[], command:string}>}
  */
 export async function concatClips(clips, outMp4, opts = {}) {
   if (!Array.isArray(clips) || clips.length === 0) {
