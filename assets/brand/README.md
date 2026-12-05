@@ -1,8 +1,10 @@
 # dsh-motion brand
 
-**Frames in motion.** The mark is one 16:9 film frame with two trailing frames behind it —
-the same frame a moment earlier — and a play triangle cut out of the current frame. The
-monospace wordmark (with a block cursor) says the animation is written as code.
+**Code brackets, then playback.** The mark is a pair of thin angle brackets — code — wrapped
+around a wide, rounded play triangle that stands for the rendered output. The gradient runs
+from indigo to violet; the brackets stay light so the play triangle is the focal point.
+The wordmark is monospaced and ends in a block cursor, because dsh-motion has the agent
+write the animation as code, then renders it frame by frame.
 
 ![dsh-motion brand preview](preview.png)
 
@@ -16,21 +18,23 @@ monospace wordmark (with a block cursor) says the animation is written as code.
 | `logo-lockup-light.svg` | Horizontal lockup for light backgrounds (ink text). |
 | `logo-lockup-dark.svg` | Horizontal lockup for dark backgrounds (paper text). |
 | `logo-lockup-mono.svg` | One-colour lockup; uses `currentColor`. |
-| `logo-lockup-light-1040.png` | Raster lockup for light backgrounds (1040×256). |
-| `logo-lockup-dark-1040.png` | Raster lockup for dark backgrounds (1040×256). |
+| `logo-lockup-light-1013.png` | Raster lockup for light backgrounds (1013×256). |
+| `logo-lockup-dark-1013.png` | Raster lockup for dark backgrounds (1013×256). |
 | `icon-app.svg` | Square app/marketplace icon (gradient tile, white mark). |
 | `icon-app-512.png`, `icon-app-180.png`, `icon-app-32.png` | Raster app icon for stores, avatars and favicons. |
 | `preview.html`, `preview.png` | Brand preview page and its screenshot. |
 
-Regenerate the rasters with Chrome headless, for example:
+## Lockup geometry
 
-```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
-  --default-background-color=00000000 --window-size=512,512 \
-  --screenshot=assets/brand/logo-mark-512.png \
-  "file://$PWD/assets/brand/logo-mark.svg"
-```
+The mark is **not** scaled to a square box in the lockup — it is sized by its visible height
+so it reads as one line with the wordmark:
+
+- wordmark: 58 px bold monospace (`textLength` pinned so the cursor stays put across fonts);
+- mark visible height: 41 px, equal to the wordmark cap/ascender height;
+- mark: vertically centred on the optical centre of the capitals (baseline 84 in the
+  128-unit grid), 22 px gap before the text, cursor 8 px after the text.
+
+Keep that relation when producing new sizes: scale the whole lockup, never just the mark.
 
 ## Palette
 
@@ -38,16 +42,16 @@ Regenerate the rasters with Chrome headless, for example:
 |---|---|
 | Indigo (mark start) | `#4D6BFE` |
 | Violet (mark end) | `#8B5CF6` |
-| Ink (text, dark bg) | `#0B1020` |
-| Paper (text, light bg) | `#F7F9FF` |
+| Ink (text, light bg) | `#0B1020` |
+| Paper (text, dark bg) | `#F7F9FF` |
 
 The mark gradient runs from indigo at the top-left to violet at the bottom-right; the app
 icon uses the same gradient diagonally across the tile.
 
 ## Usage
 
-- **Clear space:** keep at least half the mark's height clear on every side of the mark or
-  lockup. Do not crowd it with text or other marks.
+- **Clear space:** keep at least half the mark's visible height clear on every side of the
+  mark or lockup. Do not crowd it with text or other marks.
 - **Minimum sizes:** mark ≥ 24 px; lockup ≥ 160 px wide. Below that, drop the wordmark and
   use the mark alone.
 - **Backgrounds:** use the light lockup on paper/light surfaces and the dark lockup on
@@ -56,10 +60,29 @@ icon uses the same gradient diagonally across the tile.
 - **One colour:** use the mono mark/lockup with `currentColor` when the palette is not
   available (single-colour print, terminal output, embeds that force a text colour).
 - **App icon:** use the square `icon-app-*` assets for app stores, repository avatars,
-  marketplace tiles and favicons; do not put the bare mark on a white circle.
-- **Don't:** stretch, rotate, skew or recolour the mark's gradient; don't redraw the frame
-  or replace the play triangle with a different symbol; don't place the lockup on a
-  same-hue background without a container.
+  marketplace tiles and favicons; the white mark is inset so it stays clear of the tile
+  edges. Do not put the bare mark on a plain white circle.
+- **Don't:** stretch, rotate, skew or recolour the mark gradient; don't redraw the play
+  triangle as a different symbol; don't make the mark taller than the wordmark capitals in
+  a lockup; don't place the lockup on a same-hue background without a container.
+
+## Regenerating the rasters
+
+Use Chrome headless (see the repo scripts for the same pattern):
+
+```bash
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+  --default-background-color=00000000 --window-size=512,512 \
+  --screenshot=assets/brand/logo-mark-512.png \
+  "file://$PWD/assets/brand/logo-mark.svg"
+"$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+  --default-background-color=00000000 --window-size=1013,256 \
+  --screenshot=assets/brand/logo-lockup-light-1013.png \
+  "file://$PWD/assets/brand/logo-lockup-light.svg"
+```
+
+Then resize the app icon PNGs with `sips -z 180 180` / `sips -z 32 32`.
 
 ## Licence
 

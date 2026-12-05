@@ -1,30 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="dsh-motion mark">
   <defs>
-    <linearGradient id="dm-front" x1="18" y1="49" x2="102" y2="97" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4D6BFE"/>
-      <stop offset="1" stop-color="#8B5CF6"/>
+    <linearGradient id="dm-g" x1="22" y1="42" x2="106" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4D6BFE"/><stop offset="1" stop-color="#8B5CF6"/>
     </linearGradient>
-    <linearGradient id="dm-ghost" x1="28" y1="33" x2="112" y2="81" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4D6BFE"/>
-      <stop offset="1" stop-color="#8B5CF6"/>
-    </linearGradient>
-    <clipPath id="dm-frame-clip">
-      <rect x="18" y="49" width="84" height="48" rx="12"/>
-    </clipPath>
   </defs>
-
-  <!-- trailing frames: the same 16:9 frame a moment earlier -->
-  <g opacity="0.16">
-    <rect x="38" y="33" width="84" height="48" rx="12" fill="url(#dm-ghost)"/>
+  <g fill="none" stroke="url(#dm-g)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+    <path d="M42 44 L22 64 L42 84"/>
+    <path d="M86 44 L106 64 L86 84"/>
   </g>
-  <g opacity="0.36">
-    <rect x="28" y="41" width="84" height="48" rx="12" fill="url(#dm-ghost)"/>
-  </g>
-
-  <!-- current frame with a play triangle cut out -->
-  <g clip-path="url(#dm-frame-clip)">
-    <path fill="url(#dm-front)" fill-rule="evenodd"
-      d="M18 49h84v48H18z
-         M51 62v22L76 73z"/>
-  </g>
+  <path d="M51 52.3 L51 75.7 Q51 79.3 54.27 77.42 L75.73 65.58 Q79.3 63.5 75.73 61.42 L54.27 49.58 Q51 47.7 51 52.3 Z" fill="url(#dm-g)"/>
 </svg>

@@ -1,33 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="256" viewBox="0 0 520 128" role="img" aria-label="dsh-motion">
+<svg xmlns="http://www.w3.org/2000/svg" width="1013" height="256" viewBox="0 0 506.4 128" role="img" aria-label="dsh-motion">
   <title>dsh-motion</title>
   <defs>
-    <linearGradient id="ld-front" x1="18" y1="49" x2="102" y2="97" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6F8BFF"/>
-      <stop offset="1" stop-color="#A78BFA"/>
+    <linearGradient id="h1-dark-g" x1="22" y1="42" x2="106" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6F8BFF"/><stop offset="1" stop-color="#A78BFA"/>
     </linearGradient>
-    <linearGradient id="ld-ghost" x1="28" y1="33" x2="112" y2="81" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6F8BFF"/>
-      <stop offset="1" stop-color="#A78BFA"/>
+    <linearGradient id="h1-dark-cursor" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F8BFF"/><stop offset="1" stop-color="#A78BFA"/>
     </linearGradient>
-    <linearGradient id="ld-cursor" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6F8BFF"/>
-      <stop offset="1" stop-color="#A78BFA"/>
-    </linearGradient>
-    <clipPath id="ld-frame-clip">
-      <rect x="18" y="49" width="84" height="48" rx="12"/>
-    </clipPath>
   </defs>
-
-  <g transform="translate(20 16) scale(0.75)">
-    <g opacity="0.16"><rect x="38" y="33" width="84" height="48" rx="12" fill="url(#ld-ghost)"/></g>
-    <g opacity="0.36"><rect x="28" y="41" width="84" height="48" rx="12" fill="url(#ld-ghost)"/></g>
-    <g clip-path="url(#ld-frame-clip)">
-      <path fill="url(#ld-front)" fill-rule="evenodd"
-        d="M18 49h84v48H18z M51 62v22L76 73z"/>
-    </g>
+  <g transform="translate(9.71 10.49) scale(0.82828)">
+    <g fill="none" stroke="url(#h1-dark-g)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+      <path d="M42 44 L22 64 L42 84"/><path d="M86 44 L106 64 L86 84"/></g>
+    <path d="M51 52.3 L51 75.7 Q51 79.3 54.27 77.42 L75.73 65.58 Q79.3 63.5 75.73 61.42 L54.27 49.58 Q51 47.7 51 52.3 Z" fill="url(#h1-dark-g)"/>
   </g>
-
-  <text x="136" y="83" fill="#F7F9FF" font-family="'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace"
-        font-size="58" font-weight="700" letter-spacing="-1.5" textLength="344" lengthAdjust="spacingAndGlyphs">dsh-motion</text>
-  <rect x="492" y="38" width="12" height="48" rx="4" fill="url(#ld-cursor)"/>
+  <text x="123.4" y="84" fill="#F7F9FF" font-family="'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace"
+        font-size="58" font-weight="700" letter-spacing="-1.5" textLength="340" lengthAdjust="spacingAndGlyphs">dsh-motion</text>
+  <rect x="471.4" y="38" width="11" height="48" rx="4" fill="url(#h1-dark-cursor)"/>
 </svg>
