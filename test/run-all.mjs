@@ -15,25 +15,25 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import {
+  ACCEPTANCE_PROJECT_EXTRA,
+  ACCEPTANCE_PROJECT_FILES,
+  ACCEPTANCE_PROJECTS,
+  LIB_HTML_MODULES,
+  LIB_INDEX,
+  TEST_FILES,
+} from '../scripts/lib/contract.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const REQUIRED = [
-  ['lib/html/project.js', 'P1 · 项目解析/校验'],
-  ['lib/html/render.js', 'P1 · 帧/MP4 渲染'],
-  ['lib/html/audit.js', 'P1 · scene 静态审计'],
-  ['lib/html/review.js', 'P1 · probe/REVIEW'],
-  ['lib/index.js', 'P1 · 插件工具注册'],
-  ['test/fixtures/acceptance/sky-blue/brief.json', 'P3 · sky-blue brief'],
-  ['test/fixtures/acceptance/sky-blue/plan.json', 'P3 · sky-blue plan'],
-  ['test/fixtures/acceptance/sky-blue/scenes.json', 'P3 · sky-blue scenes'],
-  ['test/fixtures/acceptance/sky-blue/storyboard.json', 'P3 · sky-blue storyboard'],
-  ['test/fixtures/acceptance/matrix/brief.json', 'P3 · matrix brief'],
-  ['test/fixtures/acceptance/matrix/plan.json', 'P3 · matrix plan'],
-  ['test/fixtures/acceptance/matrix/scenes.json', 'P3 · matrix scenes'],
-  ['test/plugin-html.test.mjs', 'P3 · 验收测试'],
-  ['test/render-hardening.test.mjs', 'P3 · 渲染/审计硬化回归'],
-  ['test/audio.test.mjs', 'P4 · 音频阶段验收'],
-  ['test/music.test.mjs', 'P4 · 自动配乐验收'],
+  ...LIB_HTML_MODULES.map((name) => [`lib/html/${name}`, 'P1 · lib/html 契约模块']),
+  [LIB_INDEX, 'P1 · 插件工具注册'],
+  ...ACCEPTANCE_PROJECTS.flatMap((slug) => [
+    ...ACCEPTANCE_PROJECT_FILES.map((file) => [`test/fixtures/acceptance/${slug}/${file}`, `P3 · ${slug}/${file}`]),
+    ...(ACCEPTANCE_PROJECT_EXTRA[slug] ?? []).map((file) => [`test/fixtures/acceptance/${slug}/${file}`, `P3 · ${slug}/${file}`]),
+  ]),
+  ...TEST_FILES.map((file) => [file, `P3/P4 · ${file}`]),
 ]
 
 const missing = []
@@ -63,7 +63,7 @@ if (missing.length > 0) {
 /* scenes.json 引用的 scene 页面必须存在 */
 const scenePages = []
 const brokenScenes = []
-for (const slug of ['sky-blue', 'matrix']) {
+for (const slug of ACCEPTANCE_PROJECTS) {
   const scenesFile = join(ROOT, 'test', 'fixtures', 'acceptance', slug, 'scenes.json')
   let scenes
   try {
@@ -101,17 +101,11 @@ const chromeHint = process.env.MOTION_CHROME
   || (existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : '未知（测试内用 isChromeAvailable() 判断）')
-console.log(`[test/run-all] 交付物检查通过：lib/html 9 个模块、acceptance fixtures 2 支片、${scenePages.length} 个 scene 页面。`)
+console.log(`[test/run-all] 交付物检查通过：lib/html ${LIB_HTML_MODULES.length} 个模块、acceptance fixtures ${ACCEPTANCE_PROJECTS.length} 支片、${scenePages.length} 个 scene 页面。`)
 console.log(`[test/run-all] Chrome：${chromeHint}`)
-console.log('[test/run-all] 运行 test/plugin-html.test.mjs + test/render-hardening.test.mjs + test/audio.test.mjs + test/music.test.mjs …')
+console.log(`[test/run-all] 运行 ${TEST_FILES.join(' + ')} …`)
 
-const result = spawnSync(process.execPath, [
-  '--test',
-  'test/plugin-html.test.mjs',
-  'test/render-hardening.test.mjs',
-  'test/audio.test.mjs',
-  'test/music.test.mjs',
-], {
+const result = spawnSync(process.execPath, ['--test', ...TEST_FILES], {
   cwd: ROOT,
   stdio: 'inherit',
   env: process.env,
