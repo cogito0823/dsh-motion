@@ -15,6 +15,12 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.7 - 2026-12-05
+
+### Bug Fixes
+
+- **dsh:** drop the detail document so the Plugin Manager page shows the README (`ddc5469`)
+
 ## 0.14.6 - 2026-12-05
 
 ### Bug Fixes
