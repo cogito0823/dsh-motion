@@ -1,15 +1,16 @@
 # dsh-motion
 
-**English** | [简体中文](https://github.com/cogito0823/dsh-motion/blob/main/README.zh.md)
+**English** | [简体中文](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.zh.md)
 
 [![npm](https://img.shields.io/npm/v/dsh-motion.svg)](https://www.npmjs.com/package/dsh-motion)
 [![CI](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cogito0823/dsh-motion/badges/coverage.json)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D22-339933.svg)](https://github.com/cogito0823/dsh-motion/blob/main/package.json)
 
 **A DeepSeek Harness plugin for making animated short videos.** You describe the video you want; the agent writes the animation as code; `dsh-motion` generates preview frames, turns the code into an MP4, adds optional narration and music, and checks the final video.
 
-![Nine frames from a 15-second explainer: a dark blue title card, a Rayleigh-scattering diagram, and closing title cards](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/docs/assets/preview.png)
+![Nine frames from a 15-second explainer: a dark blue title card, a Rayleigh-scattering diagram, and closing title cards](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/docs/assets/preview.webp)
 
 *Frames from the `sky-blue` sample project: a 15-second explainer about why the sky is blue, rendered at 1920×1080 / 30 fps.*
 
@@ -37,12 +38,12 @@ No text-to-video model, no template gallery, no demo playback. The content is co
 The model writes the content. The plugin handles the parts that must stay consistent and verifiable: requirement checks, scene validation, rendering, audio, and delivery review.
 
 - **Requirements before rendering.** The agent must put the relevant questions to you first (audience, style, narration, captions when relevant, music, duration, aspect ratio, frame rate). Previewing requires approved requirement answers; rendering requires the whole approval sequence for the project.
-- **Reproducible frames.** Every frame is determined by time alone: scenes use no clocks, randomness, or network calls. On the same machine and browser, the same time produces the same frame, so a preview is a reliable sample of the final video.
+- **Reproducible frames.** Every frame is determined by time alone: scenes use no clocks, randomness, or network calls. On the same machine and browser, the same time produces the same frame, so a preview is a reliable sample of the final video. The renderer enforces the local-only scene model in two layers: a static contract audit rejects prohibited APIs before rendering, and the browser session blocks scene network requests so only the project's loopback server and local resources can load.
 - **Local rendering.** Chrome captures frames and pipes them into FFmpeg; the package has no npm runtime dependencies and does not send scene data to a hosted render service.
 - **Optional audio, added afterward.** The picture is rendered silent. Narration, music, and sound effects are mixed into the final audio track only when the request asks for them.
 - **Evidence-based review.** `motion_review` checks duration, frame count, resolution, blank frames, the scene contract, and audio presence, then returns `PASS` / `WARN` / `FAIL`. It does not assign an aesthetic score.
 
-**What it is not:** a text-to-video model, a template library, a video editor, or a hosted rendering service. It also does not copy Lemo demos; the Lemo index is a read-only reference for style grammar.
+**What it is not:** a text-to-video model, a template library, a video editor, or a hosted rendering service. Lemo styles are read-only references for style grammar: the package ships only Lemo style metadata and never Lemo demo films or assets. See [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) for the Lemo per-file licence and attribution terms.
 
 ### Requirements
 
@@ -105,11 +106,11 @@ Start with [examples/README.md](https://github.com/cogito0823/dsh-motion/blob/ma
 
 The documentation index is [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md). Start there, or jump to:
 
-- **English technical docs:** [architecture](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/ARCHITECTURE.md), [schema](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md), [all 11 tools](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md), [migration](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md), [platform setup](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md).
-- **中文文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md)。
+- **English technical docs (canonical):** [architecture](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md), [schema](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md), [all 11 tools](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md), [migration](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md), [platform setup](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md), [decision log](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/DECISIONS.md).
+- **Simplified Chinese:** [docs/README.zh.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.zh.md) is a translation of this English guide; the Chinese notes under [docs/plugin/](https://github.com/cogito0823/dsh-motion/tree/main/docs/plugin) are legacy references. English pages and the code are authoritative.
 - **Project contracts:** [compatibility](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md), [versioning](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md), [release process](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md), [changelog](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md).
 
-`v4` in the docs is the internal pipeline generation, not a package version; the current package is `0.13.x`. See [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md).
+`v4` in the docs is the internal pipeline generation, not a package version; the current package is `0.14.x`. See [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md).
 
 ### How it works
 
@@ -132,7 +133,7 @@ Authoring and verification are deliberately separate. The model writes the conte
 - **Picture:** H.264 / `yuv420p` / SDR MP4 with `faststart`; no alpha channel or HDR.
 - **Audio:** AAC audio in the MP4; the internal master is a 48 kHz / 24-bit WAV.
 - **Rendering:** single-process. 4K and long clips take proportionally longer; split very large jobs into separate projects.
-- **Content:** no text-to-video generation, no stock-footage library, no template gallery, and no demo playback. Lemo styles are references, not assets to copy.
+- **Content:** no text-to-video generation, no stock-footage library, no template gallery, and no demo playback. Lemo styles are references, not assets to copy; no Lemo demo films or assets are bundled or redistributed.
 - **Taste:** the plugin reports facts, not an aesthetic score. Visual judgement belongs to the review skill and to you.
 - **Versioning:** the package follows the policy in [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md); `v4` names the pipeline generation, not a package version.
 
@@ -145,6 +146,8 @@ Authoring and verification are deliberately separate. The model writes the conte
 | `approval.missing` / `approval.pending` | The requirement gate is incomplete | Answer the requirement questions, then approve the remaining stages. |
 | `plan.invalid` | Timeline gaps, duration mismatch, or fps/aspect disagreement | Make scene starts contiguous, and keep duration and aspect ratio consistent with the request. |
 | `scene.contract` | Missing `window.render`/`__ready`, or a prohibited API | Fix the scene listed in `issues` and preview again. |
+| `scene.script.missing` | A local `<script src>` points at a file that does not exist | Fix the path (relative to the scene directory) or inline the script. |
+| CSS animation warning | The scene declares `transition`/`animation` | Drive motion from `render(t)`; wall-clock animation is not reproducible frame by frame. |
 | Review `FAIL` for missing audio | Narration or music was requested, but the MP4 is silent | Add the audio and review the narrated MP4. |
 | `bgm=auto` cannot find music | Offline or no usable CC0 result | The built-in synth pad is the fallback; supply a file or retry online. |
 
@@ -159,11 +162,11 @@ Authoring and verification are deliberately separate. The model writes the conte
 | Tool | What it does |
 |---|---|
 | `motion_doctor` | Checks Node, FFmpeg, FFprobe, Chrome, CJK fonts, the Lemo index, and render modules. Returns `ready`, `warnings`, and `hints`. |
-| `motion_library` | Searches the read-only Lemo index (99 styles) and returns matches with reasons and reference paths. It never downloads or plays demos. |
+| `motion_library` | Searches the read-only Lemo metadata index (99 styles) and returns matches with reasons and reference URLs. It never downloads, plays, or redistributes demos. |
 | `motion_brief_questions` | Returns the conditional requirement questions. Captions appear only when narration is requested; background music is omitted for frames-only delivery. |
 | `motion_brief_approve` | Records the user's answers as the `requirements` stage and writes `APPROVALS.json`. Requires a `confirmation` token from `ask_user_question`. |
 | `motion_approvals` | Initialises, advances, or checks the staged approval ledger. `requirements` and `start` approval require a confirmation token. |
-| `motion_html_frames` | Renders PNG previews for selected times and runs the static scene audit. `times` accepts global seconds, `scene:seconds`, or `end`. |
+| `motion_html_frames` | Renders PNG previews for selected times and runs the static scene audit; the browser session also blocks non-local scene network. `times` accepts global seconds, `scene:seconds`, or `end`. |
 | `motion_html_render` | Renders the project to one MP4 through Chrome and FFmpeg. Supports a short `frames` sample, `crf`, `quality`, `fps`, and output overrides. |
 | `motion_narrate` | Synthesises `narration.json` line by line and writes audio, `timing.json`, and `captions.srt`. |
 | `motion_audio_mix` | Renders the cue layer, mixes narration, music, and sound effects, normalises the master, and optionally muxes it into the MP4. |
@@ -215,7 +218,7 @@ dsh-motion-projects/<slug>/
 
 `brief.json` requires `schema`, `id`, `subject`, `contentType`, `audience`, `language`, `duration`, `fps`, and `aspect`. Optional fields include `tone`, `mustInclude`, `styleRefs`, `notes`, `style`, `styleText`, `delivery`, `captions`, `narration`, and `bgm`. Gate answers are stored in `APPROVALS.json`; `brief.json` remains the creative specification.
 
-`plan.json` holds the timeline. Scene `start` values must be contiguous, the first scene starts at 0, and the sum of durations must equal `duration` within one frame. `scenes.json` provides each scene's `source`, relative to the project root; the file must exist and end in `.html`/`.htm`. Full fields are documented in [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md).
+`plan.json` holds the timeline. Scene `start` values must be contiguous, the first scene starts at 0, and the sum of durations must equal `duration` within one frame. `scenes.json` provides each scene's `source`, relative to the project root; the file must exist and end in `.html`/`.htm`. Full fields are documented in [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md); [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md) is a legacy Chinese note.
 
 ### Scene contract
 
@@ -225,13 +228,25 @@ Each scene is a standalone HTML page. It must expose `window.render(t)`, where `
 |---|---|
 | Viewport | 16:9 → 1920×1080, 9:16 → 1080×1920, 1:1 → 1080×1080. Custom sizes use even `width`/`height`. |
 | Time | `render(t)` receives scene-local seconds. The first frame (`t = 0`) must already show the scene's core content. |
-| Purity | No `Date.now`, wall-clock dates, `Math.random`, network requests, or remote modules. Use a seeded PRNG and precompute static arrays for variation. |
-| CSS | No `transition`, `animation`, or `@keyframes`; all motion is computed from `t`. Static `transform`, `filter`, and `mask` are fine. |
+| Purity | No `Date.now`, wall-clock dates, `Math.random`, network requests, or remote modules. Use a seeded PRNG and precompute static arrays for variation. The renderer also blocks non-local network at the browser level. |
+| CSS | No `transition`, `animation`, or `@keyframes`; all motion is computed from `t`. Static `transform`, `filter`, and `mask` are fine. The static audit reports CSS animation declarations as a determinism warning. |
 | Assets | Images, textures, and fonts stay inside the project; use system font stacks. |
 | Layout | Readable content stays inside the safe area (≥ 5% from the edge); no clipped or overlapping text. |
 | Audit | Optional `window.__audit()` may return text boxes for layout checks. |
 
-The static audit runs before previews and rendering. It reports missing `window.render`/`window.__ready`, prohibited APIs, remote scripts/assets, missing charset/viewport metadata, and Lemo demo globals. Error-level issues block rendering; warnings are included in reports. Comments are stripped before matching so guidance in a comment does not trigger a false positive.
+### Scene isolation: two enforcement layers
+
+The local-only scene contract is enforced in two independent layers:
+
+1. **Static contract audit** (`lib/html/audit.js`) runs before previews and rendering. It reads each scene source (comments stripped, so guidance inside a comment does not trigger a false positive) and reports:
+   - errors: missing `window.render`/`window.__ready`, `Date.now`/`Math.random`, `fetch`/`XHR`/`WebSocket`/`sendBeacon`, remote modules and external scripts, missing charset/viewport metadata, and local `<script src>` files that do not exist;
+   - warnings: `performance.now`, external asset URLs, missing local stylesheets, CSS `transition`/`animation` declarations (wall-clock animation breaks `render(t)` determinism), and Lemo demo globals.
+
+   Error-level issues block rendering. The audit is a *contract check, not a sandbox*: it cannot prove a scene makes no network access.
+
+2. **Runtime network enforcement** (`v2/src/render/browser.mjs`) happens in the headless Chrome session before the first scene page is loaded. Scene pages may only reach loopback resources (the project's own local server, `localhost`/`127.0.0.1`/`[::1]`) and local schemes (`file:`, `data:`, `blob:`, `about:`); every other request is blocked by the browser. It is on by default for previews and renders, with no opt-out.
+
+Headless Chrome is launched with `--no-sandbox` for portability in CI and containers, which disables Chrome's own OS-level sandbox. Treat scene code as code running on your machine: do not render scenes you do not trust, and use a disposable environment when in doubt. See [SECURITY.md](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md).
 
 A minimal scene:
 
@@ -270,6 +285,7 @@ Chrome CDP
 
 - No per-frame PNGs, no per-scene clips, no concat list.
 - Rendering aborts before encoding when the static audit has error-level issues.
+- Scene network is restricted to loopback/local resources at the browser level (see [Scene isolation](#scene-isolation-two-enforcement-layers)).
 - A failed render deletes the partial MP4.
 - `motion_html_frames` is the only tool that writes PNGs, and only for inspection.
 
@@ -289,7 +305,7 @@ The picture is always encoded without an audio track. Sound is a second pass.
 
 The plugin bundles no music. `captions.srt` is a sidecar file; burned-in captions are drawn by the scenes.
 
-**Privacy:** the picture pipeline is local, but edge-tts sends narration lines to the Edge TTS service, and automatic music sends mood keywords to Openverse. Use `say` for offline narration, and `none` or a user-supplied file for music when the machine must stay offline.
+**Privacy:** the picture pipeline is local, and scene pages cannot reach the network beyond loopback/local resources. The optional audio features are the network exceptions: edge-tts sends narration lines to the Edge TTS service, and automatic music sends mood keywords to Openverse. Use `say` for offline narration, and `none` or a user-supplied file for music when the machine must stay offline.
 
 ### Review
 
@@ -335,14 +351,21 @@ node scripts/brief-questions.mjs "request text" --json
 node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ```
 
-`v2/` contains the optional Lemo index that `motion_library` reads, plus developer reference tooling. It is not part of the main render path; `npm run v2 -- list` shows the reference commands.
+`v2/` contains the optional Lemo metadata index that `motion_library` reads, the frozen Chrome/FFmpeg render layer that main rendering reuses, and developer reference tooling. It is not part of the main product path; `npm run v2 -- list` shows the reference commands. The old tracked showcase videos were removed from git in 0.14.0 — see [docs/v2/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/v2/README.md) to regenerate reference clips locally.
 
 ### Development
 
+The published package has **no runtime dependencies**. Development uses a small
+set of dev-only dependencies (eslint and TypeScript) for linting and type
+checking; they are not needed at runtime and are not shipped in the tarball.
+
 ```bash
+npm ci                 # install dev-only tooling (lint, type check, coverage)
 npm run check          # syntax-check every entry point
+npm run lint           # eslint .
+npm run typecheck      # tsc -p tsconfig.json (allowJs + checkJs, no emit)
 npm test               # node:test suites, including acceptance fixtures
-npm run test:coverage  # same tests with Node's built-in coverage report
+npm run test:coverage  # coverage report (CI enforces the line-coverage threshold via COVERAGE_MIN)
 npm run smoke          # package and directory contract
 npm run check:docs     # local Markdown links and heading anchors
 npm run check:examples # validate every examples/<name>/ project
@@ -351,19 +374,42 @@ npm run changelog      # regenerate CHANGELOG.md from git history
 npm pack --dry-run     # inspect the published file list
 ```
 
-The test suite covers project validation, scene audit, frame rendering, short-sample rendering, review, the requirement gate, audio cues, and music selection. Audio integration tests need Python with numpy; when it is unavailable they skip with an explicit reason.
+The test suite covers project validation, scene audit, frame rendering,
+short-sample rendering, review, the requirement gate, audio cues, and music
+selection, plus regression tests for the scene-network enforcement and the audit
+hardening. Audio integration tests need Python with numpy; when it is
+unavailable locally they skip with an explicit reason. CI (the Node 22/24 test
+jobs and the coverage job) and the release workflow set
+`MOTION_REQUIRE_INTEGRATION=1`, so a skipped audio integration test fails the
+run there instead of passing silently.
 
-CI runs Ubuntu Node 22/24 with FFmpeg and numpy, macOS/Windows `check` + `smoke`, Markdown link checks, package/tarball verification, CodeQL, and a weekly schedule. Release tags run the trusted-publishing workflow and generate release notes from git history; see [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md).
+CI runs the full suite on Ubuntu with Node 22 and 24 (FFmpeg and numpy
+installed), a required `quality` job (`npm run check`, `npm run lint`,
+`npm run typecheck`), a required `coverage (node 22)` job that enforces the
+line-coverage threshold and publishes the coverage badge data to the `badges`
+branch, a `docs` job (Markdown links + example validation), a `package` job
+(metadata + tarball install smoke), informational `check+smoke` runs on macOS
+and Windows, CodeQL, and a weekly schedule. The coverage job publishes
+`coverage.json` to the `badges` branch on pushes to `main`, which is what the
+README coverage badge reads.
+
+Required checks for a pull request to `main`: `test (node 22)`,
+`test (node 24)`, `quality`, `docs`, `package`, and `coverage (node 22)`.
+A repository ruleset requires a pull request and those checks before merge (no
+direct pushes to `main`); the macOS and Windows `check+smoke` jobs are
+informational. Release tags run the
+environment-gated trusted-publishing workflow and generate release notes from
+git history; see [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md).
 
 ```text
 lib/index.js            # tool registration and parameter schemas
 lib/html/               # doctor, library, project, gate, audit, render, review
 skills/                 # motion-director, motion-review, motion-style
 scripts/                # narration, music, SFX, mix, gate, changelog, checks
-v2/                     # optional Lemo index and reference tooling
+v2/                     # optional Lemo metadata index, frozen render layer, reference tooling
 test/                   # node:test suites and acceptance fixtures
 examples/               # runnable example projects (repo-only, not packaged)
-docs/                   # English/Chinese docs, schema, release, compatibility
+docs/                   # canonical English docs, schema, release, compatibility
 locale/                 # Plugin Manager metadata
 .github/                 # CI, release, CodeQL, Dependabot, issue/PR templates
 ```
@@ -375,7 +421,9 @@ locale/                 # Plugin Manager metadata
 - [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md) — documentation index.
 - [docs/en/TOOLS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md) — complete reference for the eleven tools.
 - [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md) and [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — project fields and module/pipeline boundaries.
+- [docs/en/DECISIONS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/DECISIONS.md) — the decision log referenced from code comments.
 - [docs/COMPATIBILITY.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md) — tested platforms and versions.
+- [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md) — version policy, history gaps, and rollback/deprecate rules.
 - [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md) and [CHANGELOG.md](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — release process and generated history.
 - [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) — third-party licenses and attribution.
 
@@ -389,12 +437,25 @@ locale/                 # Plugin Manager metadata
 - [Sponsor](https://github.com/sponsors/cogito0823) — optional support for the project.
 - [Changelog](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — generated from commits, not edited by hand.
 
-Issues and pull requests are welcome. Run `npm run check`, `npm test`, `npm run smoke`, `npm run check:docs`, and `npm run check:package` before opening a PR; see [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md).
+Issues and pull requests are welcome. Before opening a PR run `npm run check`,
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`,
+`npm run smoke`, `npm run check:docs`, `npm run check:examples`, and
+`npm run check:package`; see
+[CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md).
+All required checks must be green and a maintainer review is required before
+merge.
 
 ## License
 
 Released under the [MIT License](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE).
 
-Third-party components are not bundled and keep their own terms: Lemo-Opuscar style documents are CC BY-NC 4.0 (code MIT); Chrome/Chromium, FFmpeg, and system fonts are installed locally; automatic music searches query Openverse and download only CC0 tracks with their license metadata.
+Third-party components are not bundled and keep their own terms. Lemo-Opuscar uses a custom
+per-file license (GitHub reports `NOASSERTION`): its documents, including each style's
+`STYLE.md`, are CC BY-NC 4.0; its demo films and pictures are CC BY 4.0; its code is MIT. This
+package ships only Lemo style metadata and keeps the required attribution (see
+[NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md)); commercial use of the
+Lemo documents beyond Lemo's additional permission needs Lemo's license. Chrome/Chromium, FFmpeg,
+and system fonts are installed locally; automatic music searches query Openverse and download only
+CC0 tracks with their license metadata.
 
 `dsh-motion` is a community plugin for DeepSeek Harness.

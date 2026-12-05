@@ -1,4 +1,12 @@
-# motion plugin v4 · schema
+# motion plugin v4 · schema（历史中文笔记 · Legacy Chinese notes）
+
+> **Legacy Chinese notes.** This page is an early Chinese schema note kept for historical
+> reference. It is not the authoritative field reference: the English
+> [docs/en/SCHEMA.md](../en/SCHEMA.md) is canonical, and the implementation in `lib/html/project.js`
+> and `scripts/lib/cues.mjs` decides what is accepted.
+>
+> **历史参考。** 本页是早期中文 schema 笔记，仅作历史参考；权威字段参考是英文版
+> [docs/en/SCHEMA.md](../en/SCHEMA.md)，实际行为以代码为准。
 
 > 本文面向开发者。`brief.json` 是保存创作需求的文件名，正文称“需求”；工具名与字段名保留英文标识。
 

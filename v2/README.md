@@ -1,33 +1,44 @@
-# dsh-motion v2 · 可选 Lemo 风格参考库
+# dsh-motion v2 — optional Lemo reference layer
 
-**不是当前主渲染器。** 当前插件主路径是 v4：Agent 写 HTML/Canvas scene，`motion_html_render` 用 JPEG→ffmpeg 直出。
-v2 只保留 Lemo 99 风格索引和可选参考命令，用于给 v4 的 `motion_library` 提供风格参考。
+**Not the main renderer.** The current plugin path is v4: the agent writes HTML/Canvas scenes and
+`motion_html_render` produces an MP4 through a Chrome → JPEG → FFmpeg direct pipe. See the root
+[README.md](../README.md) and [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+`v2/` keeps:
+
+- `v2/library/lemo/index.json` — metadata for 99 Lemo styles (name, Chinese name, category, demo
+  title, upstream source, license fields). `motion_library` searches this read-only index.
+- `v2/src/render/*` — the frozen Chrome/FFmpeg render layer reused by the v4 pipeline, including
+  the runtime scene-network enforcement applied to every rendered page.
+- `v2/bin/video.mjs` — optional reference CLI for the Lemo style library.
+- `v2/src/cache.mjs`, `v2/src/lemo-library.mjs` — local cache layout and index loading.
+
+The repository tracks **only metadata**, never Lemo documents, demo pages, films, posters, or
+stills, and the npm package ships only `v2/src`, `v2/library`, and `v2/bin`.
 
 ```bash
 node v2/bin/video.mjs list --json
 node v2/bin/video.mjs search "blueprint"
 node v2/bin/video.mjs fetch blueprint
-node v2/bin/video.mjs render blueprint --duration 8
+node v2/bin/video.mjs render blueprint --duration 8 --out /tmp/lemo-blueprint
 node v2/test/run-all.mjs
 ```
 
-## 成片
+`fetch` clones upstream with `git` into `~/.cache/dsh-motion/lemo/<slug>/` (override with
+`DSH_MOTION_LEMO_CACHE`); fetched demos and locally rendered reference clips are local reference
+material — do not commit or redistribute them. Lemo's per-file license (CC BY-NC 4.0 documents,
+CC BY 4.0 films and pictures, MIT code; GitHub metadata: `NOASSERTION`) and the required attribution
+are in [NOTICE.md](../NOTICE.md).
 
-| 文件 | 风格 | 规格 |
-|---|---|---|
-| [lemo-blueprint-8s.mp4](showcase/lemo-blueprint-8s.mp4) | `lemo/blueprint` | 8s / 1920×1080 / 240 帧 |
-| [lemo-ascii-crt-6s.mp4](showcase/lemo-ascii-crt-6s.mp4) | `lemo/ascii-crt` | 6s / 1920×1080 / 180 帧 |
-| [lemo-art-deco-6s.mp4](showcase/lemo-art-deco-6s.mp4) | `lemo/art-deco` | 6s / 1920×1080 / 180 帧 |
+## Showcase videos
 
-三条来自 Lemo demo 的**可选参考渲染**（demo 在用户缓存，不在仓库）；v2 不是当前插件主路径。
+The three reference clips previously tracked in `v2/showcase/` were removed from git in 0.14.0 for
+licensing hygiene. `v2/showcase/` now only contains a README explaining how to regenerate a clip
+locally; see [showcase/README.md](showcase/README.md) and
+[docs/v2/README.md](../docs/v2/README.md).
 
-## 库
+## See also
 
-`v2/library/lemo/index.json`：99 个 Lemo 风格（名称/中文/分类/demo/source/license）。
-**demo 不存仓库**；首次 `fetch <slug>` 拉取到 `~/.cache/dsh-motion/lemo/<slug>/`（可用 `DSH_MOTION_LEMO_CACHE` 覆盖），之后直接 `render`。
-3 条 showcase 是已渲染产物，不依赖仓库里的 demo。
-
-## 设计
-
-- [v2 说明](../docs/v2/README.md)
-- 主插件：[README](../README.md) · [ARCHITECTURE](../ARCHITECTURE.md)
+- [docs/v2/README.md](../docs/v2/README.md) — the canonical description of the v2 layer.
+- [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md) — runtime matrix.
+- [NOTICE.md](../NOTICE.md) — third-party licenses and Lemo attribution.

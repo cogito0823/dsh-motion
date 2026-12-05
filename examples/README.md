@@ -11,7 +11,7 @@ run the renderer without inventing a project from scratch.
 
 | Example | Subject | Duration | FPS | Stage | Scenes | Demo |
 |---|---|---|---|---|---|---|
-| [`sky-blue/`](sky-blue/) | 为什么天空是蓝的 — Rayleigh scattering | 15 s / 450 frames | 30 | 1920×1080 (16:9) | 3 | [`demo.gif`](sky-blue/demo.gif) |
+| [`sky-blue/`](sky-blue/) | Why the sky is blue — Rayleigh scattering (the on-screen copy is Chinese) | 15 s / 450 frames | 30 | 1920×1080 (16:9) | 3 | [`demo.gif`](sky-blue/demo.gif) |
 
 ![sky-blue demo — 15 s, 640×360, 12 fps](sky-blue/demo.gif)
 
@@ -21,8 +21,10 @@ run the renderer without inventing a project from scratch.
 - Chrome or Chromium (the renderer discovers it; set `MOTION_CHROME` to point at a specific binary)
 - `ffmpeg` and `ffprobe` on `PATH`
 
-No `npm install`, network, or Python is needed: the renderer is plain Node, and the scenes are
-self-contained HTML (no external assets, system font stacks).
+No `npm install`, network, or Python is needed to validate, preview, or render an example: the
+renderer is plain Node, and the scenes are self-contained HTML (no external assets, system font
+stacks). A fresh development checkout does use `npm ci` for the repository's dev-only lint and
+type-check tooling, but that is not needed to run the examples.
 
 ## Preview and render
 
@@ -75,9 +77,10 @@ examples.
 
 `test/fixtures/acceptance/sky-blue/` is a **separate copy** used as input by the automated tests
 (`test/plugin-html.test.mjs`). Do not edit the fixture when working on the example: the fixture is
-test data, while `examples/sky-blue/` is the human-facing runnable project. CI validates the
-fixture; it does not validate this directory, so keep the two copies in sync by hand if the
-project contract changes.
+test data, while `examples/sky-blue/` is the human-facing runnable project. CI validates both: the
+test suites consume the fixture, and the `docs` job runs `npm run check:examples`, which validates
+every project under `examples/`. Keep the two copies in sync by hand if the project contract
+changes.
 
 ## Repository hygiene
 

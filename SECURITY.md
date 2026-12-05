@@ -9,9 +9,9 @@ on a best-effort basis, per the rolling support window in
 
 | Version | Status |
 |---|---|
-| 0.13.x | :white_check_mark: Supported — current line; security fixes land in the latest release |
-| 0.12.x | Critical fixes only, best effort, during its support window (see [VERSIONING.md](VERSIONING.md)) |
-| 0.11.x and older | :x: Unsupported |
+| 0.14.x | :white_check_mark: Supported — current line; security fixes land in the latest release |
+| 0.13.x | Critical fixes only, best effort, for its support window after 0.14.0 (see [VERSIONING.md](VERSIONING.md)) |
+| 0.12.x and older | :x: Unsupported |
 
 The project is pre-1.0; breaking changes are allowed between minor versions and
 are marked in the changelog and release notes. If you are on an older line,
@@ -32,8 +32,16 @@ Use GitHub private vulnerability reporting:
 3. Describe the issue in the private advisory. The maintainer is notified and
    can reply there.
 
-The project does not publish a contact email address; GitHub private
-vulnerability reporting is the security contact. See
+GitHub private vulnerability reporting is enabled for this repository. If the
+Security tab or the direct advisory link is temporarily unavailable (for example
+a GitHub incident, or an account that cannot open advisories), open a **minimal
+public issue** stating only that you need a private security channel — do not
+include the vulnerability, a reproduction, or affected-version details in it.
+The maintainer will arrange the private route before any technical detail is
+shared.
+
+The project does not publish a contact email address, PGP key, or bug bounty;
+GitHub private vulnerability reporting is the security contact. See
 [SUPPORT.md](SUPPORT.md) for ordinary (non-security) support.
 
 ### What to include
@@ -68,12 +76,16 @@ the report.
 ### In scope
 
 - **Plugin code**: `lib/index.js`, `lib/html/`, `scripts/` (including the
-  Python helpers in `scripts/lib/`), and `v2/src/render/`.
-- **Scene execution and audit**: bypasses of the scene static audit or the local
-  render server that let an agent-authored scene load remote content, read local
-  files it should not reach, or otherwise escape the intended project boundary.
-  The audit is a contract check, not a browser sandbox; reports should show a
-  concrete impact, not only that an audit rule can be evaded.
+  Python helpers in `scripts/lib/`), and `v2/src/`.
+- **Scene execution and isolation**: bypasses of the renderer's two scene
+  controls — the runtime network enforcement in the browser session (scene
+  pages may only reach loopback/local resources) and the static contract audit —
+  that let an agent-authored scene load remote content, read local files it
+  should not reach, escape the intended project boundary, or otherwise defeat
+  isolation in a way with concrete impact. The static audit is a contract check,
+  not a sandbox; a report limited to "an audit rule can be evaded" is not enough
+  on its own. Also in scope: something that lets a scene escape the
+  network-blocked browser session into a *different* origin/network path.
 - **Path traversal**: project resolution, `scenes.json` sources, media and asset
   paths, or output paths that allow reading or writing files outside the project
   directory or the intended cache/output location.
@@ -83,11 +95,13 @@ the report.
 - **Approval gate integrity**: bypassing the requirement gate so that previews or
   renders run without the approvals the user was asked to give, or undetected
   tampering with the approval record.
-- **Supply chain**: the npm tarball and release workflow — unexpected files or
-  lifecycle scripts in the published package, a release that does not match the
-  tagged commit, or a path that would let a pull request compromise Trusted
-  Publishing/OIDC release credentials. The package has no runtime dependencies,
-  no install scripts, and uses Node.js built-ins only.
+- **Supply chain and release credentials**: the npm tarball and release workflow
+  — unexpected files or lifecycle scripts in the published package, the release
+  environment's OIDC/Trusted Publishing path, a release that does not match the
+  tagged commit, the coverage-badge publishing branch, or a path that would let a
+  pull request compromise publishing credentials. The published package has no
+  runtime dependencies and no install scripts; the development-only lint/type
+  dependencies are not part of the installed package.
 
 ### Out of scope
 
@@ -95,6 +109,13 @@ the report.
   optional `edge-tts` package, Openverse, or other local tools. Report those to
   their maintainers. This package does not bundle those binaries or dependencies;
   see [NOTICE.md](NOTICE.md).
+- **The documented `--no-sandbox` launch**: headless Chrome is launched with
+  `--no-sandbox` for portability in CI and containers. This is a documented
+  deliberate configuration (the runtime network allowlist is the isolation layer
+  that ships with it), so "Chrome has no OS sandbox" alone is not a vulnerability
+  report. A report still needs a concrete impact beyond that known trade-off,
+  such as remote content being loaded despite the network enforcement, or scene
+  code escaping the project boundary.
 - **Documented network behavior**: narration through `edge-tts` sends narration
   lines to the Edge TTS service, and automatic music selection sends mood
   keywords to Openverse. This is documented in [README.md](README.md) and is a
@@ -105,7 +126,8 @@ the report.
   aesthetic issues, missing fonts, rendering performance, or the content the
   model writes.
 - **Expected local behavior**: a user choosing to render a very long or very
-  large project, or to use `edge-tts`/`bgm=auto` on purpose.
+  large project, or to use `edge-tts`/`bgm=auto` on purpose, or fetching
+  third-party style reference documents into the local cache.
 - **Attacks that require control of the user's machine, browser profile, or
   GitHub account**, and social-engineering reports.
 - **Issues in the example projects under `examples/`** that do not affect the

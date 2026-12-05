@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for taking the time to report a problem. Before filing:
 
-        - **Security issues must not be reported here.** Use the private route in the [security policy](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md).
+        - **Security issues must not be reported here.** Use the private route in the [security policy](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md); if the private advisory link is unavailable, open a minimal issue asking for a private channel without posting any vulnerability details.
         - Run `motion_doctor` in a DSH session and paste its output below.
         - Read the [README](https://github.com/cogito0823/dsh-motion#readme), especially the common-issues table, and search existing issues first.
         - This is a single-maintainer, best-effort project. A reproducible report with exact versions gets fixed fastest.
@@ -33,7 +33,7 @@ body:
     attributes:
       label: dsh-motion version
       description: The exact version installed in your DSH profile, from `npm ls dsh-motion`, the plugin manager, or the npm page. Do not guess.
-      placeholder: "0.13.x"
+      placeholder: "0.14.x"
     validations:
       required: true
 

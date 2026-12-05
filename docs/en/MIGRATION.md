@@ -63,7 +63,7 @@ Removed in `0.11.0` (the v4 rewrite):
 | `scripts/scaffold.mjs`, `scripts/dev.mjs`, `scripts/build-style-index.mjs`, `scripts/check-meta.mjs`, `scripts/run-report.mjs`, `scripts/timeline-check.mjs`, `scripts/projects.mjs` | Current tools and `scripts/` CLIs listed in [TOOLS.md](TOOLS.md#backing-node-scripts-debugging-only) |
 | Manim/manimgx/sympy venv, `MOTION_PROJECTS_HOME`, project-set `registry.json`, metrics `.dsh-motion/metrics.jsonl`, HyperFrames post/build integration | Removed. Projects live under `<session working directory>/dsh-motion-projects/`; Chrome + FFmpeg are the render path |
 | Skills `animation-router`, `design-spec`, `qa-rubric` | Skills `motion-director`, `motion-review`, `motion-style` |
-| Bundled `showcase/` projects and demo videos | No demos are shipped; the regression fixtures under `test/fixtures/acceptance/` are not templates |
+| Bundled `showcase/` projects and demo videos | No demos are shipped: no Lemo demo assets and no Lemo-derived showcase clips are tracked (the old `v2/showcase/*.mp4` files were removed in 0.14.0). The regression fixtures under `test/fixtures/acceptance/` are not templates |
 
 Removed in `0.12.0`:
 

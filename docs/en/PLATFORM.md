@@ -69,7 +69,14 @@ file.
 - Launch flags are deterministic/offline-oriented: background networking, component updates,
   default apps, extensions, sync, audio, first-run prompts, and scrollbars are disabled;
   `--force-device-scale-factor=1` fixes the scale; `--no-sandbox`, `--disable-setuid-sandbox`, and
-  `--disable-dev-shm-usage` keep it working in containers and CI.
+  `--disable-dev-shm-usage` keep it working in containers and CI. `--no-sandbox` disables Chrome's
+  OS-level sandbox and is a documented trade-off; scene isolation comes from the runtime network
+  enforcement below, not from the sandbox. See [SECURITY.md](../../SECURITY.md).
+- **Runtime network enforcement:** before the first scene page loads, the CDP session installs
+  `Fetch` request interception. Scene pages may request only loopback resources (the project's own
+  static server, `localhost` / `127.0.0.1` / `[::1]`) and local schemes (`file:`, `data:`, `blob:`,
+  `about:`); every other request is failed by the browser. This applies to previews, renders, and
+  the optional v2 Lemo-demo reference path, and it has no opt-out.
 - GPU acceleration is disabled by default for determinism (`--disable-gpu`). Write scenes with
   Canvas 2D, DOM, and CSS; do not rely on WebGL.
 - Chrome gets a freshly created temporary profile directory (under the OS temp dir) and a random
@@ -127,8 +134,8 @@ empty boxes ("tofu"). Install a CJK font before authoring Chinese scenes:
 
 Use system font stacks in scenes, for example
 `"PingFang SC", "Noto Sans CJK SC", "Source Han Sans", "Helvetica Neue", sans-serif`.
-Do not reference `http(s)://` fonts; the static audit warns about external assets and the renderer
-must work offline.
+Do not reference `http(s)://` fonts; the static audit warns about external assets and the browser
+blocks them at render time, because the renderer must work offline.
 
 ## Narration TTS
 
@@ -184,7 +191,8 @@ Sound-effect placement uses FFmpeg only.
 
 The **picture pipeline is local**: Chrome renders local HTML/Canvas, and FFmpeg encodes local
 frames. Scene assets (images, textures, fonts) must be local; remote scripts and external asset URLs
-are rejected or warned by the static audit.
+are reported by the static audit and blocked at the browser level during rendering. The static audit
+is the contract check; the browser session is the enforcement.
 
 The following steps need the network, and each can be avoided:
 
@@ -192,7 +200,7 @@ The following steps need the network, and each can be avoided:
 |---|---|---|
 | `edge` narration | Sends each narration line to the Edge TTS service | Use `say` on macOS, or skip narration; for edge behind a proxy, set `narration.json` `edge.proxy` |
 | `bgm=auto` music | Searches Openverse and downloads a CC0 track | Use `bgm=file` with a file inside the project; or pre-populate `audio/bgm/selection.json` + the track so the snapshot is reused; or let the picker fail over to the deterministic synth pad (`audio/bgm/bed.wav`) |
-| Lemo style documents | `motion_library` returns reference URLs (the agent may fetch STYLE.md) | Use already-cached documents (`~/.cache/dsh-motion/lemo/<slug>/` or `DSH_MOTION_LEMO_CACHE`) or translate the style from the index metadata |
+| Lemo style documents | `motion_library` returns reference URLs (the agent or user may fetch a `STYLE.md`; the optional `v2/bin/video.mjs fetch` also clones the upstream repo and needs `git`) | Use already-cached documents (`~/.cache/dsh-motion/lemo/<slug>/` or `DSH_MOTION_LEMO_CACHE`) or translate the style from the index metadata. Fetched material stays under Lemo's own license — see [NOTICE.md](../../NOTICE.md) |
 | Plugin install | npm / DSH plugin registry | Install from a local package archive if the environment allows it |
 
 Notes for proxied setups:
@@ -212,15 +220,20 @@ X11/Wayland nor Xvfb. A typical CI job installs Node 22+, Chrome/Chromium, and F
 ```bash
 npm ci
 npm run check
+npm run lint
+npm run typecheck
 npm test
+npm run test:coverage
 npm run smoke
 npm pack --dry-run
 ```
 
-The test suite covers project validation, the scene audit, frame rendering, short-sample rendering,
-review, the requirement gate, audio cues, and music selection. Audio integration tests need Python
-with numpy; when unavailable they skip with an explicit reason instead of failing. Rendering tests
-need Chrome and FFmpeg installed.
+The test suite covers project validation, the scene audit and its hardening, runtime scene-network
+enforcement, frame rendering, short-sample rendering, review, the requirement gate, audio cues, and
+music selection. Audio integration tests need Python with numpy; when unavailable locally they skip
+with an explicit reason instead of failing. Rendering tests need Chrome and FFmpeg installed. CI
+and the release workflow set `MOTION_REQUIRE_INTEGRATION=1`, so a skipped audio integration test
+fails the run there.
 
 Render cost is roughly proportional to frames × resolution. For reference, a 450-frame
 1920×1080 / 30 fps film rendered in about 33 seconds on an Apple M3 Max, including Chrome startup.
@@ -236,7 +249,9 @@ restricted profile, make sure the host can:
 - write inside the project directory (`dsh-motion-projects/<slug>/`) and the OS temporary directory
   (Chrome profile, partial files);
 - listen on loopback `127.0.0.1` (temporary static server and Chrome DevTools port);
-- reach the network only if you use `edge` narration or `bgm=auto` (both optional).
+- reach the network only if you use `edge` narration or `bgm=auto` (both optional). Rendering
+  itself never needs outbound network for the picture: scene requests are limited to loopback/local
+  resources at the browser level.
 
 The plugin writes logs to `$DSH_HOME/logs/motion.log` (default `~/.dsh/logs/motion.log`). It does
 not install packages, modify system settings, or request screen-recording/accessibility
@@ -257,7 +272,7 @@ Linux instructions.
 | `MOTION_FFPROBE` | Probing, review, SFX/mux timing | Path to `ffprobe`. |
 | `MOTION_TTS_PYTHON` | `edge` narration, audio mixing | Python interpreter with `edge-tts` and/or numpy installed. |
 | `DSH_HOME` | Logging, optional music cache | Logs go to `$DSH_HOME/logs/motion.log`; music cache under `$DSH_HOME/cache/dsh-motion/music/`. |
-| `DSH_MOTION_LEMO_CACHE` | Optional Lemo reference tooling | Cache directory for Lemo style documents. |
+| `DSH_MOTION_LEMO_CACHE` | Optional Lemo reference tooling, `motion_library` local lookups | Cache directory for fetched Lemo style documents (`~/.cache/dsh-motion/lemo` by default). Fetched material keeps Lemo's own license terms. |
 | `PATH` | Everything | Used for default `ffmpeg` / `ffprobe` / `chrome` lookup and for `curl`. |
 
 The legacy `MOTION_PROJECTS_HOME` no longer exists; projects live under the session working
@@ -281,4 +296,4 @@ directory. See [MIGRATION.md](MIGRATION.md).
 | Windows: `MOTION_CHROME` path is ignored | Path with spaces not quoted, or file missing | Quote the full path and confirm the file exists. |
 
 For the requirement gate and scene contract, see [SCHEMA.md](SCHEMA.md) and
-[ARCHITECTURE.md](ARCHITECTURE.md). For tool behavior and defaults, see [TOOLS.md](TOOLS.md).
+[ARCHITECTURE.md](../../ARCHITECTURE.md). For tool behavior and defaults, see [TOOLS.md](TOOLS.md).
