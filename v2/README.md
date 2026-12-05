@@ -9,7 +9,9 @@
 - `v2/library/lemo/index.json` — metadata for 99 Lemo styles (name, Chinese name, category, demo
   title, upstream source, license fields). `motion_library` searches this read-only index.
 - `v2/src/render/*` — the frozen Chrome/FFmpeg render layer reused by the v4 pipeline, including
-  the runtime scene-network enforcement applied to every rendered page.
+  the runtime scene-network enforcement applied to every rendered page (exact render-server origin
+  only; WebSocket/EventSource/workers/Service Worker/WebRTC/WebTransport disabled; external DNS
+  fails).
 - `v2/bin/video.mjs` — optional reference CLI for the Lemo style library.
 - `v2/src/cache.mjs`, `v2/src/lemo-library.mjs` — local cache layout and index loading.
 

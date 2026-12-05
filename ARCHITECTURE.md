@@ -35,7 +35,7 @@ motion_html_frames
    lib/html/render.js    Chrome CDP → PNG (for frame inspection only)
    ▼
 motion_html_render
-   v2/src/render         runtime network enforcement (loopback/local only)
+   v2/src/render         runtime scene-network enforcement (exact server origin)
    lib/html/render.js    Chrome captureBuffer(JPEG)
                          → ffmpeg image2pipe
                          → H.264 / yuv420p / faststart
@@ -72,7 +72,7 @@ optional Lemo reference index:
 
 ```text
 v2/src/render/browser.mjs    Chrome discovery + a self-contained CDP client; captureBuffer(JPEG);
-                             runtime network enforcement for scene pages
+                             runtime scene-network enforcement for scene pages
 v2/src/render/stream.mjs     JPEG Buffer → ffmpeg image2pipe (the direct-render core)
 v2/src/render/html.mjs       loopback static HTTP server for scene pages
 v2/src/render/probe.mjs      ffprobe facts + signalstats blank-frame scan
@@ -127,11 +127,20 @@ The renderer calls `window.render(t)` with scene-local seconds and waits for the
 ### Runtime network enforcement
 
 Before the first scene page is loaded, `openBrowser` installs browser-level request interception
-(CDP `Fetch.enable` + `Fetch.requestPaused`) in the headless Chrome session it controls. Requests
-from scene pages are allowed only when they target loopback resources (the project's own loopback
-static server, `localhost` / `127.0.0.1` / `[::1]`, for HTTP(S) and WebSocket) or use a local scheme
-(`file:`, `data:`, `blob:`, `about:`). Every other request is failed at the browser level with
-`BlockedByClient`. This applies to frame previews, full renders, and the optional v2 Lemo-demo
+(CDP `Fetch.enable` + `Fetch.requestPaused`) in the headless Chrome session it controls. Callers pass
+`allowedOrigins`: for the main pipeline and the v2 Lemo-demo path that is the exact origin of the
+project's temporary static server (`http://127.0.0.1:<port>`). Requests from scene pages are allowed
+only when they match one of those origins for HTTP(S), or use a local scheme (`file:`, `data:`,
+`blob:`, `about:`); every other request is failed at the browser level with `BlockedByClient`. Other
+loopback ports/hosts are not allowed, and omitting `allowedOrigins` fails closed.
+
+`Fetch` only sees HTTP(S). Two further layers close the rest: before any page script runs,
+`Page.addScriptToEvaluateOnNewDocument` installs a lockdown that replaces `WebSocket`, `EventSource`,
+`Worker`/`SharedWorker`, `navigator.serviceWorker.register`, `RTCPeerConnection`, `WebTransport`, and
+`navigator.sendBeacon` with throwing stubs (workers would not inherit the page-level `Fetch`
+interception, and Service Worker requests go through their own network path); and Chrome is launched
+with `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost`, so external host
+names do not resolve. This applies to frame previews, full renders, and the optional v2 Lemo-demo
 reference path, because all of them go through `openBrowser`; it is an enforcement layer, not a
 warning, and there is no opt-out environment variable.
 

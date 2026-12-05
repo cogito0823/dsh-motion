@@ -131,7 +131,7 @@ export async function renderStreaming(projectDir, scenes, options = {}) {
   let rendered = 0
   try {
     server = await startStaticServer(projectDir)
-    browser = await openBrowser({ chrome: options.chrome, width, height })
+    browser = await openBrowser({ chrome: options.chrome, width, height, allowedOrigins: [server.url] })
     pipe = createJpegPipe(outMp4, { fps, crf })
     if (options.onProgress) {
       options.onProgress({ phase: 'start', fps, width, height, plannedFrames: remaining, chrome: browser.chrome })

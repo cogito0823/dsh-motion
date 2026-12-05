@@ -131,14 +131,18 @@ renderer/doctor contain Windows path discovery (`PROGRAMFILES`, `LOCALAPPDATA`,
 exercised for 0.14.0. WSL inherits the Linux caveats plus the Windows-vs-Linux
 path split; none of it is CI coverage.
 
-**Scene network controls.** 0.14.0 enforces scene isolation in the browser that
-renders the frames, so Chrome must expose the CDP `Fetch` domain; any current
-Chrome/Chromium build does. Scene pages can reach only the loopback static
-server and local `file:`/`data:`/`blob:`/`about:` resources. There is no
-documented toggle, and a scene that depended on remote resources will now fail
-to load them (the static audit reports the contract issues and the browser
-blocks the request). Headless Chrome is launched with `--no-sandbox` for
-portability; see [SECURITY.md](../SECURITY.md).
+**Scene network controls.** The renderer enforces scene isolation in the browser
+that renders the frames, so Chrome must expose the CDP `Fetch` domain; any
+current Chrome/Chromium build does. Scene pages can reach only that project's
+exact render-server origin (`http://127.0.0.1:<port>`) and local
+`file:`/`data:`/`blob:`/`about:` resources. Non-HTTP paths are disabled before
+page scripts run (WebSocket, EventSource, `Worker`/`SharedWorker`,
+`navigator.serviceWorker.register`, WebRTC, WebTransport, `sendBeacon`) and
+Chrome fails external DNS resolution. There is no documented toggle, and a scene
+that depended on remote (or other-loopback) resources will now fail to load
+them; the static audit reports the contract issues and the browser blocks the
+request. Headless Chrome is launched with `--no-sandbox` for portability; see
+[SECURITY.md](../SECURITY.md).
 
 ## Troubleshooting
 

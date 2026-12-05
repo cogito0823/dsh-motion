@@ -22,7 +22,7 @@ import { auditProject, auditScene } from '../lib/html/audit.js'
 import { ffmpegBin as audioFfmpegBin, ffprobeBin as audioFfprobeBin } from '../scripts/lib/audio.mjs'
 import { doctor } from '../lib/html/doctor.js'
 import { _escapeCell } from '../lib/html/review.js'
-import { findChrome, isAllowedNetworkUrl, openBrowser } from '../v2/src/render/browser.mjs'
+import { findChrome, isAllowedNetworkUrl, normalizeAllowedOrigins, openBrowser } from '../v2/src/render/browser.mjs'
 import { ffmpegBin, ffprobeBin } from '../v2/src/render/assemble.mjs'
 import { startStaticServer } from '../v2/src/render/html.mjs'
 import * as htmlRenderer from '../v2/src/render/html.mjs'
@@ -85,6 +85,9 @@ const chromePath = (() => {
   }
 })()
 const chromeSkip = chromePath ? false : 'Chrome 不可用（未找到 Chrome/Chromium 或 MOTION_CHROME 无效），跳过运行期离线集成断言'
+if (process.env.MOTION_REQUIRE_INTEGRATION === '1' && chromeSkip) {
+  throw new Error(`MOTION_REQUIRE_INTEGRATION=1 要求 Chrome 可用：${chromeSkip}`)
+}
 
 /* ------------------------------------------------------------------ *
  * 1. MOTION_FFMPEG / MOTION_FFPROBE 覆盖所有调用路径
@@ -221,43 +224,67 @@ test('doctor: ffmpeg/ffprobe 检查与渲染用同一 env 覆盖真值（保持�
  * 2. 运行期离线约束：URL 白名单 + Chrome 集成
  * ------------------------------------------------------------------ */
 
-test('offline: 只放行回环 http(s)/ws(s) 与本地 scheme', () => {
+test('offline: http(s) 只放行 render server 的精确 origin，ws 与其它回环端口一律拦截', () => {
+  const allowedOrigins = ['http://127.0.0.1:8123']
   const allowed = [
     'http://127.0.0.1:8123/scenes/title/index.html',
-    'http://localhost:9999/pixel.png',
-    'http://[::1]:9/core/lib.js',
-    'https://127.0.0.1:1/font.woff2',
-    'ws://127.0.0.1:9/ws',
+    'http://127.0.0.1:8123/pixel.png?cache=1',
     'file:///tmp/scene.png',
     'data:image/png;base64,AAAA',
     'blob:http://127.0.0.1:1/2b0e',
     'about:blank',
   ]
   const blocked = [
+    // 其它回环 host / 端口不是「项目自己的服务」，不再放行
+    'http://127.0.0.1:9999/admin',
+    'http://localhost:8123/x',
+    'http://[::1]:8123/x',
+    'https://127.0.0.1:8123/x',
+    // ws(s) 一律拦截（WebSocket 还会在 init script 里直接禁用）
+    'ws://127.0.0.1:8123/ws',
+    'wss://127.0.0.1:8123/ws',
+    'ws://127.0.0.1:9/ws',
+    // 外部与伪装
     'https://example.com/evil.js',
     'http://sub.example.com/x',
     'http://127.0.0.1.evil.com/x',
     'http://127.0.0.1@evil.com/x',
     'http://user:pass@example.com/x',
     'wss://socket.example.com/ws',
-    'ws://example.com/ws',
     'ftp://127.0.0.1/x',
     'chrome://version',
     'not a url',
   ]
-  for (const url of allowed) assert.equal(isAllowedNetworkUrl(url), true, `应放行：${url}`)
-  for (const url of blocked) assert.equal(isAllowedNetworkUrl(url), false, `应拦截：${url}`)
+  for (const url of allowed) assert.equal(isAllowedNetworkUrl(url, allowedOrigins), true, `应放行：${url}`)
+  for (const url of blocked) assert.equal(isAllowedNetworkUrl(url, allowedOrigins), false, `应拦截：${url}`)
+
+  // fail closed：没有 allowedOrigins 时 http(s) 全部拦截，本地 scheme 仍放行
+  assert.equal(isAllowedNetworkUrl('http://127.0.0.1:8123/x'), false)
+  assert.equal(isAllowedNetworkUrl('file:///tmp/scene.png'), true)
+
+  // origin 归一化：同一 origin 的写法等价，非法值忽略
+  assert.deepEqual(
+    normalizeAllowedOrigins(['http://127.0.0.1:8123/', 'http://127.0.0.1:8123', 'not-a-url']),
+    ['http://127.0.0.1:8123'],
+  )
 })
 
-test('offline: 本地页面照常加载，外网 fetch 与外部导航在浏览器层失败', { skip: chromeSkip }, async () => {
+test('offline: 只放行本项目 origin；外部 fetch/导航、其它回环端口、WS/SW/Worker 全部被拦截', { skip: chromeSkip }, async () => {
   const server = await startStaticServer(OFFLINE_FIXTURE)
-  const browser = await openBrowser({ chrome: chromePath, width: 640, height: 360, timeoutMs: 20000 })
+  const otherServer = await startStaticServer(OFFLINE_FIXTURE)
+  const browser = await openBrowser({
+    chrome: chromePath,
+    width: 640,
+    height: 360,
+    timeoutMs: 20000,
+    allowedOrigins: [server.url],
+  })
   try {
     await browser.goto(`${server.url}/index.html`, { readyTimeoutMs: 10000 })
     const probe = await browser.evaluate('window.__probe')
     assert.ok(probe.external?.startsWith('blocked:'), `外部 fetch 应被拦截，实际：${probe.external}`)
-    assert.equal(probe.loopback, 'ok:loopback-ok', '回环静态资源应照常加载')
-    assert.equal(probe.image, 'loaded', '回环图片应照常加载')
+    assert.equal(probe.loopback, 'ok:loopback-ok', '本项目静态资源应照常加载')
+    assert.equal(probe.image, 'loaded', '本项目图片应照常加载')
 
     const externalAgain = await browser.evaluate(
       "fetch('http://example.org/render-hardening-blocked-2.json').then(() => 'allowed', (error) => `blocked:${error.name}`)",
@@ -270,7 +297,32 @@ test('offline: 本地页面照常加载，外网 fetch 与外部导航在浏览�
     )
     assert.equal(loopbackAgain, 'loopback-ok')
 
-    // render(t) 逐帧驱动不受离线约束影响（要在外部导航把页面换成错误页之前断言）。
+    // 其它回环 host/端口不是「项目自己的服务」：同样必须被拦截。
+    const otherLoopback = await browser.evaluate(
+      `fetch(${JSON.stringify(otherServer.url + '/loopback.txt')}).then(() => 'allowed', (error) => 'blocked:' + error.name)`,
+      { awaitPromise: true },
+    )
+    assert.match(otherLoopback, /^blocked:/, `非本项目回环端口应被拦截，实际：${otherLoopback}`)
+
+    // Fetch 覆盖不到的网络 API：在 init script 里直接抛 SecurityError。
+    const apiProbe = await browser.evaluate(`(() => {
+      const attempt = (fn) => { try { fn(); return 'allowed' } catch (error) { return 'blocked:' + error.name } }
+      return {
+        websocket: attempt(() => new WebSocket('ws://127.0.0.1:1/ws')),
+        eventSource: attempt(() => new EventSource('http://127.0.0.1:1/events')),
+        worker: attempt(() => new Worker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' })))),
+        sharedWorker: attempt(() => new SharedWorker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' })))),
+        sendBeacon: attempt(() => navigator.sendBeacon('http://example.org/beacon', 'x')),
+        serviceWorker: attempt(() => navigator.serviceWorker.register('/sw.js')),
+        webTransport: typeof WebTransport === 'function' ? attempt(() => new WebTransport('https://example.org/')) : 'unavailable',
+      }
+    })()`)
+    for (const [name, value] of Object.entries(apiProbe)) {
+      if (value === 'unavailable') continue
+      assert.equal(value, 'blocked:SecurityError', `${name} 必须在渲染沙箱里被禁用，实际：${value}`)
+    }
+
+    // render(t) 逐帧驱动不受网络约束影响。
     await browser.setTime(0.5)
     assert.equal(await browser.evaluate('window.__t'), 0.5)
 
@@ -285,11 +337,19 @@ test('offline: 本地页面照常加载，外网 fetch 与外部导航在浏览�
       blocked.some((item) => item.url === 'http://example.com/render-hardening-blocked.json'),
       `拦截记录缺少外部 fetch：${JSON.stringify(blocked)}`,
     )
+    assert.ok(
+      blocked.some((item) => item.url === `${otherServer.url}/loopback.txt`),
+      `拦截记录缺少非本项目回环请求：${JSON.stringify(blocked)}`,
+    )
     assert.ok(blocked.some((item) => item.resourceType === 'Document'), '拦截记录缺少外部主文档导航')
-    assert.ok(blocked.every((item) => !item.url.startsWith(server.url)), '回环请求不应被拦截')
+    assert.ok(
+      blocked.every((item) => !item.url.startsWith(`${server.url}/`)),
+      '本项目 origin 的请求不应被拦截',
+    )
   } finally {
     await browser.close().catch(() => {})
     await server.close().catch(() => {})
+    await otherServer.close().catch(() => {})
   }
 })
 

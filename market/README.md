@@ -30,7 +30,7 @@ The entry describes the current feature set, not the old Manim-era product:
 - **Requirement gate:** the relevant questions are put to the user and approved before previews
   or renders run.
 - **Local and deterministic:** no npm runtime dependencies, no hosted render service; scene
-  network is restricted to loopback/local resources.
+  network is restricted to the project's own render-server origin and local schemes.
 
 Both descriptions are one sentence, end with a period, and use the same claims as the root
 [README.md](../README.md). The live listing on the community site may lag this file until the

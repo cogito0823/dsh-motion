@@ -38,7 +38,7 @@ No text-to-video model, no template gallery, no demo playback. The content is co
 The model writes the content. The plugin handles the parts that must stay consistent and verifiable: requirement checks, scene validation, rendering, audio, and delivery review.
 
 - **Requirements before rendering.** The agent must put the relevant questions to you first (audience, style, narration, captions when relevant, music, duration, aspect ratio, frame rate). Previewing requires approved requirement answers; rendering requires the whole approval sequence for the project.
-- **Reproducible frames.** Every frame is determined by time alone: scenes use no clocks, randomness, or network calls. On the same machine and browser, the same time produces the same frame, so a preview is a reliable sample of the final video. The renderer enforces the local-only scene model in two layers: a static contract audit rejects prohibited APIs before rendering, and the browser session blocks scene network requests so only the project's loopback server and local resources can load.
+- **Reproducible frames.** Every frame is determined by time alone: scenes use no clocks, randomness, or network calls. On the same machine and browser, the same time produces the same frame, so a preview is a reliable sample of the final video. The renderer enforces the local-only scene model in two layers: a static contract audit rejects prohibited APIs before rendering, and the browser session permits only that project's own render-server origin and local schemes, disables WebSocket/EventSource/workers/Service Worker/WebRTC/WebTransport, and fails external DNS lookups.
 - **Local rendering.** Chrome captures frames and pipes them into FFmpeg; the package has no npm runtime dependencies and does not send scene data to a hosted render service.
 - **Optional audio, added afterward.** The picture is rendered silent. Narration, music, and sound effects are mixed into the final audio track only when the request asks for them.
 - **Evidence-based review.** `motion_review` checks duration, frame count, resolution, blank frames, the scene contract, and audio presence, then returns `PASS` / `WARN` / `FAIL`. It does not assign an aesthetic score.
@@ -166,7 +166,7 @@ Authoring and verification are deliberately separate. The model writes the conte
 | `motion_brief_questions` | Returns the conditional requirement questions. Captions appear only when narration is requested; background music is omitted for frames-only delivery. |
 | `motion_brief_approve` | Records the user's answers as the `requirements` stage and writes `APPROVALS.json`. Requires a `confirmation` token from `ask_user_question`. |
 | `motion_approvals` | Initialises, advances, or checks the staged approval ledger. `requirements` and `start` approval require a confirmation token. |
-| `motion_html_frames` | Renders PNG previews for selected times and runs the static scene audit; the browser session also blocks non-local scene network. `times` accepts global seconds, `scene:seconds`, or `end`. |
+| `motion_html_frames` | Renders PNG previews for selected times and runs the static scene audit; the browser session also enforces the scene-network isolation described under [Scene isolation](#scene-isolation-two-enforcement-layers). `times` accepts global seconds, `scene:seconds`, or `end`. |
 | `motion_html_render` | Renders the project to one MP4 through Chrome and FFmpeg. Supports a short `frames` sample, `crf`, `quality`, `fps`, and output overrides. |
 | `motion_narrate` | Synthesises `narration.json` line by line and writes audio, `timing.json`, and `captions.srt`. |
 | `motion_audio_mix` | Renders the cue layer, mixes narration, music, and sound effects, normalises the master, and optionally muxes it into the MP4. |
@@ -239,12 +239,12 @@ Each scene is a standalone HTML page. It must expose `window.render(t)`, where `
 The local-only scene contract is enforced in two independent layers:
 
 1. **Static contract audit** (`lib/html/audit.js`) runs before previews and rendering. It reads each scene source (comments stripped, so guidance inside a comment does not trigger a false positive) and reports:
-   - errors: missing `window.render`/`window.__ready`, `Date.now`/`Math.random`, `fetch`/`XHR`/`WebSocket`/`sendBeacon`, remote modules and external scripts, missing charset/viewport metadata, and local `<script src>` files that do not exist;
+   - errors: missing `window.render`/`window.__ready`, `Date.now`/`Math.random`, `fetch`/`XHR`/`WebSocket`/`EventSource`/`sendBeacon`, Service Worker registration, WebRTC/WebTransport, `Worker`/`SharedWorker`, remote modules and external scripts, missing charset/viewport metadata, and local `<script src>` files that do not exist;
    - warnings: `performance.now`, external asset URLs, missing local stylesheets, CSS `transition`/`animation` declarations (wall-clock animation breaks `render(t)` determinism), and Lemo demo globals.
 
    Error-level issues block rendering. The audit is a *contract check, not a sandbox*: it cannot prove a scene makes no network access.
 
-2. **Runtime network enforcement** (`v2/src/render/browser.mjs`) happens in the headless Chrome session before the first scene page is loaded. Scene pages may only reach loopback resources (the project's own local server, `localhost`/`127.0.0.1`/`[::1]`) and local schemes (`file:`, `data:`, `blob:`, `about:`); every other request is blocked by the browser. It is on by default for previews and renders, with no opt-out.
+2. **Runtime network enforcement** (`v2/src/render/browser.mjs`) happens in the headless Chrome session before the first scene page is loaded. Scene pages may reach only the project's own render-server origin — the exact `http://127.0.0.1:<port>` that serves that project — plus the local schemes (`file:`, `data:`, `blob:`, `about:`). Other loopback hosts/ports and every external request are failed by CDP `Fetch` interception. Before page scripts run, the session also replaces WebSocket, EventSource, `Worker`/`SharedWorker`, `navigator.serviceWorker.register`, WebRTC, WebTransport and `sendBeacon` with throwing stubs, and Chrome is configured to fail external DNS resolution. The browser-level clause covers page HTTP(S); the API stubs and DNS rule close the non-HTTP and worker paths that `Fetch` does not see. It is on by default for previews and renders, with no opt-out.
 
 Headless Chrome is launched with `--no-sandbox` for portability in CI and containers, which disables Chrome's own OS-level sandbox. Treat scene code as code running on your machine: do not render scenes you do not trust, and use a disposable environment when in doubt. See [SECURITY.md](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md).
 
@@ -285,7 +285,7 @@ Chrome CDP
 
 - No per-frame PNGs, no per-scene clips, no concat list.
 - Rendering aborts before encoding when the static audit has error-level issues.
-- Scene network is restricted to loopback/local resources at the browser level (see [Scene isolation](#scene-isolation-two-enforcement-layers)).
+- Scene network is restricted to the project's render-server origin and local schemes at the browser level; non-HTTP network APIs are disabled (see [Scene isolation](#scene-isolation-two-enforcement-layers)).
 - A failed render deletes the partial MP4.
 - `motion_html_frames` is the only tool that writes PNGs, and only for inspection.
 
@@ -320,7 +320,7 @@ The picture is always encoded without an audio track. Sound is a second pass.
 
 The plugin bundles no music. `captions.srt` is a sidecar file; burned-in captions are drawn by the scenes.
 
-**Privacy:** the picture pipeline is local, and scene pages cannot reach the network beyond loopback/local resources. The optional audio features are the network exceptions: edge-tts sends narration lines to the Edge TTS service, and automatic music sends mood keywords to Openverse. Use `say` for offline narration, and `none` or a user-supplied file for music when the machine must stay offline.
+**Privacy:** the picture pipeline is local, and scene pages cannot reach the network beyond the project's render-server origin and local schemes. The optional audio features are the network exceptions: edge-tts sends narration lines to the Edge TTS service, and automatic music sends mood keywords to Openverse. Use `say` for offline narration, and `none` or a user-supplied file for music when the machine must stay offline.
 
 ### Review
 

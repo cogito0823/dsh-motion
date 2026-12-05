@@ -20,21 +20,73 @@ export const CHROME_ENV = 'MOTION_CHROME'
 /** 不访问网络的本地 scheme：页面只加载这些协议时放行。 */
 const LOCAL_SCHEMES = new Set(['file:', 'data:', 'blob:', 'about:'])
 
-/** 唯一允许访问的网络主机：必须是回环地址（静态资源服务器就在回环上）。 */
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
+/**
+ * 场景页面初始化前安装的网络 API 禁用脚本。
+ *
+ * CDP `Fetch` 只覆盖 HTTP(S) 请求（主文档/子资源/fetch/XHR），覆盖不到
+ * WebSocket 握手、EventSource、Service Worker 自己发起的请求，以及
+ * WebRTC/WebTransport 等非 HTTP 通道；Worker/SharedWorker 线程也不继承
+ * page 级的 Fetch 拦截。这些入口在渲染沙箱里一律替换成抛 SecurityError。
+ *
+ * @type {string}
+ */
+const NETWORK_API_LOCKDOWN_SCRIPT = `(() => {
+  'use strict'
+  const blocked = (name) => function () {
+    throw new DOMException('dsh-motion scene isolation: ' + name + ' is disabled while rendering a scene', 'SecurityError')
+  }
+  const lock = (target, name, value) => {
+    try { Object.defineProperty(target, name, { configurable: true, writable: true, value }) } catch {}
+  }
+  lock(window, 'WebSocket', blocked('WebSocket'))
+  lock(window, 'EventSource', blocked('EventSource'))
+  lock(window, 'RTCPeerConnection', blocked('RTCPeerConnection'))
+  lock(window, 'webkitRTCPeerConnection', blocked('webkitRTCPeerConnection'))
+  lock(window, 'WebTransport', blocked('WebTransport'))
+  lock(window, 'Worker', blocked('Worker'))
+  lock(window, 'SharedWorker', blocked('SharedWorker'))
+  try { lock(Navigator.prototype, 'sendBeacon', blocked('navigator.sendBeacon')) } catch {}
+  try {
+    const proto = typeof ServiceWorkerContainer !== 'undefined' ? ServiceWorkerContainer.prototype : null
+    if (proto) lock(proto, 'register', blocked('navigator.serviceWorker.register'))
+  } catch {}
+})();`
+
+/**
+ * 规范化允许访问的 origin 列表。http(s) 只允许完全相同的 origin（scheme+host+port）。
+ *
+ * @param {string[]|string|undefined|null} value
+ * @returns {string[]}
+ */
+export function normalizeAllowedOrigins(value) {
+  const list = Array.isArray(value) ? value : (value ? [value] : [])
+  const origins = new Set()
+  for (const item of list) {
+    try {
+      origins.add(new URL(String(item)).origin)
+    } catch {
+      /* 非法 origin 直接忽略：宁可 fail closed */
+    }
+  }
+  return [...origins]
+}
 
 /**
  * 渲染页面允许发起这个请求吗？
  *
- * 运行期离线约束的白名单（见 openBrowser 里的 CDP Fetch 拦截）：
+ * 运行期网络约束的白名单（见 openBrowser 里的 CDP Fetch 拦截）：
  *   - 允许本地 scheme：file: / data: / blob: / about:；
- *   - 允许 http(s)/ws(s)，但主机必须是回环：127.0.0.1 / localhost / [::1]；
- *   - 其余（外部 http(s)/ws(s)、其它协议）一律拦截。
+ *   - 允许 http(s)，但 origin 必须严格等于某个允许的 origin（通常只有本项目的
+ *     render static server；不再放行任意回环 host/端口）；
+ *   - ws(s)、WebRTC 等其它协议一律拦截（WebSocket/EventSource/Worker/
+ *     Service Worker/WebRTC/WebTransport 还会在 init script 里直接禁用）；
+ *   - 未传入 allowedOrigins 时 fail closed：所有 http(s) 都拦截。
  *
  * @param {string} rawUrl
+ * @param {string[]|string} [allowedOrigins]
  * @returns {boolean}
  */
-export function isAllowedNetworkUrl(rawUrl) {
+export function isAllowedNetworkUrl(rawUrl, allowedOrigins = []) {
   let url
   try {
     url = new URL(String(rawUrl))
@@ -42,8 +94,8 @@ export function isAllowedNetworkUrl(rawUrl) {
     return false
   }
   if (LOCAL_SCHEMES.has(url.protocol)) return true
-  if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) return false
-  return LOOPBACK_HOSTS.has(url.hostname.toLowerCase())
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false
+  return normalizeAllowedOrigins(allowedOrigins).includes(url.origin)
 }
 
 const isMac = process.platform === 'darwin'
@@ -353,6 +405,10 @@ export function chromeArgs({ chrome, width = 1920, height = 1080, profileDir, we
   if (!isHeadlessShell(chrome)) args.push('--headless=new')
   args.push(
     '--disable-background-networking',
+    // 浏览器网络层兜底：外部主机名一律解析失败（回环 IP 直接连接，不需要 DNS）。
+    // Fetch 白名单负责页面 HTTP(S) 的精确 origin；这条规则同时挡住 Worker/SW 等
+    // 不经过 page 级 Fetch 的域名请求。
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
     '--disable-component-update',
     '--disable-default-apps',
     '--disable-extensions',
@@ -369,8 +425,9 @@ export function chromeArgs({ chrome, width = 1920, height = 1080, profileDir, we
       ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl']
       : ['--disable-gpu']),
     // --no-sandbox：headless 逐帧渲染常在 CI/容器里以 root 等受限身份运行，关掉沙箱
-    // Chrome 才起得来（默认保留）。它降低渲染进程隔离，所以网络侧另有一道运行期
-    // 约束兜底：openBrowser 用 CDP Fetch 白名单拦截 scene 页面的所有外部请求。
+    // Chrome 才起得来（默认保留）。它降低渲染进程隔离，所以网络侧另有两道运行期
+    // 约束兜底：CDP Fetch 只放行本项目 render server 的精确 origin；init script
+    // 禁用 WebSocket/EventSource/Worker/SW/WebRTC/WebTransport 等非 HTTP 通道。
     '--no-sandbox',
     '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
@@ -425,11 +482,15 @@ async function fetchJson(url, { timeoutMs = 5000 } = {}) {
  * Callers must always `await session.close()`.
  *
  * 网络：打开后立即启用 CDP Fetch 白名单（isAllowedNetworkUrl），scene 页面只能
- * 访问回环静态服务与 file:/data:/blob:/about:，外部请求在浏览器网络层失败。
- * Fetch 覆盖主文档、子资源与 WebSocket 握手，因此不需要另外的 host-resolver 规则。
+ * 访问 `allowedOrigins`（通常是本项目 render server 的 origin）与
+ * file:/data:/blob:/about:；外部请求在浏览器网络层失败。init script 另外禁用
+ * WebSocket/EventSource/Worker/Service Worker/WebRTC/WebTransport/sendBeacon，
+ * 并用 `--host-resolver-rules` 让外部主机名解析失败。未传 allowedOrigins 时
+ * fail closed（不允许任何 http(s) 请求）。
  *
  * @param {{chrome?:string,width?:number,height?:number,timeoutMs?:number,
- *          launchTimeoutMs?:number,userDataDir?:string,webgl?:boolean}} [opts]
+ *          launchTimeoutMs?:number,userDataDir?:string,webgl?:boolean,
+ *          allowedOrigins?:string[]|string}} [opts]
  * @returns {Promise<{chrome:string,width:number,height:number,
  *   goto:(url:string,opts?:object)=>Promise<void>,
  *   addInitScript:(source:string)=>Promise<object>,
@@ -452,6 +513,7 @@ export async function openBrowser(opts = {}) {
     throw new Error(`视口尺寸非法：${width}x${height}`)
   }
   const profileDir = opts.userDataDir ?? mkdtempSync(join(tmpdir(), 'dsh-motion-v2-chrome-'))
+  const allowedOrigins = normalizeAllowedOrigins(opts.allowedOrigins)
 
   const child = spawn(
     chrome,
@@ -515,8 +577,16 @@ export async function openBrowser(opts = {}) {
     await pageCdp.send('Page.enable', {}, { timeoutMs })
     await pageCdp.send('Runtime.enable', {}, { timeoutMs })
 
-    // 运行期离线约束（在第一次导航之前生效）：scene 页面只允许回环静态服务与
-    // 本地 scheme，其余请求一律在网络层失败，而不是只靠静态审计提示。
+    // 每个新文档在页面脚本之前执行：禁用 Fetch 拦不到的网络 API。
+    await pageCdp.send(
+      'Page.addScriptToEvaluateOnNewDocument',
+      { source: NETWORK_API_LOCKDOWN_SCRIPT },
+      { timeoutMs },
+    )
+
+    // 运行期网络约束（在第一次导航之前生效）：scene 页面只允许本项目 render
+    // server 的精确 origin 与本地 scheme，其余请求一律在网络层失败，而不是只靠
+    // 静态审计提示。
     // Fetch.requestPaused 是同步事件；这里必须在 Fetch.enable 之前注册监听，
     // 否则首批请求可能在监听就绪前被暂停而无人继续。
     const blockedRequests = []
@@ -524,7 +594,7 @@ export async function openBrowser(opts = {}) {
       const requestId = params?.requestId
       if (!requestId) return
       const url = params?.request?.url ?? ''
-      if (isAllowedNetworkUrl(url)) {
+      if (isAllowedNetworkUrl(url, allowedOrigins)) {
         pageCdp.send('Fetch.continueRequest', { requestId }).catch(() => {})
         return
       }

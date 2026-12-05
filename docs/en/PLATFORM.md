@@ -72,11 +72,15 @@ file.
   `--disable-dev-shm-usage` keep it working in containers and CI. `--no-sandbox` disables Chrome's
   OS-level sandbox and is a documented trade-off; scene isolation comes from the runtime network
   enforcement below, not from the sandbox. See [SECURITY.md](../../SECURITY.md).
-- **Runtime network enforcement:** before the first scene page loads, the CDP session installs
-  `Fetch` request interception. Scene pages may request only loopback resources (the project's own
-  static server, `localhost` / `127.0.0.1` / `[::1]`) and local schemes (`file:`, `data:`, `blob:`,
-  `about:`); every other request is failed by the browser. This applies to previews, renders, and
-  the optional v2 Lemo-demo reference path, and it has no opt-out.
+- **Runtime scene-network enforcement:** before the first scene page loads, the CDP session installs
+  `Fetch` request interception limited to the exact origin of that project's temporary static
+  server (`http://127.0.0.1:<port>`), plus local schemes (`file:`, `data:`, `blob:`, `about:`); other
+  loopback hosts/ports and every external request are failed by the browser. Before page scripts
+  run, an init script also replaces WebSocket, EventSource, `Worker`/`SharedWorker`,
+  `navigator.serviceWorker.register`, WebRTC, WebTransport and `sendBeacon` with throwing stubs, and
+  Chrome is launched with `--host-resolver-rules=MAP * ~NOTFOUND` (loopback excluded) so external
+  names do not resolve. This applies to previews, renders, and the optional v2 Lemo-demo reference
+  path, and it has no opt-out.
 - GPU acceleration is disabled by default for determinism (`--disable-gpu`). Write scenes with
   Canvas 2D, DOM, and CSS; do not rely on WebGL.
 - Chrome gets a freshly created temporary profile directory (under the OS temp dir) and a random
@@ -250,8 +254,9 @@ restricted profile, make sure the host can:
   (Chrome profile, partial files);
 - listen on loopback `127.0.0.1` (temporary static server and Chrome DevTools port);
 - reach the network only if you use `edge` narration or `bgm=auto` (both optional). Rendering
-  itself never needs outbound network for the picture: scene requests are limited to loopback/local
-  resources at the browser level.
+  itself never needs outbound network for the picture: scene requests are limited to the project's
+  own render-server origin and local schemes at the browser level, and the non-HTTP network APIs are
+  disabled in the render sandbox.
 
 The plugin writes logs to `$DSH_HOME/logs/motion.log` (default `~/.dsh/logs/motion.log`). It does
 not install packages, modify system settings, or request screen-recording/accessibility
