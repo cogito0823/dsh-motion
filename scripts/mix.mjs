@@ -6,7 +6,7 @@
  *   node scripts/mix.mjs dsh-motion-projects/foo --cues
  *   node scripts/mix.mjs dsh-motion-projects/foo --music assets/bed.wav --mux out.mp4 --mux-out out-narrated.mp4
  *
- * --cues 会读 scenes.json 的 audio 段：渲染 audio/sfx/stem.wav 并自动带上 bgm。
+ * audio.bgm 始终读取；--cues 只决定是否额外渲染 audio.cues 音效层。
  * 没有旁白时（timing.json 不存在）也可以混：用 --duration 或 plan.duration 定长。
  *
  * 依赖：ffmpeg/ffprobe、带 numpy 的 Python（默认 python3）。
@@ -24,7 +24,7 @@ const HELP = `用法: node scripts/mix.mjs <project> [选项]
 
   --timing <file>      默认 <project>/audio/edge/timing.json（其次 audio/say/timing.json）；没有旁白可省
   --duration <sec>     无旁白时的成片时长；默认读 timing.json，其次 plan.json
-  --cues               读 scenes.json 的 audio 段：渲染音效 stem + 自动带上 bgm
+  --cues               额外渲染 audio.cues 音效层；BGM 始终读取
   --out <file>         默认 <project>/audio/master.wav
   --sfx <file>         直接用现成音效 stem（不重渲染）
   --music <file>       可选音乐铺底；不给则用 audio.bgm.src
@@ -182,12 +182,12 @@ function main() {
   let audioSpec = null
   let sfxCues = null
   let sfx = args.sfx ? resolve(args.sfx) : ''
+  // BGM 永远从 scenes.json 的 audio 读取；--cues 只决定是否额外渲染音效 stem。
+  audioSpec = readProjectAudio(project).spec
   if (args.cues) {
-    audioSpec = readProjectAudio(project).spec
     if (audioSpec && sfx) {
       preWarnings.push('已给 --sfx，跳过音效层重渲染（仍使用 audio.bgm 参数）')
-    }
-    if (audioSpec && !sfx) {
+    } else if (audioSpec && !sfx) {
       sfxCues = renderSfxStem({
         projectDir: project,
         audio: audioSpec,
@@ -198,6 +198,8 @@ function main() {
     } else if (!audioSpec) {
       preWarnings.push('scenes.json 没有 audio 段，跳过音效层')
     }
+  } else if (audioSpec?.cues?.length) {
+    preWarnings.push('未传 --cues：跳过 audio.cues 音效层，但仍使用 audio.bgm')
   }
   if (sfx && !existsSync(sfx)) throw new Error(`找不到音效 stem: ${sfx}`)
 

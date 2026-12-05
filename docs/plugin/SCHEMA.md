@@ -62,6 +62,7 @@
 
 ## 自动配乐（bgm=auto）
 
+`motion_audio_mix` 始终读取 `audio.bgm`；`--cues` 只控制是否额外渲染 `audio.cues` 音效层。
 `motion_audio_mix` 在 `audio.bgm` 缺失时按顺序解析：
 
 ```text

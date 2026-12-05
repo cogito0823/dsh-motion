@@ -416,3 +416,16 @@ test('audio 集成: bgm seek/delay/duration 进入 mix summary', { skip: integra
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('audio 集成: 不传 --cues 也读取 audio.bgm（只跳过音效层）', { skip: integrationSkip }, () => {
+  const dir = makeProject()
+  try {
+    const mixed = runScript('mix.mjs', [dir, '--json'])
+    assert.ok(mixed.musicSeek !== null)
+    assert.ok(mixed.musicRms > 0, 'BGM 必须被混入')
+    assert.equal(mixed.sfxCues, null)
+    assert.ok(mixed.warnings.some((warning) => /未传 --cues/.test(warning)), '应明确提示音效层被跳过')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

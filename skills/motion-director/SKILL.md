@@ -123,7 +123,7 @@ node scripts/approvals.mjs check <project>
 - macOS 默认 `provider: "say"`（离线，Tingting）；edge-tts 需 Python `edge-tts`；
 - 没有音频/字幕时不要承诺旁白；SRT 由 `motion_narrate` 生成，不是另写。
 - 字幕烧录是 scene 内文字；`captions.srt` 是旁白字幕文件，二者不要混。
-- 旁白和背景音是两条独立轨：`motion_audio_mix` 会同时读 `narration` 的 timing 和 `scenes.json` 的 `audio`。
+- 旁白和背景音是两条独立轨：`motion_audio_mix` 会同时读 `narration` 的 timing 和 `scenes.json` 的 `audio`；BGM 不依赖 `--cues`。
 
 ### 配乐与音效
 
