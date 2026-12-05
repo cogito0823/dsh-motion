@@ -15,6 +15,22 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.1 - 2026-12-05
+
+### Refactoring
+
+- single source of truth for repository file contracts (`4ac94b6`)
+
+### Documentation
+
+- **render:** add draft vs delivery encoding guidance, rule out x264 preset for speed (`260daeb`)
+- **versioning:** record the npm deprecation of 0.0.0-stage (`82bf7fd`)
+- describe the actual main merge gate (`63bea70`)
+
+### Chores
+
+- **ci:** keep Dependabot on minor/patch for the dev toolchain (`f28f800`)
+
 ## 0.14.0 - 2026-12-05
 
 ### Features
