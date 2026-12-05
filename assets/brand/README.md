@@ -21,6 +21,7 @@ write the animation as code, then renders it frame by frame.
 | `logo-lockup-light-1013.png` | Raster lockup for light backgrounds (1013×256). |
 | `logo-lockup-dark-1013.png` | Raster lockup for dark backgrounds (1013×256). |
 | `icon-app.svg` | Square app/marketplace icon (gradient tile, white mark). |
+| `logo-banner.svg` / `logo-banner.png` | README / npm banner: ink card, light lockup and the “code → frames → mp4” line. |
 | `icon-app-512.png`, `icon-app-180.png`, `icon-app-32.png` | Raster app icon for stores, avatars and favicons. |
 | `preview.html`, `preview.png` | Brand preview page and its screenshot. |
 
@@ -35,6 +36,14 @@ so it reads as one line with the wordmark:
   128-unit grid), 22 px gap before the text, cursor 8 px after the text.
 
 Keep that relation when producing new sizes: scale the whole lockup, never just the mark.
+
+## DSH plugin icon
+
+The repo-root `icon.svg` is the bundle icon exported as `./icon` in `package.json`
+(36×36 glyph, indigo→violet brackets and play triangle). Plugin Manager draws the tile
+around it, so the file is glyph-only — do not bake a background into it. The square
+`icon-app-*` assets are for app stores, avatars and the marketplace listing, not for the
+Plugin Manager row.
 
 ## Palette
 
