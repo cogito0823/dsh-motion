@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "dsh-motion",
-    "description": "这个插件让你用 DeepSeek Harness 制作动画短片。你描述想要的视频，Agent 把动画写成代码；插件负责生成预览图、把代码变成 MP4、按需加入旁白和音乐，并检查成片。需要 Node 22+、Chrome 与 FFmpeg；Python 只用于可选音频。",
-    "detail": "docs/DETAIL.md"
+    "description": "这个插件让你用 DeepSeek Harness 制作动画短片。你描述想要的视频，Agent 把动画写成代码；插件负责生成预览图、把代码变成 MP4、按需加入旁白和音乐，并检查成片。需要 Node 22+、Chrome 与 FFmpeg；Python 只用于可选音频。"
   }
 }
