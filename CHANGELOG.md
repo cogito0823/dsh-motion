@@ -15,6 +15,24 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.14.0 - 2026-12-05
+
+### Features
+
+- **ci:** gate quality and coverage, harden release automation (`dd0d7db`)
+
+### Bug Fixes
+
+- **render:** enforce scene isolation and honor binary overrides (`462d138`)
+
+### Documentation
+
+- make English canonical and fix compliance/documentation drift (`f844540`)
+
+### Chores
+
+- **assets:** drop Lemo-derived showcase clips and shrink the preview image (`1565332`)
+
 ## 0.13.6 - 2026-12-05
 
 ### Bug Fixes
