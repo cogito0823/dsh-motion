@@ -44,6 +44,8 @@ function createJpegPipe(outMp4, { fps, crf, onStderr }) {
     '-framerate', String(fps),
     '-i', '-',
     '-c:v', 'libx264',
+    // 不显式传 -preset：主路径是抓帧主导，调 preset 不提速（实测墙钟差 <1%），
+    // 同 CRF 下更快的 preset 通常还会增大文件。
     '-crf', String(crf),
     '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p',
     '-pix_fmt', 'yuv420p',
@@ -104,6 +106,9 @@ export async function renderStreaming(projectDir, scenes, options = {}) {
   const fps = Number(options.fps ?? 30)
   const width = Number(options.width ?? 1920)
   const height = Number(options.height ?? 1080)
+  // 编码参数只影响体积/画质，不提速：编码与抓帧重叠、余量很大
+  // （1080p 编码 200+ fps vs 抓帧约 10–14 fps）。交付用 quality>=90 / CRF 18；
+  // 草稿/短样本可用 quality 80–85（约省 8–14%）与 CRF 20–22（体积约 −25~−43%）。
   const crf = Number(options.crf ?? 18)
   const quality = Number(options.quality ?? 94)
   const maxFrames = options.frames == null ? null : Number(options.frames)

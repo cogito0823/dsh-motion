@@ -289,7 +289,22 @@ Chrome CDP
 - A failed render deletes the partial MP4.
 - `motion_html_frames` is the only tool that writes PNGs, and only for inspection.
 
-Useful overrides: `frames` (render only the first N frames for a sample), `crf` (0–51, default 18), `quality` (70–100, default 94), `fps` (1–120, default from the plan), and `width`/`height` (even numbers).
+Useful overrides: `frames` (render only the first N frames for a sample), `fps` (1–120, default from the plan), and `width`/`height` (even numbers).
+
+**Draft vs delivery encoding.** The encoder is not the render bottleneck, so the quality knobs trade
+size and fidelity, not speed:
+
+- `quality` (70–100, default 94) is the JPEG quality of each captured frame. Use 90–94 for anything
+  you deliver; 80–85 is a good draft/short-sample setting and saves roughly 8–14% wall-clock time per
+  render. Lower JPEG quality adds compression noise that can make the H.264 stream slightly larger
+  at the same CRF, so render the final cut again at 90+.
+- `crf` (0–51, default 18) controls the H.264 size/quality trade-off, not speed. Keep 18 for
+  delivery; 20–22 makes draft and upload copies roughly 25–43% smaller with no wall-clock change.
+- Do not change the x264 preset for speed. Encoding runs concurrently with capture and has a large
+  headroom (measured: capture runs at roughly 10–14 fps for 1080p while libx264 encodes 1080p at
+  200+ fps on an Apple M3 Max, and 4K at ~72 fps), so preset/CRF changes measured under a 1%
+  wall-clock difference; a faster preset also tends to grow the file at the same CRF. Benchmark
+  before changing this on unusually slow CPUs or on resolutions far above 4K.
 
 For reference, the 450-frame `sky-blue` sample (15 s, 1920×1080, 30 fps, CRF 18) rendered in **33.3 s** on an Apple M3 Max, including Chrome startup and a single Node process.
 

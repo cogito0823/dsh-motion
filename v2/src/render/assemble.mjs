@@ -117,6 +117,8 @@ export function countFrameFiles(framesDir) {
 export async function encodeFrames(framesDir, outMp4, opts = {}) {
   const fps = Number(opts.fps ?? 30)
   const crf = Number(opts.crf ?? 18)
+  // preset 只是 v2 参考路径的编码档位。主渲染路径的编码与抓帧重叠、抓帧主导，
+  // preset 不是提速旋钮（实测墙钟差 <1%），不要用它换速度。
   const preset = opts.preset ?? 'medium'
   const pattern = opts.pattern ?? 'frame-%06d.png'
   const startNumber = Number(opts.startNumber ?? 1)
@@ -181,6 +183,8 @@ export async function concatClips(clips, outMp4, opts = {}) {
   }
   const fps = Number(opts.fps ?? 30)
   const crf = Number(opts.crf ?? 18)
+  // preset 只是 v2 参考路径的编码档位。主渲染路径的编码与抓帧重叠、抓帧主导，
+  // preset 不是提速旋钮（实测墙钟差 <1%），不要用它换速度。
   const preset = opts.preset ?? 'medium'
   mkdirSync(dirname(resolve(outMp4)), { recursive: true })
   await requireFfmpeg()

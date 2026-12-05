@@ -71,8 +71,9 @@ Render the full 15 s MP4 (450 frames, H.264/yuv420p, silent):
 node --input-type=module -e "import { renderProject } from './lib/html/render.js'; const r = await renderProject('examples/sky-blue', { out: '/tmp/sky-blue.mp4' }); console.log(JSON.stringify({ mp4: r.mp4, frames: r.frames, fps: r.fps, size: r.width + 'x' + r.height, duration: r.duration, chrome: r.chrome }))"
 ```
 
-Useful options: `frames: 48` for a fast sample of the first 48 frames, `crf: 20` for a smaller
-file, and `out: 'out/final.mp4'` (relative to the project) to write the default
+Useful options: `frames: 48` for a fast sample of the first 48 frames, `quality: 85` for a faster
+draft (render the delivered copy at 90+), `crf: 20` for a smaller file (CRF trades size for fidelity,
+not speed), and `out: 'out/final.mp4'` (relative to the project) to write the default
 `examples/sky-blue/out/` directory (gitignored) instead of `/tmp`.
 
 ## Validate
