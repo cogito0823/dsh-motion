@@ -59,6 +59,7 @@
     "smoke": "node scripts/smoke.mjs",
     "changelog": "node scripts/changelog.mjs",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:examples": "node scripts/check-examples.mjs",
     "check:package": "node scripts/check-package.mjs",
     "verify:publish": "node scripts/verify-publish.mjs",
     "v2": "node v2/bin/video.mjs",

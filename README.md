@@ -345,6 +345,7 @@ npm test               # node:test suites, including acceptance fixtures
 npm run test:coverage  # same tests with Node's built-in coverage report
 npm run smoke          # package and directory contract
 npm run check:docs     # local Markdown links and heading anchors
+npm run check:examples # validate every examples/<name>/ project
 npm run check:package  # metadata, locale, and tarball contents
 npm run changelog      # regenerate CHANGELOG.md from git history
 npm pack --dry-run     # inspect the published file list

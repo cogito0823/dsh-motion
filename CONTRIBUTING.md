@@ -88,6 +88,7 @@ warning, not a blocker.
 | `npm run smoke` | Checks the package and directory contract without starting Chrome or using the network | Node |
 | `npm pack --dry-run` | Prints the published file list so packaging changes are visible | Node |
 | `npm run check:docs` | Validates local Markdown links and anchors | Node |
+| `npm run check:examples` | Validates every project under `examples/` | Node |
 | `npm run check:package` | Validates package metadata and required files | Node |
 
 Run `npm run check`, `npm test`, `npm run smoke`, and `npm pack --dry-run`

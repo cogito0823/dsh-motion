@@ -345,6 +345,7 @@ npm test               # node:test 套件，含验收项目
 npm run test:coverage  # 同一套测试，附 Node 内置覆盖率报告
 npm run smoke          # 打包与目录契约
 npm run check:docs     # 本地 Markdown 链接与标题锚点
+npm run check:examples # 校验 examples/<name>/ 下的每个示例项目
 npm run check:package  # 包元数据、locale 与 tarball 内容
 npm run changelog      # 从 git 历史重新生成 CHANGELOG.md
 npm pack --dry-run     # 检查发布文件清单

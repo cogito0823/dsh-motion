@@ -102,6 +102,9 @@ jobs:
       - name: Check Markdown links and anchors
         run: npm run check:docs
 
+      - name: Validate example projects
+        run: npm run check:examples
+
   # ── 包元数据 + tarball 安装/导入冒烟 ────────────────────────────────────
   package:
     name: package
