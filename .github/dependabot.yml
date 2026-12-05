@@ -9,6 +9,18 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    # Major bumps of the quality toolchain need a manual config migration
+    # (eslint 10 flat-config changes, TypeScript 7 project defaults, Node typing
+    # majors); keep Dependabot on minor/patch for those and review majors by hand.
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-tooling:
         patterns:
