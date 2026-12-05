@@ -23,7 +23,7 @@ infrastructure around it.
 - **Release reliability.** Changelog and GitHub release notes generated from
   conventional commits; a release pull request carries the version bump and the
   generated changelog; an annotated tag on merged `main` publishes through npm
-  Trusted Publishing behind a `release` environment with a 10-minute abort
+  Trusted Publishing behind a `release` environment with a 2-minute abort
   window and strict test gates. No manual release notes and no bot commit back
   to `main`.
 - **CI, security, and package quality.** Code scanning, dependency-update

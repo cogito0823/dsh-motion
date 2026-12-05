@@ -3,7 +3,7 @@
 How `dsh-motion` is released. The short version: **prepare the release in a pull
 request (version bump plus the generated changelog), merge it to `main`, then
 push an annotated `vX.Y.Z` tag. The tag-driven workflow waits behind a release
-environment with a 10-minute abort window, re-verifies the tag and changelog,
+environment with a 2-minute abort window, re-verifies the tag and changelog,
 runs the strict test gates, publishes to npm through Trusted Publishing, and
 creates the GitHub Release from generated notes. Nothing is committed back to
 `main`.**
@@ -28,7 +28,7 @@ main green
   → push the tag
         │
         ▼  .github/workflows/release.yml (only triggers on v* tags)
-  wait on the `release` environment (10-minute abort window)
+  wait on the `release` environment (2-minute abort window)
   → tag/semver/guard checks + tag must be on main
   → syntax/smoke, strict tests (numpy audio integration required)
   → regenerate CHANGELOG.md and fail if the committed file differs
@@ -62,11 +62,11 @@ workflow rejects a tag that is lightweight, not `vX.Y.Z`, not equal to the
   create the GitHub Release and `id-token: write` for OIDC. It does not push
   commits.
 - **`release` environment**: create an environment named `release` with a
-  **wait timer of 10 minutes** and a deployment branch policy that allows **only
+  **wait timer of 2 minutes** and a deployment branch policy that allows **only
   tags matching `v*`** (the release workflow waits on that environment before
   any step runs). There are **no required reviewers**: GitHub does not let
   a maintainer approve their own deployment, and this project has a single
-  maintainer. The wait timer is the safeguard — it is a 10-minute abort window
+  maintainer. The wait timer is the safeguard — it is a 2-minute abort window
   between pushing the tag and anything being published, during which the run can
   be cancelled from the Actions UI.
 - **Branch protection / required checks** on `main`: the release pull request
@@ -220,7 +220,7 @@ gh run list --workflow=release.yml --limit 3
 gh run watch <run-id>
 ```
 
-The run pauses on the `release` environment for **10 minutes** before publishing.
+The run pauses on the `release` environment for **2 minutes** before publishing.
 Use that window to abort (`gh run cancel <run-id>` or *Cancel workflow* in the
 Actions UI) if the tag or changelog is wrong. Expected steps after the gate:
 guards (semver tag name, annotated tag, `package.json` match, tag commit on

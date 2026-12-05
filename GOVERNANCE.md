@@ -57,7 +57,7 @@ annotated tag:
   `CHANGELOG.md` section (`node scripts/changelog.mjs --release …`);
 - after merge, the maintainer pushes the annotated tag on the merged `main`
   commit;
-- the release workflow waits behind a `release` environment with a 10-minute
+- the release workflow waits behind a `release` environment with a 2-minute
   abort window, verifies the tag (semver, `package.json` version, tag is on
   `main`), requires the strict test gates (including audio integration), checks
   that the committed changelog equals the generated one, publishes with npm
