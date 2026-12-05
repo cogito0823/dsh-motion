@@ -1,9 +1,6 @@
-# local acceptance artifacts, not part of the plugin package
-examples/showcase/
-examples/*/out/
-examples/*/contact.png
-examples/*/review.json
-examples/*/REVIEW.md
+# npm packaging is controlled by the "files" whitelist in package.json.
+# This file only keeps local/generated artifacts out when they appear inside
+# a whitelisted directory.
 v2/out/
 v2/projects/
 v2/showcase/

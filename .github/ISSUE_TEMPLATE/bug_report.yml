@@ -1,0 +1,132 @@
+name: Bug report
+description: Report a reproducible problem with dsh-motion.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Before filing:
+
+        - **Security issues must not be reported here.** Use the private route in the [security policy](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md).
+        - Run `motion_doctor` in a DSH session and paste its output below.
+        - Read the [README](https://github.com/cogito0823/dsh-motion#readme), especially the common-issues table, and search existing issues first.
+        - This is a single-maintainer, best-effort project. A reproducible report with exact versions gets fixed fastest.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      description: Confirm these before submitting. Incomplete reports may be closed.
+      options:
+        - label: I am running the latest dsh-motion release available from npm.
+          required: true
+        - label: I searched existing open and closed issues and did not find a duplicate.
+          required: true
+        - label: I ran `motion_doctor` and included its output in the environment field.
+          required: true
+        - label: This report is not a security vulnerability (those go through the private security policy).
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: dsh-motion version
+      description: The exact version installed in your DSH profile, from `npm ls dsh-motion`, the plugin manager, or the npm page. Do not guess.
+      placeholder: "0.13.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Fill in every applicable line and paste the full `motion_doctor` output. Do not paste secrets or private paths.
+      value: |
+        - OS and version:
+        - Node.js version (`node --version`):
+        - DeepSeek Harness version:
+        - Chrome/Chromium version:
+        - FFmpeg/FFprobe version:
+        - Python version and packages (only if audio is involved):
+        - `motion_doctor` output:
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did it fail?
+      description: Choose the tool or phase that failed. Pick the closest match.
+      multiple: false
+      options:
+        - motion_doctor (environment checks)
+        - Installation or plugin loading
+        - motion_brief_questions / motion_brief_approve / motion_approvals (requirement gate)
+        - motion_library (style reference search)
+        - motion_html_frames (previews and static audit)
+        - motion_html_render (MP4 rendering)
+        - motion_narrate (text-to-speech)
+        - motion_audio_mix (music, effects, mixing, muxing)
+        - motion_review or motion_probe (final checks)
+        - A CLI script under scripts/
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: error-code
+    attributes:
+      label: Error code
+      description: Choose the code the tool returned, if any. This helps triage enormously.
+      multiple: false
+      options:
+        - Not returned / not sure
+        - approval.missing
+        - approval.pending
+        - brief.invalid
+        - plan.invalid
+        - scene.missing
+        - scene.contract
+        - render.failed
+        - review.failed
+        - Other
+    validations:
+      required: false
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual result. Include the exact tool call or command, arguments, and the complete error output.
+      placeholder: The tool returned an error, or the output video is wrong in a specific way.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      description: Describe the correct result, and how you would verify it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal, repeatable steps. Attach a minimal project or a scene snippet if you can; a small reproduction is the fastest route to a fix.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Relevant logs, screenshots, or a short clip. The tail of `$DSH_HOME/logs/motion.log` (default `~/.dsh/logs/motion.log`) is useful. Redact private data.
+    validations:
+      required: false

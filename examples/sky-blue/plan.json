@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "duration": 15,
+  "fps": 30,
+  "aspect": "16:9",
+  "scenes": [
+    { "id": "title", "role": "title", "start": 0, "duration": 4 },
+    { "id": "scatter", "role": "point", "start": 4, "duration": 6 },
+    { "id": "close", "role": "close", "start": 10, "duration": 5 }
+  ]
+}

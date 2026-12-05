@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and usage guide
+    url: https://github.com/cogito0823/dsh-motion#readme
+    about: Install, requirements, quick start, limits, common issues, and the full technical reference.
+  - name: Architecture and project schema
+    url: https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md
+    about: Module boundaries, rendering and audio pipelines, and the scene contract.
+  - name: Support policy
+    url: https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md
+    about: Where to ask for help and what to include; GitHub Discussions are not enabled.
+  - name: Report a security vulnerability
+    url: https://github.com/cogito0823/dsh-motion/security/advisories/new
+    about: Report vulnerabilities privately through GitHub Security. Do not open a public issue.

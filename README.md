@@ -18,7 +18,10 @@ No text-to-video model, no template gallery, no demo playback. The content is co
 ## Contents
 
 - [Start here](#start-here) — what it is, install, quick start, limits, common issues.
+- [Examples](#examples) — a complete project and a rendered demo.
+- [Documentation](#documentation) — English/Chinese guides, compatibility, versioning, releases.
 - [Technical reference](#technical-reference) — tools, requirement gate, scene contract, rendering, sound, configuration, CLI, development.
+- [Project](#project) — contributing, security, governance, roadmap, releases.
 - [License](#license)
 
 ## Start here
@@ -90,6 +93,24 @@ The package is listed in the community index at [awesome-dsh-plugin.com](https:/
 
 Projects live under `<session working directory>/dsh-motion-projects/<slug>/`. Change the session workspace before starting if you want them elsewhere; tools that take a project also accept an absolute project path.
 
+## Examples
+
+[`examples/sky-blue/`](https://github.com/cogito0823/dsh-motion/tree/main/examples/sky-blue) is a complete 15-second project: three scenes, 1920×1080, 30 fps. It is a real project, not a template or scaffold.
+
+![Demo GIF: frames from the sky-blue example, including the title, the Rayleigh-scattering diagram, and the closing title](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/examples/sky-blue/demo.gif)
+
+Start with [examples/README.md](https://github.com/cogito0823/dsh-motion/blob/main/examples/README.md). It shows how to validate, preview, and render the checked-in example directly, or copy it into a session workspace and run the normal agent flow.
+
+## Documentation
+
+The documentation index is [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md). Start there, or jump to:
+
+- **English technical docs:** [architecture](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/ARCHITECTURE.md), [schema](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md), [all 11 tools](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md), [migration](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md), [platform setup](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md).
+- **中文文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md)。
+- **Project contracts:** [compatibility](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md), [versioning](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md), [release process](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md), [changelog](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md).
+
+`v4` in the docs is the internal pipeline generation, not a package version; the current package is `0.13.x`. See [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md).
+
 ### How it works
 
 ```text
@@ -113,6 +134,7 @@ Authoring and verification are deliberately separate. The model writes the conte
 - **Rendering:** single-process. 4K and long clips take proportionally longer; split very large jobs into separate projects.
 - **Content:** no text-to-video generation, no stock-footage library, no template gallery, and no demo playback. Lemo styles are references, not assets to copy.
 - **Taste:** the plugin reports facts, not an aesthetic score. Visual judgement belongs to the review skill and to you.
+- **Versioning:** the package follows the policy in [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md); `v4` names the pipeline generation, not a package version.
 
 ### Common issues
 
@@ -318,34 +340,54 @@ node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ### Development
 
 ```bash
-npm run check        # syntax-check every entry point
-npm test             # node:test suites, including acceptance fixtures
-npm run smoke        # package and directory contract
-npm pack --dry-run   # inspect the published file list
+npm run check          # syntax-check every entry point
+npm test               # node:test suites, including acceptance fixtures
+npm run test:coverage  # same tests with Node's built-in coverage report
+npm run smoke          # package and directory contract
+npm run check:docs     # local Markdown links and heading anchors
+npm run check:package  # metadata, locale, and tarball contents
+npm run changelog      # regenerate CHANGELOG.md from git history
+npm pack --dry-run     # inspect the published file list
 ```
 
 The test suite covers project validation, scene audit, frame rendering, short-sample rendering, review, the requirement gate, audio cues, and music selection. Audio integration tests need Python with numpy; when it is unavailable they skip with an explicit reason.
 
-CI runs on Node 22 and 24 with FFmpeg installed and a numpy virtual environment, then runs `check`, `test`, `smoke`, and `npm pack --dry-run`.
+CI runs Ubuntu Node 22/24 with FFmpeg and numpy, macOS/Windows `check` + `smoke`, Markdown link checks, package/tarball verification, CodeQL, and a weekly schedule. Release tags run the trusted-publishing workflow and generate release notes from git history; see [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md).
 
 ```text
 lib/index.js            # tool registration and parameter schemas
 lib/html/               # doctor, library, project, gate, audit, render, review
 skills/                 # motion-director, motion-review, motion-style
-scripts/                # narration, music, SFX, mix, gate CLIs
+scripts/                # narration, music, SFX, mix, gate, changelog, checks
 v2/                     # optional Lemo index and reference tooling
 test/                   # node:test suites and acceptance fixtures
-docs/                   # schema, plan, and README image
+examples/               # runnable example projects (repo-only, not packaged)
+docs/                   # English/Chinese docs, schema, release, compatibility
 locale/                 # Plugin Manager metadata
+.github/                 # CI, release, CodeQL, Dependabot, issue/PR templates
 ```
 
-The projects under `test/fixtures/acceptance/` are regression fixtures, not templates. They are excluded from the npm package.
+`examples/` contains runnable examples, not templates or a scaffold. The projects under `test/fixtures/acceptance/` are regression fixtures; both are excluded from the npm package.
 
 ### More documentation
 
-- [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md) — request, plan, scene, and audio fields.
-- [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — module boundaries and pipelines.
+- [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md) — documentation index.
+- [docs/en/TOOLS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md) — complete reference for the eleven tools.
+- [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md) and [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — project fields and module/pipeline boundaries.
+- [docs/COMPATIBILITY.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md) — tested platforms and versions.
+- [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md) and [CHANGELOG.md](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — release process and generated history.
 - [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) — third-party licenses and attribution.
+
+## Project
+
+- [Contributing](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md) — development setup, tests, commit and PR rules.
+- [Security policy](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md) — private vulnerability reporting.
+- [Support](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — where to ask for help.
+- [Governance](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) and [maintainers](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md).
+- [Roadmap](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) and [releases](https://github.com/cogito0823/dsh-motion/releases).
+- [Changelog](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — generated from commits, not edited by hand.
+
+Issues and pull requests are welcome. Run `npm run check`, `npm test`, `npm run smoke`, `npm run check:docs`, and `npm run check:package` before opening a PR; see [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md).
 
 ## License
 
@@ -353,4 +395,4 @@ Released under the [MIT License](https://github.com/cogito0823/dsh-motion/blob/m
 
 Third-party components are not bundled and keep their own terms: Lemo-Opuscar style documents are CC BY-NC 4.0 (code MIT); Chrome/Chromium, FFmpeg, and system fonts are installed locally; automatic music searches query Openverse and download only CC0 tracks with their license metadata.
 
-`dsh-motion` is a community plugin for DeepSeek Harness. Issues and pull requests are welcome — please run `npm run check`, `npm test`, and `npm run smoke` before opening a PR.
+`dsh-motion` is a community plugin for DeepSeek Harness.

@@ -39,3 +39,9 @@ projects/
 v2/projects/
 
 # local acceptance evidence (excluded from npm package)
+
+# CI / docs build artifacts
+coverage/
+coverage.txt
+release-notes.md
+site/

@@ -1,26 +1,44 @@
 name: release
 
+# Tag-driven release. Do not rename this file or change the tag trigger: the npm
+# Trusted Publisher entry for dsh-motion is bound to this workflow file.
+#
+# Flow (all automated, no manual release notes):
+#   push v* tag
+#     -> syntax/smoke + tag/package.json preflight
+#     -> npm publish via Trusted Publishing (OIDC, no token, no OTP)
+#     -> generate release notes from git history (scripts/changelog.mjs)
+#     -> create or update the GitHub Release from that notes file
+#     -> commit the regenerated CHANGELOG.md back to main (best effort)
+#
+# No workflow loops: this workflow only triggers on v* tags, and pushes made with
+# the workflow's GITHUB_TOKEN do not start new workflow runs anyway.
+
 on:
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: write # create the GitHub Release for the pushed tag
+  contents: write # create the GitHub Release and commit CHANGELOG.md to main
   id-token: write # OIDC: npm Trusted Publishing, no token, no OTP
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The changelog generator reads the full history and every v* tag: it
+          # derives each version's range from the previous semver tag.
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      # Trusted Publishing 需要 npm >= 11.5.1；Node 22 自带 npm 10
       - name: Install ffmpeg
         run: |
           sudo apt-get update
@@ -28,10 +46,12 @@ jobs:
 
       - name: Upgrade npm for OIDC publishing
         run: |
-          npm install -g npm@latest
+          # Trusted Publishing needs npm >= 11.5.1; Node 22 ships npm 10.
+          npm install -g npm@11.19.1
           npm --version
 
-      # 包本身零依赖；不跑 npm ci，避免缺 lockfile
+      # The package has no runtime dependencies; npm ci is not required for the
+      # publish path. The checked-in lockfile documents the zero-dependency graph.
       - name: Syntax + smoke
         run: |
           node --version
@@ -44,20 +64,120 @@ jobs:
           PKG=$(node -p "require('./package.json').version")
           TAG=${GITHUB_REF_NAME#v}
           if [ "$PKG" != "$TAG" ]; then
-            echo "tag $TAG != package.json $PKG"; exit 1
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $PKG"
+            exit 1
+          fi
+          echo "releasing dsh-motion $PKG"
+
+      # Generate the changelog for this tag before packing, so the tarball that
+      # npm publishes contains this release's section. The commit back to main
+      # happens after publishing (below); this only stages the working copy.
+      - name: Stage CHANGELOG.md for the publish tarball
+        run: node scripts/changelog.mjs --output CHANGELOG.md
+
+      - name: Package and docs preflight
+        run: |
+          node scripts/check-docs.mjs
+          node scripts/check-package.mjs
+
+      # Makes a recovery re-run safe: if npm already has this version (for
+      # example a later step failed and the maintainer re-ran the workflow), the
+      # publish step is skipped instead of failing with an "already published"
+      # error. The release notes / GitHub Release / changelog steps then run.
+      - name: Check whether the version is already published
+        id: npm_check
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if npm view "dsh-motion@${VERSION}" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "dsh-motion ${VERSION} is already on npm; skipping publish (recovery run)"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish (Trusted Publishing)
+        if: steps.npm_check.outputs.published != 'true'
         run: npm publish --access public --provenance
 
-      - name: Create GitHub Release
+      - name: Verify the published package
+        # Poll the registry until the new version, exact description, latest
+        # dist-tag, and a non-empty pack are visible. This catches registry
+        # truncation/propagation problems before the release is announced.
+        run: node scripts/verify-publish.mjs "${GITHUB_REF_NAME#v}" --timeout=240
+
+      # ----------------------------------------------------------------------
+      # From here on the npm release already exists. Notes and the GitHub
+      # Release are generated from git history; there are no hand-written
+      # notes anywhere in this flow.
+      # ----------------------------------------------------------------------
+
+      - name: Generate release notes from git history
+        run: |
+          # fetch-depth: 0 already fetches tags; keep an explicit refresh so a
+          # tag pushed in the same run is visible to the generator.
+          git fetch --tags --force origin || true
+          node scripts/changelog.mjs --version "$GITHUB_REF_NAME" --notes release-notes.md
+          echo '--- release-notes.md ---'
+          cat release-notes.md
+
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          TITLE="dsh-motion ${GITHUB_REF_NAME#v}"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "GitHub Release already exists: $GITHUB_REF_NAME"
+            echo "updating existing GitHub Release $GITHUB_REF_NAME"
+            gh release edit "$GITHUB_REF_NAME" --title "$TITLE" --notes-file release-notes.md
           else
-            gh release create "$GITHUB_REF_NAME" \
-              --title "dsh-motion ${GITHUB_REF_NAME#v}" \
-              --generate-notes
+            gh release create "$GITHUB_REF_NAME" --title "$TITLE" --notes-file release-notes.md
           fi
+          {
+            echo "### GitHub Release"
+            echo "https://github.com/${{ github.repository }}/releases/tag/${GITHUB_REF_NAME}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Best effort: a rejected changelog commit must never fail this run (the
+      # npm package and the GitHub Release are already published). The step
+      # reports a warning and exits 0; `continue-on-error` is only a safety net.
+      - name: Commit generated CHANGELOG.md to main (best effort)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          TAG="${GITHUB_REF_NAME}"
+
+          if ! node scripts/changelog.mjs --output CHANGELOG.md; then
+            echo "::warning::could not generate CHANGELOG.md; release is published, changelog not updated"
+            exit 0
+          fi
+          # `git status --porcelain` also detects an untracked CHANGELOG.md
+          # (e.g. the first release after this automation was added).
+          if [ -z "$(git status --porcelain -- CHANGELOG.md)" ]; then
+            echo "CHANGELOG.md already up to date for ${TAG}"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- CHANGELOG.md
+          if ! git commit -m "chore(changelog): update for ${TAG} [skip ci]" -- CHANGELOG.md; then
+            echo "::warning::could not commit CHANGELOG.md; release is published, changelog not updated"
+            exit 0
+          fi
+
+          if git push origin HEAD:main; then
+            echo "pushed CHANGELOG.md update to main"
+            exit 0
+          fi
+
+          # main moved while the release ran: replay the changelog commit on top.
+          echo "::warning::push to main rejected; retrying on top of the latest main"
+          if ! git fetch origin main || ! git rebase origin/main; then
+            git rebase --abort >/dev/null 2>&1 || true
+            echo "::warning::could not rebase on main; CHANGELOG.md not updated (release is still published)"
+            exit 0
+          fi
+          if ! git push origin HEAD:main; then
+            echo "::warning::could not push CHANGELOG.md to main; release is published. Regenerate locally: node scripts/changelog.mjs --output CHANGELOG.md"
+            exit 0
+          fi
+          echo "pushed CHANGELOG.md update to main"

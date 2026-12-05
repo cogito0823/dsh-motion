@@ -1,0 +1,77 @@
+name: Feature request
+description: Suggest an improvement to dsh-motion.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Please read the scope note first:
+
+        - dsh-motion is a DeepSeek Harness plugin. The agent writes the animation as HTML/Canvas code; the plugin validates it, renders it, adds optional audio, and reviews the result.
+        - It is **not** a text-to-video model, a template or demo gallery, a video editor, or a hosted rendering service. Requests that require those are out of scope and will be closed.
+        - If you have a problem rather than a change in mind, use the bug report form or [SUPPORT.md](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing open and closed issues and did not find this request.
+          required: true
+        - label: I read the scope note above and this request fits the plugin's scope.
+          required: true
+        - label: I read the roadmap and understand that accepted requests are not delivery commitments.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What are you trying to do, and where does the current plugin make it harder or impossible? Describe the use case, not only the proposed implementation.
+      placeholder: When I ..., I cannot ...; the current workaround is ....
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the change you would like, including any tool parameter, schema field, or behavior you have in mind.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project does this touch?
+      multiple: false
+      options:
+        - Requirement gate and approvals
+        - Tools and tool parameters
+        - Rendering and encoding
+        - Scene contract and static audit
+        - Audio, narration, music, and effects
+        - Review and probe checks
+        - Documentation, examples, or skills
+        - Developer experience, CI, or packaging
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried, and why they do not fit.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links, references, or examples that would help evaluate the request. Redact private data.
+    validations:
+      required: false

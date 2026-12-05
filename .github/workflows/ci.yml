@@ -4,18 +4,35 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # 每周一 04:17 UTC 跑完整矩阵：尽早发现 runner/Node/ffmpeg 等上游变化。
+    - cron: "17 4 * * 1"
+
+# 最小权限：CI 只需要读仓库内容（不用 GitHub token 写任何东西）。
+permissions:
+  contents: read
+
+# 同一分支/PR 只保留最新一次 run，避免 push 连发时排队浪费 runner。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  smoke:
+  # ── Ubuntu 完整测试矩阵：Node 22 / 24 ──────────────────────────────────
+  test:
+    name: test (node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+
       - name: Install ffmpeg
         run: |
           sudo apt-get update
@@ -37,4 +54,140 @@ jobs:
         env:
           MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
       - run: npm run smoke
-      - run: npm pack --dry-run
+
+      # tarball 内容在 package job 里做完整安装/导入冒烟；
+      # 这里保留一次 dry-run 以尽早发现 files 配置问题（--ignore-scripts 跳过 prepack 全量测试）。
+      - name: Pack dry-run
+        run: npm pack --dry-run --ignore-scripts
+
+  # ── macOS / Windows：check + smoke（Node 22）────────────────────────────
+  compat:
+    name: check+smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        # package.json 的 check 脚本是 POSIX shell 语法；Windows runner 用 Git Bash。
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # npm 在 Windows 上默认用 cmd.exe 执行 package.json scripts，而 check 脚本是 POSIX 循环；
+      # 这里让 npm 改用 Git Bash（仅 Windows；macOS 默认 shell 已满足）。
+      - name: Use Git Bash as npm script shell (Windows)
+        if: runner.os == 'Windows'
+        run: echo "npm_config_script_shell=C:/Program Files/Git/bin/bash.exe" >> "$GITHUB_ENV"
+
+      - run: node --version
+      - run: npm run check
+      - run: npm run smoke
+
+  # ── 文档：本地 Markdown 链接 + 标题锚点 ─────────────────────────────────
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check Markdown links and anchors
+        run: npm run check:docs
+
+  # ── 包元数据 + tarball 安装/导入冒烟 ────────────────────────────────────
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Check package metadata
+        run: npm run check:package
+
+      - name: Pack tarball
+        id: pack
+        # prepack 会重跑 check/test/smoke；这里只关心 tarball 内容，跳过 lifecycle。
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          node -e '
+            const fs = require("node:fs")
+            const [manifest] = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/pack.json", "utf8"))
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `tarball=${manifest.filename}\n`)
+            console.log(`packed ${manifest.filename} (${manifest.files.length} files)`)
+          '
+
+      - name: Install tarball in a temp project and import
+        # 走真实 npm install 路径，再 import 插件入口，确认 main/exports 与包内关键文件可用。
+        run: |
+          set -euo pipefail
+          smoke_dir="$(mktemp -d)"
+          cd "$smoke_dir"
+          npm init -y > /dev/null
+          npm install --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE/${{ steps.pack.outputs.tarball }}"
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs"
+            const mod = await import("dsh-motion")
+            const pkg = JSON.parse(readFileSync("node_modules/dsh-motion/package.json", "utf8"))
+            if (pkg.name !== "dsh-motion") throw new Error(`unexpected package name: ${pkg.name}`)
+            if (mod.name !== "motion") throw new Error(`unexpected plugin export name: ${mod.name}`)
+            if (typeof mod.apply !== "function") throw new Error("plugin entry does not export apply()")
+            for (const rel of ["lib/index.js", "locale/en.json", "locale/zh.json", "README.zh.md"]) {
+              readFileSync(`node_modules/dsh-motion/${rel}`)
+            }
+            console.log(`import OK: ${pkg.name}@${pkg.version} (${Object.keys(mod).length} exports)`)
+          '
+
+  # ── 覆盖率：Node 内置 --experimental-test-coverage，报告用，不设阈值 ────
+  coverage:
+    name: coverage (node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # 覆盖率是诊断信息：不因为覆盖率达到/达不到某个数字而让 CI 变红（也不会成为必需检查）。
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install numpy for audio tests
+        run: |
+          sudo apt-get install -y python3-venv
+          python3 -m venv .venv-audio
+          .venv-audio/bin/pip install "numpy>=1.26"
+
+      - name: Run tests with built-in coverage
+        # 与 npm test 相同的三个测试文件；不传 --test-coverage-* 阈值参数。
+        run: |
+          set -o pipefail
+          node --experimental-test-coverage --test \
+            test/plugin-html.test.mjs test/audio.test.mjs test/music.test.mjs 2>&1 | tee coverage.txt
+        env:
+          MOTION_TTS_PYTHON: ${{ github.workspace }}/.venv-audio/bin/python
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-node-22
+          path: coverage.txt
+          if-no-files-found: ignore
+          retention-days: 14

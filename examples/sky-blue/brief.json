@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "sky-blue",
+  "subject": "为什么天空是蓝的",
+  "contentType": "science-explainer",
+  "audience": "high-school",
+  "language": "zh",
+  "duration": 15,
+  "fps": 30,
+  "aspect": "16:9",
+  "tone": ["curious", "precise", "cinematic"],
+  "mustInclude": ["瑞利散射", "波长越短散射越强", "1/λ⁴"],
+  "styleRefs": ["lemo/blueprint"],
+  "notes": "三幕：暮色标题 → 瑞利散射光路图 → 日落收束。全新场景代码，不使用任何固定 demo；画面以满幅天空与光路为主，不使用卡片式版式。"
+}

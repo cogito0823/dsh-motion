@@ -1,0 +1,6 @@
+# Review ownership for dsh-motion.
+#
+# Every path is reviewed by the project maintainer. See GOVERNANCE.md for how
+# decisions are made and MAINTAINERS.md for the current maintainers and areas.
+# CODEOWNERS requests reviews; required-review rules live in repository settings.
+* @cogito0823

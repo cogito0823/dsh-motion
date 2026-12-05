@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>sky-blue · 03 close</title>
+<style>
+  :root {
+    --ink: #f4f1e9;
+    --ink-dim: rgba(244, 241, 233, 0.72);
+    --ink-faint: rgba(244, 241, 233, 0.4);
+    --blue: #8cc5ff;
+    --warm: #f0a465;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050912; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  .sky {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(1200px 620px at 68% 72%, rgba(255, 168, 92, 0.38), rgba(255, 168, 92, 0) 66%),
+      radial-gradient(1500px 800px at 22% 6%, rgba(44, 88, 148, 0.55), rgba(44, 88, 148, 0) 70%),
+      linear-gradient(180deg,
+        #04060d 0%, #071228 18%, #0b2140 34%, #123a63 48%,
+        #2b6089 58%, #6f8894 66%, #c79a6f 70.6%,
+        #d06f3d 71.8%, #6b3826 72.2%, #1c1310 78%, #090a0c 100%);
+  }
+  .warm-wash {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255, 146, 72, 0) 40%, rgba(255, 146, 72, 0.16) 64%, rgba(120, 46, 22, 0.34) 78%, rgba(0, 0, 0, 0) 88%);
+  }
+  .sun {
+    position: absolute; left: 1262px; top: 720px; width: 168px; height: 168px; border-radius: 50%;
+    background: radial-gradient(circle at 46% 38%, #fff0cd 0%, #ffcf8e 40%, #f2a15c 76%, #d47b3e 100%);
+    box-shadow: 0 0 70px 22px rgba(255, 190, 120, 0.5), 0 0 240px 90px rgba(220, 110, 55, 0.25);
+  }
+  .horizon {
+    position: absolute; left: 128px; top: 778px; width: 1664px; height: 1px;
+    background: linear-gradient(90deg, rgba(244, 241, 233, 0), rgba(244, 241, 233, 0.5) 30%, rgba(244, 241, 233, 0.5) 100%);
+    transform-origin: right center;
+  }
+  .glint {
+    position: absolute; left: 1180px; top: 775px; width: 420px; height: 6px;
+    background: radial-gradient(ellipse at 45% 50%, rgba(255, 205, 145, 0.6), rgba(255, 205, 145, 0) 70%);
+    filter: blur(2px);
+  }
+
+  .type { position: absolute; left: 128px; top: 178px; }
+  .kicker { font: 500 18px/1 var(--mono); letter-spacing: 0.3em; color: var(--ink-faint); margin-bottom: 40px; }
+  .lead { font: 400 40px/1.62 var(--sans); letter-spacing: 0.04em; color: var(--ink-dim); }
+  .lead span { color: var(--blue); }
+  .lead .warm { color: var(--warm); }
+  .hero { margin-top: 62px; font-family: var(--serif); font-weight: 600; color: var(--ink); line-height: 0.98; }
+  .hero .row { display: block; }
+  .hero .r1 { font-size: 188px; letter-spacing: 0.04em; }
+  .hero .r2 { font-size: 188px; letter-spacing: 0.04em; margin-top: 10px; }
+  .hero .blue { color: var(--blue); }
+  .hero .dot { color: var(--warm); font-size: 0.4em; vertical-align: 0.14em; }
+
+  .footnote {
+    position: absolute; left: 128px; top: 852px; width: 980px;
+    font: 400 23px/1.85 var(--sans); letter-spacing: 0.035em; color: rgba(244, 241, 233, 0.5);
+  }
+  .keyline { position: absolute; left: 128px; top: 820px; width: 300px; height: 1px; background: rgba(244, 241, 233, 0.22); transform-origin: left center; }
+
+  .footer { position: absolute; right: 128px; bottom: 60px; text-align: right; font: 500 15px/1.9 var(--mono); letter-spacing: 0.22em; color: rgba(244, 241, 233, 0.34); }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.055; mix-blend-mode: soft-light; pointer-events: none; }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.58) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sky"></div>
+  <div class="warm-wash" id="warm-wash"></div>
+  <div class="horizon" id="horizon"></div>
+  <div class="glint" id="glint"></div>
+  <div class="sun" id="sun"></div>
+
+  <div class="type">
+    <div class="kicker" id="kicker">03 / 03&nbsp;&nbsp;·&nbsp;&nbsp;结语 · EPILOGUE</div>
+    <div class="lead" id="lead">短波被散射到四面八方，<br>长波穿过大气，落向远方。</div>
+    <div class="hero">
+      <span class="row r1" id="r1">天空</span>
+      <span class="row r2" id="r2">是<span class="blue">蓝</span>的<span class="dot">。</span></span>
+    </div>
+  </div>
+
+  <div class="keyline" id="keyline"></div>
+  <div class="footnote" id="footnote">
+    所以，你抬头看见的蓝色，是无数分子把短波光<br>
+    一次次抛向你眼睛的结果。
+  </div>
+
+  <div class="footer" id="footer">03 / 03 · SKY-BLUE · RAYLEIGH SCATTERING<br>I ∝ 1 / λ⁴</div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var clamp = function (x, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, x)); };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+  var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+
+  var el = function (id) { return document.getElementById(id); };
+  var sun = el('sun');
+  var glint = el('glint');
+  var horizon = el('horizon');
+  var warmWash = el('warm-wash');
+  var kicker = el('kicker');
+  var lead = el('lead');
+  var r1 = el('r1');
+  var r2 = el('r2');
+  var keyline = el('keyline');
+  var footnote = el('footnote');
+  var footer = el('footer');
+
+  /* 静态胶片颗粒：种子 LCG */
+  (function grain() {
+    var g = el('grain');
+    var gx = g.getContext('2d');
+    var w = g.width, h = g.height;
+    var img = gx.createImageData(w, h);
+    var seed = 20261205;
+    var next = function () {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (var p = 0; p < img.data.length; p += 4) {
+      var v = Math.floor(next() * 255);
+      img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v; img.data[p + 3] = 255;
+    }
+    gx.putImageData(img, 0, 0);
+  }());
+
+  function render(t) {
+    /* 太阳在 5 秒里继续下沉 34px */
+    var sink = 34 * (t / 5);
+    sun.style.transform = 'translateY(' + sink.toFixed(2) + 'px)';
+    glint.style.transform = 'translateY(' + (sink * 0.5).toFixed(2) + 'px)';
+    glint.style.opacity = (0.55 + 0.12 * Math.sin(t * 1.4)).toFixed(3);
+    warmWash.style.opacity = (0.1 + 0.9 * easeOut(seg(t, 0.0, 4.2))).toFixed(3);
+
+    horizon.style.transform = 'scaleX(' + easeOut(seg(t, 0.2, 1.7)).toFixed(4) + ')';
+    kicker.style.opacity = (0.88 * easeOut(seg(t, 0.05, 0.8))).toFixed(3);
+
+    var p1 = easeOut(seg(t, 0.15, 1.15));
+    lead.style.opacity = (0.55 + 0.45 * p1).toFixed(3);
+    lead.style.transform = 'translateY(' + (14 * (1 - p1)).toFixed(2) + 'px)';
+
+    var pa = easeOut(seg(t, 0.45, 1.5));
+    r1.style.opacity = (0.88 + 0.12 * pa).toFixed(3);
+    r1.style.transform = 'translateY(' + (30 * (1 - pa)).toFixed(2) + 'px)';
+
+    var pb = easeOut(seg(t, 0.65, 1.75));
+    r2.style.opacity = (0.82 + 0.18 * pb).toFixed(3);
+    r2.style.transform = 'translateY(' + (34 * (1 - pb)).toFixed(2) + 'px)';
+
+    keyline.style.transform = 'scaleX(' + easeOut(seg(t, 1.5, 2.4)).toFixed(4) + ')';
+    var pf = easeOut(seg(t, 1.7, 2.7));
+    footnote.style.opacity = (0.9 * pf).toFixed(3);
+    footnote.style.transform = 'translateY(' + (12 * (1 - pf)).toFixed(2) + 'px)';
+
+    footer.style.opacity = (0.75 * easeOut(seg(t, 2.2, 3.1))).toFixed(3);
+  }
+
+  window.render = render;
+  window.__ready = true;
+  window.__audit = function () {
+    var ids = ['kicker', 'lead', 'r1', 'r2', 'footnote', 'footer'];
+    var texts = [], boxes = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      var node = el(ids[i]);
+      var rect = node.getBoundingClientRect();
+      texts.push((node.textContent || '').trim());
+      boxes.push({ x: rect.x, y: rect.y, w: rect.width, h: rect.height });
+    }
+    return { scene: 'close', duration: 5, texts: texts, boxes: boxes };
+  };
+  render(0);
+}());
+</script>
+</body>
+</html>

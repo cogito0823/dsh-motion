@@ -18,7 +18,10 @@
 ## 目录
 
 - [从这里开始](#从这里开始) — 它是什么、安装、快速开始、限制、常见问题。
+- [示例](#示例) — 一个完整项目与渲染好的演示。
+- [文档](#文档) — 中英文指南、兼容性、版本与发布。
 - [技术参考](#技术参考) — 工具、需求确认、场景契约、渲染、声音、配置、CLI、开发。
+- [项目](#项目) — 贡献、安全、治理、路线图与发布。
 - [许可](#许可)
 
 ## 从这里开始
@@ -90,6 +93,24 @@ dsh plugin --profile web add dsh-motion
 
 项目默认位于 `<会话工作目录>/dsh-motion-projects/<slug>/`。想放到别处，先切换会话工作目录；接受项目参数的工具也支持绝对路径。
 
+## 示例
+
+[`examples/sky-blue/`](https://github.com/cogito0823/dsh-motion/tree/main/examples/sky-blue) 是一个完整的 15 秒项目：三个场景、1920×1080、30 fps。它是真实项目，不是模板或脚手架。
+
+![演示 GIF：sky-blue 示例的标题、瑞利散射示意图与结尾画面](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/examples/sky-blue/demo.gif)
+
+先看 [examples/README.md](https://github.com/cogito0823/dsh-motion/blob/main/examples/README.md)：它说明如何直接验证、预览和渲染这个示例，或把它复制到会话工作目录走一遍正常的 Agent 流程。
+
+## 文档
+
+文档索引在 [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md)。从这里开始，或直接跳转：
+
+- **英文技术文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md)、[11 个工具](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md)、[迁移](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/MIGRATION.md)、[平台安装](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/PLATFORM.md)。
+- **中文文档：** [架构](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md)、[项目字段](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md)。
+- **项目契约：** [兼容性](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md)、[版本策略](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)、[发布流程](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)、[变更记录](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md)。
+
+文档里的 `v4` 是内部管线代号，不是包版本；当前包版本是 `0.13.x`，详见 [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)。
+
 ### 工作方式
 
 ```text
@@ -113,6 +134,7 @@ dsh plugin --profile web add dsh-motion
 - **渲染：** 单进程。4K 和长片会按比例变慢；很大的任务建议拆成多个项目。
 - **内容：** 不做文生视频，没有素材库、模板库或 demo 播放。Lemo 风格只作参考，不搬运素材。
 - **审美：** 插件只报事实，不评审美分；视觉判断属于评审技能和用户。
+- **版本：** 包版本遵循 [VERSIONING.md](https://github.com/cogito0823/dsh-motion/blob/main/VERSIONING.md)；`v4` 是管线代号，不是包版本。
 
 ### 常见问题
 
@@ -318,34 +340,54 @@ node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ### 开发
 
 ```bash
-npm run check        # 逐个入口做语法检查
-npm test             # node:test 套件，含验收项目
-npm run smoke        # 打包与目录契约
-npm pack --dry-run   # 检查发布文件清单
+npm run check          # 逐个入口做语法检查
+npm test               # node:test 套件，含验收项目
+npm run test:coverage  # 同一套测试，附 Node 内置覆盖率报告
+npm run smoke          # 打包与目录契约
+npm run check:docs     # 本地 Markdown 链接与标题锚点
+npm run check:package  # 包元数据、locale 与 tarball 内容
+npm run changelog      # 从 git 历史重新生成 CHANGELOG.md
+npm pack --dry-run     # 检查发布文件清单
 ```
 
 测试覆盖项目校验、场景审计、抽帧、短样本渲染、验收、需求确认、音频卡点与配乐选择。音频集成测试需要带 numpy 的 Python；没有时会明确 skip，不会假通过。
 
-CI 在 Node 22 与 24 上安装 FFmpeg 并准备 numpy 虚拟环境，然后运行 `check`、`test`、`smoke` 和 `npm pack --dry-run`。
+CI 在 Ubuntu Node 22/24 上安装 FFmpeg 与 numpy，另在 macOS/Windows 跑 `check` + `smoke`，并执行 Markdown 链接检查、包/tarball 校验、CodeQL 与每周定时任务。发布 tag 走 Trusted Publishing，发布说明由 git 历史自动生成；见 [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md)。
 
 ```text
 lib/index.js            # 工具注册与参数 schema
 lib/html/               # doctor、library、project、gate、audit、render、review
 skills/                 # motion-director、motion-review、motion-style
-scripts/                # 旁白、配乐、音效、混音、需求确认 CLI
+scripts/                # 旁白、配乐、音效、混音、变更记录与检查脚本
 v2/                     # 可选 Lemo 索引与参考工具
 test/                   # node:test 套件与验收夹具
-docs/                   # schema、plan 与 README 配图
+examples/               # 可运行示例（仅在仓库，不随 npm 包发布）
+docs/                   # 中英文文档、schema、发布与兼容性
 locale/                 # 插件管理器元数据
+.github/                # CI、发布、CodeQL、Dependabot、issue/PR 模板
 ```
 
-`test/fixtures/acceptance/` 下的项目是回归夹具，不是模板，也不随 npm 包发布。
+`examples/` 是可运行示例，不是模板或脚手架。`test/fixtures/acceptance/` 下的项目是回归夹具；两者都不随 npm 包发布。
 
 ### 更多文档
 
-- [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md) — 需求、时间轴、场景与音频字段。
-- [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — 模块边界与管线。
+- [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md) — 文档索引。
+- [docs/en/TOOLS.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/TOOLS.md) — 11 个工具的完整参考。
+- [docs/en/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/en/SCHEMA.md) 与 [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — 项目字段与模块/管线边界。
+- [docs/COMPATIBILITY.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/COMPATIBILITY.md) — 已验证的平台与版本。
+- [docs/RELEASE.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/RELEASE.md) 与 [CHANGELOG.md](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — 发布流程与自动生成的变更记录。
 - [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) — 第三方许可与署名。
+
+## 项目
+
+- [贡献指南](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md) — 开发环境、测试、提交与 PR 规则。
+- [安全策略](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md) — 私下报告漏洞。
+- [支持](https://github.com/cogito0823/dsh-motion/blob/main/SUPPORT.md) — 去哪里提问。
+- [治理](https://github.com/cogito0823/dsh-motion/blob/main/GOVERNANCE.md) 与 [维护者](https://github.com/cogito0823/dsh-motion/blob/main/MAINTAINERS.md)。
+- [路线图](https://github.com/cogito0823/dsh-motion/blob/main/ROADMAP.md) 与 [发布页](https://github.com/cogito0823/dsh-motion/releases)。
+- [变更记录](https://github.com/cogito0823/dsh-motion/blob/main/CHANGELOG.md) — 由提交自动生成，不手写。
+
+欢迎提交 issue 与 PR。提交前请跑 `npm run check`、`npm test`、`npm run smoke`、`npm run check:docs` 和 `npm run check:package`；详见 [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md)。
 
 ## 许可
 
@@ -353,4 +395,4 @@ locale/                 # 插件管理器元数据
 
 第三方内容不随包分发，并各自保留条款：Lemo-Opuscar 风格文档为 CC BY-NC 4.0（代码 MIT）；Chrome/Chromium、FFmpeg 与系统字体由本机安装；自动配乐会查询 Openverse，只下载带许可元数据的 CC0 曲目。
 
-`dsh-motion` 是 DeepSeek Harness 的社区插件。欢迎提交 issue 与 PR；提交前请先跑 `npm run check`、`npm test` 和 `npm run smoke`。
+`dsh-motion` 是 DeepSeek Harness 的社区插件。
