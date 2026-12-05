@@ -15,6 +15,27 @@ bookkeeping commits (`chore(release): …`, `chore(changelog): …`) are omitted
 Versioning policy: [VERSIONING.md](VERSIONING.md). Release process:
 [docs/RELEASE.md](docs/RELEASE.md).
 
+## 0.13.6 - 2026-12-05
+
+### Bug Fixes
+
+- **locale:** restore dsh-motion display name (`6304993`)
+- **render:** allow slower headless Chrome startup (`54d9031`)
+- import MotionError in the approvals tool (`dd48906`)
+
+### Documentation
+
+- route usage questions to GitHub Discussions (`597eed6`)
+- add funding metadata and sponsor links (`e17d59e`)
+
+### Tests
+
+- validate runnable examples in CI (`f8cd59c`)
+
+### Chores
+
+- complete project governance, docs, release, and CI infrastructure (`a38e814`)
+
 ## 0.13.5 - 2026-12-05
 
 ### Bug Fixes
