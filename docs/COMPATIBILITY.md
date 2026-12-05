@@ -72,9 +72,9 @@ row was promoted. "—" means not part of that environment.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Maintainer workstation | macOS 27.3 (arm64, Apple M3 Max) | DeepSeek Harness 0.2.2-rc.5 (desktop app bundle) | 26.8.2 | Google Chrome 158.0.8127.108 | 9.0.2 / 9.0.2 | Python 3.12.2 + numpy 2.0.1 | macOS `say` with Tingting (zh_CN) available | **Tested** for doctor, frame preview, render, review, audio mix |
 | GitHub Actions CI (`ubuntu-latest`, full test matrix) | Ubuntu (current runner image) | — (not exercised) | 22 and 24 | Runner-image Chrome (render assertions run only when a browser is discovered; otherwise they skip with an explicit reason) | `apt-get install ffmpeg` (unpinned runner package) | CI venv with `numpy>=1.26` | — | **Tested** (Node suites, frame/render integration when Chrome is present) |
-| GitHub Actions CI (`macos-latest` / `windows-latest`) | macOS / Windows runner images | — (not exercised) | 22 | — | — | — | — | **Tested** for `npm run check` + `npm run smoke` only (Windows under Git Bash); no render/DSH session |
+| GitHub Actions CI (`macos-latest` / `windows-latest`) | macOS / Windows runner images | — (not exercised) | 22 | Runner-image Chrome (two-frame preview smoke: launch + isolation flags) | — | — | — | **Tested** for `npm run check` + `npm run smoke` + a two-frame PNG preview smoke (Windows under Git Bash); no MP4 render or DSH session |
 | Linux desktop/server outside CI | Any modern distro | Expected | 22+ | Chrome/Chromium installed locally | Distro package with libx264 | Python 3 + numpy | `edge` only | **Expected** (not verified for 0.14.0) |
-| Windows | Windows 10/11 | Expected | 22+ | Chrome/Edge installed; `MOTION_CHROME` if discovery misses | FFmpeg on `PATH` or `MOTION_FFMPEG` | Python 3 + numpy via `MOTION_TTS_PYTHON` | `edge` only (`say` unavailable) | **Best effort** — CI runs check+smoke on `windows-latest` (Node 22), but no Windows preview/render or DSH session was exercised for 0.14.0 |
+| Windows | Windows 10/11 | Expected | 22+ | Chrome/Edge installed; `MOTION_CHROME` if discovery misses | FFmpeg on `PATH` or `MOTION_FFMPEG` | Python 3 + numpy via `MOTION_TTS_PYTHON` | `edge` only (`say` unavailable) | **Best effort** — CI runs check+smoke + the two-frame preview smoke on `windows-latest` (Node 22), but no Windows MP4 render or DSH session was exercised for 0.14.0 |
 | WSL / containers | — | Expected | 22+ | Chromium in the container or `MOTION_CHROME` | FFmpeg + fonts in the image | Python 3 + numpy | `edge` only | **Best effort** (not tested) |
 
 ### Component details
@@ -137,7 +137,7 @@ path split; none of it is CI coverage.
 that renders the frames, so Chrome must expose the CDP `Fetch` domain; any
 current Chrome/Chromium build does. Scene pages can reach only that project's
 exact render-server origin (`http://127.0.0.1:<port>`) and local
-`file:`/`data:`/`blob:`/`about:` resources. Non-HTTP paths are disabled before
+`data:`/`blob:`/`about:` resources (`file:` is not allowed). Non-HTTP paths are disabled before
 page scripts run (WebSocket, EventSource, `Worker`/`SharedWorker`,
 `navigator.serviceWorker.register`, WebRTC, WebTransport, `sendBeacon`) and
 Chrome fails external DNS resolution. There is no documented toggle, and a scene
