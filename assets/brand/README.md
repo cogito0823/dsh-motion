@@ -21,7 +21,7 @@ write the animation as code, then renders it frame by frame.
 | `logo-lockup-light-1013.png` | Raster lockup for light backgrounds (1013×256). |
 | `logo-lockup-dark-1013.png` | Raster lockup for dark backgrounds (1013×256). |
 | `icon-app.svg` | Square app/marketplace icon (gradient tile, white mark). |
-| `logo-banner.svg` / `logo-banner.png` | README / npm banner: ink card, light lockup and the “code → frames → mp4” line. |
+| `logo-banner.svg` / `logo-banner.png` | DSH plugin detail feature image (shipped as `docs/assets/logo-banner.png`): ink card, light lockup and the “code → frames → video” line. |
 | `icon-app-512.png`, `icon-app-180.png`, `icon-app-32.png` | Raster app icon for stores, avatars and favicons. |
 | `preview.html`, `preview.png` | Brand preview page and its screenshot. |
 
@@ -36,6 +36,12 @@ so it reads as one line with the wordmark:
   128-unit grid), 22 px gap before the text, cursor 8 px after the text.
 
 Keep that relation when producing new sizes: scale the whole lockup, never just the mark.
+
+## DSH plugin detail page
+
+The Plugin Manager detail page ignores raw HTML, so the README lockup does not reach it.
+Instead the bundle declares `meta.detail` → `docs/DETAIL.md` (one image line) whose image is
+`docs/assets/logo-banner.png`; localise the text there, not in the README.
 
 ## DSH plugin icon
 
