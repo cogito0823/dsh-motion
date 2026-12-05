@@ -2,10 +2,11 @@
 // No PNG intermediates, no per-scene clips, no concat.
 import { spawn } from 'node:child_process'
 import { mkdirSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { startStaticServer } from './html.mjs'
 import { openBrowser } from './browser.mjs'
 import { probeMp4 } from './probe.mjs'
+import { ffmpegBin } from './assemble.mjs'
 
 function encodeRelPath(relPath) {
   return String(relPath).split('/').filter(Boolean).map(encodeURIComponent).join('/')
@@ -24,9 +25,19 @@ function waitDrain(stream) {
   })
 }
 
+/**
+ * JPEG 帧序列 → H.264 MP4 的 ffmpeg stdin 管道。
+ * @param {string} outMp4
+ * @param {{fps:number, crf:number, onStderr?:(chunk:Buffer)=>void}} options
+ * @returns {{ff:import('node:child_process').ChildProcess, write:(buffer:Buffer)=>Promise<void>,
+ *            end:()=>Promise<void>, abort:()=>void}}
+ */
 function createJpegPipe(outMp4, { fps, crf, onStderr }) {
   mkdirSync(dirname(outMp4), { recursive: true })
-  const ff = spawn('ffmpeg', [
+  // 必须走 assemble.mjs 的 ffmpegBin()：MOTION_FFMPEG 覆盖要覆盖逐帧直出这条路径，
+  // 否则装了自定义 ffmpeg 的环境会悄悄回退到 PATH 里的 ffmpeg。
+  const bin = ffmpegBin()
+  const ff = spawn(bin, [
     '-y', '-hide_banner', '-loglevel', 'error',
     '-f', 'image2pipe',
     '-vcodec', 'mjpeg',
@@ -48,7 +59,7 @@ function createJpegPipe(outMp4, { fps, crf, onStderr }) {
   })
   ff.on('error', (error) => { failure = error })
   ff.on('close', (code) => {
-    if (code !== 0 && !failure) failure = new Error(`ffmpeg exited ${code}\n${stderr.slice(-2000)}`)
+    if (code !== 0 && !failure) failure = new Error(`ffmpeg（${bin}）退出码 ${code}\n${stderr.slice(-2000)}`)
   })
 
   return {
@@ -65,7 +76,7 @@ function createJpegPipe(outMp4, { fps, crf, onStderr }) {
         const onClose = (code) => {
           cleanup()
           if (code === 0) resolve()
-          else reject(failure ?? new Error(`ffmpeg exited ${code}\n${stderr.slice(-2000)}`))
+          else reject(failure ?? new Error(`ffmpeg（${bin}）退出码 ${code}\n${stderr.slice(-2000)}`))
         }
         const onError = (error) => { cleanup(); reject(error) }
         const cleanup = () => {
@@ -170,3 +181,6 @@ export async function renderStreaming(projectDir, scenes, options = {}) {
     if (server) await server.close().catch(() => {})
   }
 }
+
+/** 测试用：直接拿到 JPEG→ffmpeg 管道，验证 MOTION_FFMPEG 覆盖真实生效（不启动 Chrome）。 */
+export { createJpegPipe as _createJpegPipe }

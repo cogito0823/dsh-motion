@@ -246,7 +246,13 @@ export function pickTrack(tracks, ctx = {}) {
   }
 }
 
-/** 串行查多个情绪词，按 id 去重；任意一个失败不致命。 */
+/**
+ * 串行查多个情绪词，按 id 去重；任意一个失败不致命。
+ *
+ * @param {string[]} queries
+ * @param {{fetchImpl?: typeof fetch, allowCurl?: boolean, pageSize?: number,
+ *          timeoutMs?: number, log?: (line: string) => void}} [options]
+ */
 export async function searchTracks(queries, { fetchImpl = globalThis.fetch, allowCurl = fetchImpl === globalThis.fetch, pageSize = 20, timeoutMs = 12_000, log } = {}) {
   const seen = new Map()
   const warnings = []
@@ -387,7 +393,7 @@ export function writeLibrary(library) {
  * 返回 ok:false 时由调用方回退合成垫。
  *
  * @param {{projectDir:string, brief?:object, duration:number, moods?:string[], noNetwork?:boolean,
- *          fetchImpl?:Function, log?:(line:string)=>void, seed?:string}} options
+ *          fetchImpl?: typeof fetch, log?:(line:string)=>void, seed?:string}} options
  */
 export async function resolveAutoMusic(options) {
   const projectDir = resolve(options.projectDir)

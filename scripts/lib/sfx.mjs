@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { ffprobeDuration, run } from './audio.mjs'
+import { ffmpegBin, ffprobeDuration, run } from './audio.mjs'
 import { parseAudioSpec, placeCues, resolveCues, summarizePlaced } from './cues.mjs'
 
 export const SFX_DIR = join('audio', 'sfx')
@@ -53,7 +53,7 @@ function projectRelative(projectDir, file) {
  *   projectDir:string, audio?:object|null, scenes:Array<object>, duration:number,
  *   out?:string, bpm?:number, quantize?:unknown, allowEmpty?:boolean,
  * }} options
- * @returns {{ok:true, silent:boolean, stem:string, cuesPath:string, duration:number,
+ * @returns {{ok:boolean, silent:boolean, stem:string, cuesPath:string, duration:number,
  *   count:number, bpm:number|null, quantize:number|null, step:number|null,
  *   cues:Array<object>, warnings:string[]}}
  */
@@ -162,6 +162,6 @@ export function renderStemWav({ placed, duration, out }) {
     out,
   )
 
-  run('ffmpeg', args, { timeout: 10 * 60 * 1000 })
+  run(ffmpegBin(), args, { timeout: 10 * 60 * 1000 })
   if (!existsSync(out)) throw new Error(`sfx: ffmpeg 没有写出 stem：${out}`)
 }

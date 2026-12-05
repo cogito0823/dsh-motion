@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -24,9 +25,13 @@ except ImportError:  # pragma: no cover
     raise SystemExit(2)
 
 
+# 与 JS 侧一致：MOTION_FFPROBE 显式覆盖优先，否则用 PATH 里的 ffprobe。
+FFPROBE = os.environ.get("MOTION_FFPROBE") or "ffprobe"
+
+
 def ffprobe_duration(path: Path) -> float:
     out = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+        [FFPROBE, "-v", "error", "-show_entries", "format=duration",
          "-of", "default=nw=1:nk=1", str(path)],
         text=True,
     )

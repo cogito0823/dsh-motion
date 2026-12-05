@@ -25,10 +25,10 @@ const SKIP_HREF_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i // http:, https:, mailto:, 
 const FENCE_RE = /^\s{0,3}(`{3,}|~{3,})/
 const HEADING_RE = /^\s{0,3}(#{1,6})\s+(.*?)\s*$/
 const EXPLICIT_ID_RE = /\b(?:id|name)\s*=\s*["']([^"']+)["']/g
-const INLINE_LINK_RE = /(!?)\[((?:\\.|[^[\]])*)\]\(\s*(<[^>\n]*>|[^\s)]+)(?:\s+[^)]*)?\s*\)/g
+const INLINE_LINK_RE = /(!?)\[([^[\]\\]*(?:\\.[^[\]\\]*)*)\]\(\s*(<[^>\n]*>|[^\s)]+)(?:\s+[^)]*)?\s*\)/g
 const REF_DEF_RE = /^\s{0,3}\[([^\]]+)\]:\s*(?:<([^>\n]*)>|(\S+))/
-const FULL_REF_LINK_RE = /\[((?:\\.|[^[\]])*)\]\[([^\]]*)\]/g
-const SHORTCUT_REF_RE = /(?<!!)\[([^[\]]+)\](?![\(\[]|:)/g
+const FULL_REF_LINK_RE = /\[([^[\]\\]*(?:\\.[^[\]\\]*)*)\]\[([^\]]*)\]/g
+const SHORTCUT_REF_RE = /(?<!!)\[([^[\]]+)\](?![([]|:)/g
 const HREF_ATTR_RE = /\b(?:href|src)\s*=\s*["']([^"']+)["']/g
 
 /** GitHub 风格标题锚点：小写、去掉标点、空白转连字符（保留 Unicode 字母/数字/下划线/连字符）。 */
@@ -40,13 +40,28 @@ function slugifyHeading(text) {
     .replace(/\s/g, '-')
 }
 
+/**
+ * 去掉 HTML 标签，循环到不再变化为止。
+ * 单次 `replace(/<[^>]+>/g, '')` 会被 `<scr<script>ipt>` 这类嵌套重新拼出标签
+ * （CodeQL js/incomplete-multi-character-sanitization）；循环剥离是线性时间的完全清理。
+ */
+function stripHtmlTags(text) {
+  let result = text
+  for (;;) {
+    const next = result.replace(/<[^>]+>/g, '')
+    if (next === result) return next
+    result = next
+  }
+}
+
 /** 标题原文 → 纯文本（去链接/图片/HTML 标签/inline code/强调标记）。 */
 function headingPlainText(raw) {
-  return raw
+  let text = raw
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
-    .replace(/<[^>]+>/g, '')
+  text = stripHtmlTags(text)
+  return text
     .replace(/(`+)([\s\S]*?)\1/g, '$2')
     .replace(/[*~]{1,3}([^*~]+)[*~]{1,3}/g, '$1')
     .trim()

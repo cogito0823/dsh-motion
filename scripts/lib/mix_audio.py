@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
 import wave
@@ -24,10 +25,13 @@ import numpy as np
 
 SR = 48_000
 
+# 与 JS 侧一致：MOTION_FFMPEG 显式覆盖优先，否则用 PATH 里的 ffmpeg。
+FFMPEG = os.environ.get("MOTION_FFMPEG") or "ffmpeg"
+
 
 def decode(path: Path, channels: int) -> np.ndarray:
     command = [
-        "ffmpeg", "-v", "error", "-i", str(path),
+        FFMPEG, "-v", "error", "-i", str(path),
         "-f", "f32le", "-ac", str(channels), "-ar", str(SR), "-",
     ]
     raw = subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout

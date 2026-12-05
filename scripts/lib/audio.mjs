@@ -14,6 +14,23 @@ const execFileAsync = promisify(execFile)
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
+ * ffmpeg 可执行文件：显式环境变量优先，与 v2/src/render/assemble.mjs 一致。
+ * 音频/混音路径同样要支持 MOTION_FFMPEG，不能用 PATH 里的裸命令。
+ * @returns {string}
+ */
+export function ffmpegBin() {
+  return process.env.MOTION_FFMPEG || 'ffmpeg'
+}
+
+/**
+ * ffprobe 可执行文件：显式环境变量优先。
+ * @returns {string}
+ */
+export function ffprobeBin() {
+  return process.env.MOTION_FFPROBE || 'ffprobe'
+}
+
+/**
  * 找一个带 edge_tts / numpy 的 Python。
  * 顺序：显式参数 → 环境变量 → 仓库内 .venv-tts → dsh-motion 的 venv → python3。
  */
@@ -31,6 +48,13 @@ export function resolvePython(explicit) {
   return 'python3'
 }
 
+/**
+ * 同步跑一个子进程，失败时抛带 stderr 的错误。
+ *
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{input?: string|Buffer, allowFail?: boolean, timeout?: number}} [options]
+ */
 export function run(command, args, { input, allowFail = false, timeout = 0 } = {}) {
   const result = spawnSync(command, args, {
     input,
@@ -67,7 +91,7 @@ export async function runAsync(command, args, { timeout = 0, maxBuffer = 64 * 10
 }
 
 export function ffprobeDuration(file) {
-  const { stdout } = run('ffprobe', [
+  const { stdout } = run(ffprobeBin(), [
     '-v', 'error',
     '-show_entries', 'format=duration',
     '-of', 'default=nw=1:nk=1',
@@ -79,7 +103,7 @@ export function ffprobeDuration(file) {
 }
 
 export function ffprobeStreamDuration(file, selector = 'v:0') {
-  const result = run('ffprobe', [
+  const result = run(ffprobeBin(), [
     '-v', 'error',
     '-select_streams', selector,
     '-show_entries', 'stream=duration',
@@ -92,7 +116,7 @@ export function ffprobeStreamDuration(file, selector = 'v:0') {
 }
 
 export function ffprobeVideoEnd(file) {
-  const rate = run('ffprobe', [
+  const rate = run(ffprobeBin(), [
     '-v', 'error',
     '-select_streams', 'v:0',
     '-show_entries', 'stream=r_frame_rate',
@@ -101,7 +125,7 @@ export function ffprobeVideoEnd(file) {
   ], { allowFail: true }).stdout.trim()
   const [num, den] = rate.split('/').map(Number)
   const frame = num && den ? den / num : 1 / 30
-  const result = run('ffprobe', [
+  const result = run(ffprobeBin(), [
     '-v', 'error',
     '-select_streams', 'v:0',
     '-show_entries', 'packet=pts_time',

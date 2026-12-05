@@ -1,11 +1,12 @@
 // Lemo style library: 99 indexed styles, 3 locally cached demos.
 // A style is a *runnable demo*, never a v2 hand-written scene.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { lemoCacheRoot, lemoCachedStyleDir } from './cache.mjs'
 
 const ID = 'library/lemo/index.json'
 
+/** @param {string} [root] @param {{cacheRoot?: string}} [options] */
 export function loadLemoLibrary(root = 'v2', options = {}) {
   const base = resolve(root)
   const cacheRoot = lemoCacheRoot(options.cacheRoot)
@@ -31,6 +32,7 @@ function tokens(text) {
   return new Set(String(text ?? '').toLowerCase().match(TOKEN) ?? [])
 }
 
+/** @param {string} query @param {{root?: string, limit?: number, cacheRoot?: string}} [options] */
 export function searchLemo(query, { root = 'v2', limit = 8, cacheRoot } = {}) {
   const library = loadLemoLibrary(root, { cacheRoot })
   const q = tokens(query)
@@ -44,6 +46,7 @@ export function searchLemo(query, { root = 'v2', limit = 8, cacheRoot } = {}) {
   return { ...library, query, results: results.slice(0, limit), needsInput: results.length === 0 }
 }
 
+/** @param {string} slug @param {{root?: string, cacheRoot?: string}} [options] */
 export function resolveLemo(slug, { root = 'v2', cacheRoot } = {}) {
   const library = loadLemoLibrary(root, { cacheRoot })
   const id = String(slug).startsWith('lemo/') ? String(slug) : `lemo/${slug}`
