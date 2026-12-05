@@ -116,30 +116,46 @@ def smooth_envelope(x: np.ndarray, attack: float = 0.015, release: float = 0.25)
     return envelope
 
 
-def fit_music(music: np.ndarray, length: int, loop: bool = True, start: float = 0.0) -> np.ndarray:
-    """音乐床：按 start 落位；短了按 loop 决定循环铺满还是补静音。"""
-    offset = max(0, min(length, int(round(start * SR))))
+def fit_music(
+    music: np.ndarray,
+    length: int,
+    loop: bool = True,
+    seek: float = 0.0,
+    delay: float = 0.0,
+    duration: float | None = None,
+) -> np.ndarray:
+    """音乐床：seek 是曲内入点，delay 是时间线延后入场；短了按 loop 决定循环或补静音。"""
+    seek_n = max(0, min(len(music), int(round(seek * SR))))
+    tail = music[seek_n:]
+    if duration is not None and duration > 0:
+        tail = tail[: max(0, int(round(duration * SR)))]
+    if len(tail) == 0:
+        return np.zeros((length, 2), dtype=np.float64)
+
+    offset = max(0, min(length, int(round(delay * SR))))
     body_len = length - offset
     if body_len <= 0:
         return np.zeros((length, 2), dtype=np.float64)
-    if len(music) >= body_len:
-        body = music[:body_len].copy()
+    if len(tail) >= body_len:
+        body = tail[:body_len].copy()
     elif loop:
-        repeats = math.ceil(body_len / len(music))
-        body = np.tile(music, (repeats, 1))[:body_len]
+        repeats = math.ceil(body_len / len(tail))
+        body = np.tile(tail, (repeats, 1))[:body_len]
     else:
-        body = np.vstack([music, np.zeros((body_len - len(music), music.shape[1]))])
+        body = np.vstack([tail, np.zeros((body_len - len(tail), tail.shape[1]))])
     out = np.zeros((length, 2), dtype=np.float64)
     out[offset:] = body
     return out
 
 
-def apply_fade(music: np.ndarray, fade_in: float, fade_out: float) -> np.ndarray:
+def apply_fade(music: np.ndarray, fade_in: float, fade_out: float, offset: float = 0.0) -> np.ndarray:
+    """淡入从音乐实际入场点开始，而不是从 0s 开始。"""
     n = len(music)
-    if fade_in > 0:
-        k = min(n, int(round(fade_in * SR)))
+    start = max(0, min(n, int(round(offset * SR))))
+    if fade_in > 0 and start < n:
+        k = min(n - start, int(round(fade_in * SR)))
         if k:
-            music[:k] *= np.linspace(0.0, 1.0, k)[:, None] ** 0.7
+            music[start:start + k] *= np.linspace(0.0, 1.0, k)[:, None] ** 0.7
     if fade_out > 0:
         k = min(n, int(round(fade_out * SR)))
         if k:
@@ -163,7 +179,9 @@ def main() -> None:
     parser.add_argument("--sfx", default="", help="可选音效 stem WAV（sfx.mjs 产出）")
     parser.add_argument("--music-gain-db", type=float, default=None, help="音乐叠加增益 dB；不给则自动对齐人声电平")
     parser.add_argument("--music-loop", type=int, default=1, help="1=短了循环铺满，0=补静音（默认 1）")
-    parser.add_argument("--music-start", type=float, default=0.0, help="音乐入点（秒）")
+    parser.add_argument("--music-seek", "--music-start", dest="music_seek", type=float, default=0.0, help="曲内入点（秒；旧 --music-start 同义）")
+    parser.add_argument("--music-delay", type=float, default=0.0, help="时间线延后入场（秒）")
+    parser.add_argument("--music-duration", type=float, default=0.0, help="只取曲内这么长（秒；0=整段）")
     parser.add_argument("--music-fade-in", type=float, default=0.0, help="音乐淡入（秒）")
     parser.add_argument("--music-fade-out", type=float, default=0.0, help="音乐淡出（秒）")
     parser.add_argument("--duck", type=float, default=0.35, help="人声期间中高频压低比例，0–0.8")
@@ -223,12 +241,24 @@ def main() -> None:
         source = Path(args.music).resolve()
         if not source.exists():
             raise SystemExit(f"找不到音乐: {source}")
+        delay = max(0.0, args.music_delay)
         music = fit_music(
             decode(source, 2), length,
-            loop=bool(args.music_loop), start=max(0.0, args.music_start),
+            loop=bool(args.music_loop),
+            seek=max(0.0, args.music_seek),
+            delay=delay,
+            duration=max(0.0, args.music_duration) or None,
         )
-        music = apply_fade(music, max(0.0, args.music_fade_in), max(0.0, args.music_fade_out))
-        music_rms = rms(music)
+        music = apply_fade(
+            music, max(0.0, args.music_fade_in), max(0.0, args.music_fade_out), offset=delay,
+        )
+        delay_samples = max(0, min(length, int(round(delay * SR))))
+        music_rms = rms(music[delay_samples:])
+        if music_rms <= 1e-9:
+            warnings.append(
+                "音乐轨为空：检查 bgm.seek / bgm.delay / bgm.duration 是否超过素材长度，"
+                "或素材本身是否静音"
+            )
         if args.music_gain_db is not None:
             music *= 10 ** (args.music_gain_db / 20.0)
         else:
@@ -286,7 +316,10 @@ def main() -> None:
         "voiceRms": round(rms(voice), 6),
         "musicRms": round(music_rms, 6),
         "musicGainDb": args.music_gain_db,
-        "musicStart": args.music_start,
+        "musicSeek": args.music_seek,
+        "musicDelay": args.music_delay,
+        "musicDuration": args.music_duration or None,
+        "musicStart": args.music_seek,
         "musicLoop": bool(args.music_loop),
         "sfx": str(Path(args.sfx).resolve()) if args.sfx else None,
         "sfxRms": round(sfx_rms, 6),

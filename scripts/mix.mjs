@@ -272,7 +272,9 @@ function main() {
       ...(audioSpec?.bgm
         ? [
             `--music-loop=${audioSpec.bgm.loop ? 1 : 0}`,
-            `--music-start=${audioSpec.bgm.start ?? 0}`,
+            `--music-seek=${audioSpec.bgm.seek ?? audioSpec.bgm.start ?? 0}`,
+            `--music-delay=${audioSpec.bgm.delay ?? 0}`,
+            `--music-duration=${audioSpec.bgm.duration ?? 0}`,
             `--music-fade-in=${audioSpec.bgm.fadeIn ?? 0}`,
             `--music-fade-out=${audioSpec.bgm.fadeOut ?? 0}`,
           ]
@@ -338,6 +340,9 @@ function main() {
       stems: mix.stems,
       voiceRms: mix.voiceRms,
       musicRms: mix.musicRms,
+      musicSeek: mix.musicSeek ?? null,
+      musicDelay: mix.musicDelay ?? null,
+      musicDuration: mix.musicDuration ?? null,
       sfxRms: mix.sfxRms ?? 0,
       duck: Number(duck),
       loudness: final

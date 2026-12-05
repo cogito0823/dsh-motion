@@ -141,6 +141,17 @@ test('audio cues: audio 段校验（bgm 默认值 / quantize 需要 bpm / 缺 sr
   assert.equal(spec.bgm.loop, true)
   assert.equal(spec.bgm.duck, true)
   assert.equal(spec.bgm.fadeIn, 0.6)
+  assert.equal(spec.bgm.seek, 0)
+  assert.equal(spec.bgm.delay, 0)
+  assert.equal(spec.bgm.duration, null)
+
+  const timed = parseAudioSpec({ bgm: { src: 'bed.mp3', seek: 12, delay: 1.5, duration: 15 } })
+  assert.equal(timed.bgm.seek, 12)
+  assert.equal(timed.bgm.delay, 1.5)
+  assert.equal(timed.bgm.duration, 15)
+  const legacy = parseAudioSpec({ bgm: { src: 'bed.mp3', start: 9 } })
+  assert.equal(legacy.bgm.seek, 9, '旧 start 等同 seek，不是时间线 delay')
+  assert.equal(legacy.bgm.delay, 0)
 
   assert.throws(() => parseAudioSpec({ quantize: 'beat' }), /需要同时给 bpm/)
   assert.throws(() => parseAudioSpec({ bpm: 0 }), /bpm 必须是正数/)
@@ -360,6 +371,47 @@ test('audio 集成: 没有 audio 段且没有旁白时，mix 明确报错而不�
     })
     assert.notEqual(result.status, 0)
     assert.match(result.stderr, /没有可混的音轨/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('audio mix: bgm.seek 是曲内入点，bgm.delay 是时间线延后', { skip: integrationSkip }, () => {
+  const python = resolvePython()
+  const script = `
+import sys, numpy as np
+sys.path.insert(0, ${JSON.stringify(join(ROOT, 'scripts', 'lib'))})
+import mix_audio as m
+# 0–1s = 0.1，1–2s = 0.9；从 1s 入点取 0.5s，再延后 0.5s 入时间线。
+music = np.concatenate([np.full((m.SR, 2), 0.1), np.full((m.SR, 2), 0.9)])
+out = m.fit_music(music, m.SR * 4, loop=False, seek=1.0, delay=0.5, duration=0.5)
+head = float(np.max(np.abs(out[: m.SR // 2]))) if out[: m.SR // 2].size else 0.0
+body = float(np.max(np.abs(out[m.SR // 2 : m.SR])))
+tail = float(np.max(np.abs(out[m.SR :]))) if out[m.SR :].size else 0.0
+print(head, body, tail)
+`
+  const result = spawnSync(python, ['-c', script], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  const [head, body, tail] = result.stdout.trim().split(/\s+/).map(Number)
+  close(head, 0, 1e-9, '延迟前必须静音')
+  close(body, 0.9, 1e-6, '延迟后从曲内 1s 处开始')
+  close(tail, 0, 1e-9, 'duration 之后必须静音')
+})
+
+test('audio 集成: bgm seek/delay/duration 进入 mix summary', { skip: integrationSkip }, () => {
+  const dir = makeProject()
+  try {
+    const scenesFile = join(dir, 'scenes.json')
+    const scenes = JSON.parse(readFileSync(scenesFile, 'utf8'))
+    scenes.audio.bgm = {
+      src: 'bgm/bed.wav', gainDb: -20, seek: 0.5, delay: 1, duration: 1,
+    }
+    writeFileSync(scenesFile, JSON.stringify(scenes))
+    const mixed = runScript('mix.mjs', [dir, '--cues', '--json'])
+    assert.equal(mixed.musicSeek, 0.5)
+    assert.equal(mixed.musicDelay, 1)
+    assert.equal(mixed.musicDuration, 1)
+    assert.ok(mixed.musicRms > 0)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

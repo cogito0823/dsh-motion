@@ -140,12 +140,18 @@ function normalizeBgm(raw, warnings) {
   if (raw === undefined || raw === null) return null
   if (!isPlainObject(raw)) fail('audio.bgm', 'bgm 必须是对象')
   if (typeof raw.src !== 'string' || !raw.src.trim()) fail('audio.bgm.src', 'bgm 缺少 src')
+  const legacyStart = isFiniteNumber(raw.start) && raw.start >= 0 ? round6(raw.start) : 0
+  const seek = isFiniteNumber(raw.seek) && raw.seek >= 0 ? round6(raw.seek) : legacyStart
   const bgm = {
     src: raw.src.trim(),
     gainDb: isFiniteNumber(raw.gainDb) ? raw.gainDb : null,
     loop: raw.loop !== false,
     duck: raw.duck !== false,
-    start: isFiniteNumber(raw.start) && raw.start >= 0 ? round6(raw.start) : 0,
+    seek,
+    delay: isFiniteNumber(raw.delay) && raw.delay >= 0 ? round6(raw.delay) : 0,
+    duration: isFiniteNumber(raw.duration) && raw.duration > 0 ? round6(raw.duration) : null,
+    // 兼容旧字段：start 现在等同曲内 seek，时间线延后请用 delay。
+    start: seek,
     fadeIn: isFiniteNumber(raw.fadeIn) && raw.fadeIn >= 0 ? raw.fadeIn : 0.6,
     fadeOut: isFiniteNumber(raw.fadeOut) && raw.fadeOut >= 0 ? raw.fadeOut : 1.2,
   }

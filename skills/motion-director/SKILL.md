@@ -157,7 +157,13 @@ node scripts/music.mjs show <project>       # 看选中的曲目/许可/分数
 "audio": {
   "bpm": 120,
   "quantize": "beat",
-  "bgm": { "src": "bgm/bed.mp3", "gainDb": -20 },
+  "bgm": {
+    "src": "bgm/bed.mp3",
+    "gainDb": -20,
+    "seek": 12.0,
+    "delay": 0,
+    "duration": 15.0
+  },
   "cues": [
     { "at": "hook:2.0", "src": "sfx/whoosh.wav", "gainDb": -10 },
     { "at": "reveal:end", "src": "sfx/riser.wav", "align": "end", "gainDb": -6 },
@@ -166,6 +172,13 @@ node scripts/music.mjs show <project>       # 看选中的曲目/许可/分数
   ]
 }
 ```
+
+BGM 时间语义：
+
+- `bgm.seek`：从曲子第几秒开始取（曲内入点）；
+- `bgm.delay`：音乐在成片第几秒才入场（时间线延后）；
+- `bgm.duration`：从 `seek` 起最多取多长；
+- 旧字段 `bgm.start` 等同于 `seek`，**不是** `delay`。
 
 写法与电平（照这个来，不要自由发挥）：
 

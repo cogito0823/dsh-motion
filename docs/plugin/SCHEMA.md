@@ -29,7 +29,7 @@
   "bpm": 120,
   "quantize": "beat",
   "offset": 0,
-  "bgm": { "src": "bgm/bed.mp3", "gainDb": -20, "loop": true, "duck": true, "fadeIn": 0.6, "fadeOut": 1.2 },
+  "bgm": { "src": "bgm/bed.mp3", "gainDb": -20, "loop": true, "duck": true, "seek": 12.0, "delay": 0, "duration": 15.0, "fadeIn": 0.6, "fadeOut": 1.2 },
   "cues": [
     { "at": "hook:0", "src": "sfx/riser.wav", "align": "end", "gainDb": -6 },
     { "at": "hook:2.0", "src": "sfx/impact.wav", "gainDb": -3 },
@@ -43,6 +43,9 @@
 | `bpm` | 拍/分钟。`quantize` 需要它；120 BPM = 每拍 0.5s |
 | `quantize` | `beat`(1 拍) / `half-beat`(0.5) / `quarter`(0.25) / `bar`(4) / `off` / 直接给拍数；`offset` 是网格原点（秒） |
 | `bgm.src` | 相对项目根的音乐文件；短了循环铺满 |
+| `bgm.seek` | **曲内入点**（秒）；从音乐第 N 秒开始取。旧字段 `start` 同义，**不是时间线延后**。 |
+| `bgm.delay` | **时间线延后**（秒）；默认 0；音乐从第 N 秒才入场。 |
+| `bgm.duration` | 从 `seek` 起最多取这么长（秒）；短了按 `loop` 决定循环/补静音。 |
 | `bgm.gainDb` | 叠加增益（dB）。给了就是绝对增益；不给则自动对齐旁白电平（-18 dB，无旁白时保持原电平） |
 | `bgm.duck` | 旁白出现时是否压中高频（默认 true） |
 | `cues[].at` | 数字秒 / `"scene:1.5"` / `"scene:end"` / `"start"` / `"end"` |
