@@ -79,7 +79,7 @@ versus `npm view dsh-motion versions`:
 
 | Observation | What actually happened |
 | --- | --- |
-| `0.0.0-stage` is the first npm version (2026-10-25) | A temporary staging placeholder created so the first publish could reserve the package name. It is an unsupported pre-release staging stub, not a feature release: do not install it, depend on it, or treat it as the start of the supported line. |
+| `0.0.0-stage` is the first npm version (2026-10-25) | A temporary staging placeholder created so the first publish could reserve the package name. It is not a feature release: do not install it, depend on it, or treat it as the start of the supported line. It is marked **deprecated on npm** (`npm deprecate`) with the message “Early staging build from before 0.2; unsupported. Use 0.14.x.”, so installs print that warning. |
 | No `0.7.x` / `0.8.x` versions | Those numbers were never tagged and never published. The history jumps `0.6.0` → `0.9.0`. Nothing is missing from npm; no work was released under those numbers. |
 | `v0.11.8` is a git tag that is not on npm | The tag is kept for history, but its release run was cancelled: it never reached npm and no GitHub Release was created at the time. A retroactive GitHub Release ([tag v0.11.8](https://github.com/cogito0823/dsh-motion/releases/tag/v0.11.8)) now documents this, and `0.12.0` superseded it. Treat the tag as an abandoned build artifact, not as an installable release: no user should be on `0.11.8`. |
 | The `0.11.x` line moves in minutes, not months | It was the "v4" rewrite being stabilized: nine npm releases (`0.11.0`–`0.11.7`) landed within about an hour on 2026-12-05 before `0.12.0`. This burst was an exception, not the normal cadence (see [Release cadence](#release-cadence)). |
