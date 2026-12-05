@@ -1,9 +1,26 @@
 version: 2
 
 updates:
-  # dsh-motion 是零依赖包：没有 dependencies/devDependencies，
-  # 因此刻意不配置 npm ecosystem（不存在需要 Dependabot 升级的 npm 依赖）。
-  # 唯一需要持续维护的是 CI 里 SHA 固定的 GitHub Actions 版本。
+  # Development-only tooling: ESLint and TypeScript (no runtime dependencies;
+  # the published package still installs nothing).
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    groups:
+      dev-tooling:
+        patterns:
+          - "@eslint/*"
+          - "eslint"
+          - "typescript"
+          - "globals"
+          - "@types/node"
+    commit-message:
+      prefix: "chore(dev)"
+
+  # CI uses SHA-pinned actions; keep those current.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

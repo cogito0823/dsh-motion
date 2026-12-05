@@ -16,6 +16,12 @@
   "files": [
     "lib",
     "scripts",
+    "!scripts/changelog.mjs",
+    "!scripts/check-docs.mjs",
+    "!scripts/check-examples.mjs",
+    "!scripts/check-package.mjs",
+    "!scripts/smoke.mjs",
+    "!scripts/verify-publish.mjs",
     "!scripts/lib/__pycache__",
     "!scripts/lib/__pycache__/**",
     "skills",
@@ -27,7 +33,6 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
-    "README.zh.md",
     "LICENSE",
     "NOTICE.md",
     "ARCHITECTURE.md",
@@ -54,8 +59,10 @@
   "scripts": {
     "test": "node test/run-all.mjs",
     "test:plugin": "node test/run-all.mjs",
-    "test:coverage": "node --experimental-test-coverage --test test/plugin-html.test.mjs test/audio.test.mjs test/music.test.mjs",
-    "check": "node --check lib/index.js && for f in lib/html/*.js test/*.mjs scripts/*.mjs scripts/lib/*.mjs v2/src/render/*.mjs; do node --check \"$f\" || exit 1; done",
+    "test:coverage": "node scripts/coverage-report.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "node --check lib/index.js && node --check lib/skills.js && for f in lib/html/*.js test/*.mjs scripts/*.mjs scripts/lib/*.mjs v2/src/*.mjs v2/src/render/*.mjs v2/bin/*.mjs; do node --check \"$f\" || exit 1; done",
     "smoke": "node scripts/smoke.mjs",
     "changelog": "node scripts/changelog.mjs",
     "check:docs": "node scripts/check-docs.mjs",
@@ -63,7 +70,7 @@
     "check:package": "node scripts/check-package.mjs",
     "verify:publish": "node scripts/verify-publish.mjs",
     "v2": "node v2/bin/video.mjs",
-    "prepack": "npm run check && npm test && npm run smoke && npm run check:docs && npm run check:package",
+    "prepack": "npm run check && npm run lint && npm run typecheck && npm test && npm run smoke && npm run check:docs && npm run check:package",
     "brief": "node scripts/brief-questions.mjs",
     "approvals": "node scripts/approvals.mjs"
   },
@@ -80,5 +87,12 @@
     "type": "github",
     "url": "https://github.com/sponsors/cogito0823"
   },
-  "packageManager": "npm@11.19.1"
+  "packageManager": "npm@11.19.1",
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.11",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3"
+  }
 }
