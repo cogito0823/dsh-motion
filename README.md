@@ -442,8 +442,10 @@ Issues and pull requests are welcome. Before opening a PR run `npm run check`,
 `npm run smoke`, `npm run check:docs`, `npm run check:examples`, and
 `npm run check:package`; see
 [CONTRIBUTING.md](https://github.com/cogito0823/dsh-motion/blob/main/CONTRIBUTING.md).
-All required checks must be green and a maintainer review is required before
-merge.
+All required checks must be green, and `main` only accepts changes through
+a pull request (the ruleset requires the pull request and the checks, not the
+maintainer's own approval, which GitHub does not allow a solo maintainer to
+grant on their own PR).
 
 ## License
 

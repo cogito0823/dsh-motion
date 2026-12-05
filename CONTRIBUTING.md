@@ -243,7 +243,7 @@ pipe; per-scene intermediate clips are no longer written.
 - Keep public contracts backward-compatible where possible. Breaking changes
   need an agreed issue and maintainer approval first.
 
-Every pull request requires review from the maintainer listed in
+Every pull request is reviewed by the maintainer listed in
 [MAINTAINERS.md](MAINTAINERS.md); `.github/CODEOWNERS` records review
 ownership. The required checks are `test (node 22)`, `test (node 24)`,
 `quality`, `docs`, `package`, and `coverage (node 22)`; all must be green before
