@@ -1,5 +1,7 @@
 # motion plugin v4 · schema
 
+> 本文面向开发者。`brief.json` 是保存创作需求的文件名，正文称“需求”；工具名与字段名保留英文标识。
+
 ## Brief
 
 必填：`schema,id,subject,contentType,audience,language,duration,fps,aspect`。

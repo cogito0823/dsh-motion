@@ -1,7 +1,7 @@
 {
   "name": "dsh-motion",
   "version": "0.13.3",
-  "description": "任意动画生成插件：Agent 为 brief 写 HTML/Canvas scene，motion 工具做契约校验、JPEG→ffmpeg 直出、probe 与 review。",
+  "description": "DeepSeek Harness plugin for making animated short videos. You describe the video you want; the agent writes the animation as code; dsh-motion generates preview frames, turns the code into an MP4, adds optional narration and music, and checks the final video.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -10,11 +10,14 @@
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
     "scripts",
+    "!scripts/lib/__pycache__",
+    "!scripts/lib/__pycache__/**",
     "skills",
     "v2/src",
     "v2/library",
@@ -22,7 +25,9 @@
     "v2/README.md",
     "docs",
     "cordis.patch.yml",
+    "locale/*.json",
     "README.md",
+    "README.zh.md",
     "LICENSE",
     "NOTICE.md",
     "ARCHITECTURE.md"
@@ -31,13 +36,13 @@
     "dsh-plugin",
     "deepseek-harness",
     "animation",
-    "agent-generated",
+    "motion-graphics",
     "html",
     "canvas",
-    "direct-render",
-    "jpeg-pipe",
-    "science",
-    "video"
+    "mp4",
+    "h264",
+    "ffmpeg",
+    "agent-generated"
   ],
   "dsh": {
     "bundle": {

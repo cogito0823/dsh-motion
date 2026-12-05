@@ -70,7 +70,7 @@ description: "动画成片与帧的验收/问题分级：用 motion_html_frames 
 | 类别 | 判定 | 快速确认 |
 |---|---|---|
 | 契约 | scene 缺 `window.render(t)` 或 `window.__ready`；命中 `Date.now` / `Math.random` / 网络 / CSS transition | `motion_html_frames.issues[]` 静态审计；`window.__audit` 可选 |
-| 规格 | 分辨率 / fps / 画幅与 brief 不符；`plan` 与 `scenes.json` 不一致；`sum(duration)` 超 ±1 帧 | 工具报告 + 手算帧数 |
+| 规格 | 分辨率 / fps / 画幅与需求规格不符；`plan` 与 `scenes.json` 不一致；`sum(duration)` 超 ±1 帧 | 工具报告 + 手算帧数 |
 | 空白 | 任一 scene **首帧空白**（纯底/骨架）；成片 `blankCount > 0`；尾帧黑屏 | 抽首帧图 + probe 报告 |
 | 死帧 | 连续 >1.5s 画面完全静止且无信息推进 | 相邻帧 diff ≈ 0 |
 | 出画 | 文字/关键图形被画面边缘裁切，或超出安全区 | 看帧四边；安全区 1920×1080 → 96px，1080 宽 → 54px |

@@ -1,9 +1,9 @@
 ---
 name: motion-director
-description: "任意题材动画/科普视频的制作入口：风格可来自 Lemo 候选、自定义描述或让你决定；写 storyboard 和每个 scene 的 HTML/Canvas 代码，再用 motion_html_frames / motion_html_render / motion_review 闭环出片。要新做一支动画、或已有 brief 要开工时读这个；不播放固定 demo、不写 route。"
+description: "按需求制作动画/科普视频的入口：风格可来自 Lemo 候选、自定义描述或让你决定；写 storyboard 和每个 scene 的 HTML/Canvas 代码，再用 motion_html_frames / motion_html_render / motion_review 闭环出片。要新做一支动画、或已有需求要开工时读这个；不播放固定 demo、不写 route。"
 ---
 
-# motion-director · 任意 brief → HTML/Canvas 成片
+# motion-director · 从需求到 HTML/Canvas 成片
 
 > v4 的唯一出片路径：**你写 scene 代码，插件逐帧确定性渲染**。
 > 没有模板库、没有 route、没有 demo 播放。风格参考只借语法，不借内容。
@@ -17,7 +17,7 @@ description: "任意题材动画/科普视频的制作入口：风格可来自 L
 | 把 Lemo demo 当成品：播放、截帧、复制 demo 的 HTML/JS/文案/画面 | 99 个 demo 只是**风格参考**；v4 验收要求每支片都是全新场景 |
 | 写 route / FRAME.md / 引用 templates/html / 复制 showcase | v4 已没有 route 概念，这些目录不是入口 |
 | 调 `motion_frames` / `motion_render` / `motion_setup`，或写 manimgx / scaffold / scene.py | 旧 Python/manimgx 脚手架已移除；v4 工具见下表 |
-| 把旧 templates / blocks 当 scene 库来 import 或复制 | 模板库 ≠ scene 库；每个项目的 scene 由本案 brief 现场写 |
+| 把旧 templates / blocks 当 scene 库来 import 或复制 | 模板库 ≠ scene 库；每个项目的 scene 由本案需求现场写 |
 | scene 里用 `Date.now` / `Math.random` / 网络 / CSS transition | 逐帧 seek 要求「同一 t 同一帧」，否则渲染结果不可复现 |
 | 改库或插件来迁就项目（v2/library、lib/**、test/fixtures/**） | 修复只改**自己的** scene 和分镜；库只读 |
 
@@ -269,7 +269,7 @@ BGM 时间语义：
 ```
 
 - `role` 是**完全可选的自由字符串**，不限定枚举，不要求 `title/point/close`，也不要求固定幕数或顺序；
-- 唯一硬要求是时间线连续；画面怎么组织由 brief 决定；
+- 唯一硬要求是时间线连续；画面怎么组织由需求决定；
 - `start` 必须连续：`下一幕 start = 上一幕 start + 上一幕 duration`，第一幕 `start = 0`；
 - `sum(duration) = duration ± 1 帧`（30fps 时 1 帧 = 0.0333s；别写 14.97 / 15.04）；
 - scene `id` 用短英文（`open` / `develop` / `landing` 等），不要空格、大写；id 不承担叙事角色。
@@ -315,7 +315,7 @@ BGM 时间语义：
       "intent": "先让视觉系统/问题自己动起来，标题只是旁白式小字，不做封面",
       "content": { "kicker": "SCENE 01 · HOOK", "title": "把核心命题写成一句话", "lead": "一句可以被画面证明的话" },
       "visual": "网格/结构线先出现，主体图形从左生长；标题左对齐、小字号，叠在运动画面上",
-      "firstFrame": "首帧不是空画布；具体构图/标题大小由 brief 和风格决定，不做默认审美规定",
+      "firstFrame": "首帧不是空画布；具体构图/标题大小由需求和风格决定，不做默认审美规定",
       "motionBeats": [
         { "at": 0.0, "what": "网格与结构线起笔；标题已作为小字出现" },
         { "at": 0.5, "what": "主体图形生长/推进，标题不抢焦点" },
@@ -342,10 +342,10 @@ BGM 时间语义：
    ```
 
    返回 `results[]`：`id` / `slug` / `name` / `nameZh` / `category` / `demoTitle` / `score` / `reasons` / `reference`（`styleUrl` = STYLE.md 原始 URL、`demoEntry`、`cached`、`localStylePath`）。
-   空 query 只返回 `categories` + `needsInput: true`——**没有默认风格，必须自己按 brief 选**。
+   空 query 只返回 `categories` + `needsInput: true`——**没有默认风格，必须自己按需求选**。
    也可以直读 `v2/library/lemo/index.json`（schema 1，99 项，字段 id/slug/name/nameZh/category/demoTitle/folder/demoEntry/source/license）。相同题材多搜几个同义词再定。
 
-2. 如果用户选自定义：把 `styleText` 原文作为视觉 brief，不要强行映射到 Lemo；如果选 Lemo：可选 1 个主参考，辅助数量由项目决定，不强制上限。
+2. 如果用户选自定义：把 `styleText` 原文作为视觉需求，不要强行映射到 Lemo；如果选 Lemo：可选 1 个主参考，辅助数量由项目决定，不强制上限。
 
 3. 选型参照（按题材找类别，不要按 demo 名硬套）：
 
@@ -370,13 +370,13 @@ BGM 时间语义：
 3. **只有索引**：用 `nameZh` / `category` / `demoTitle` + 通用风格知识转译（做法见 [motion-style](../motion-style/SKILL.md)）。
 
 - 只看**语法**，不看**内容**：色、字、材质、构图密度、运动动词可以借；demo 的文案、分镜、标志性画面、像素级布局不能抄。
-- 一条可执行的判断：如果把你片子的标题换成任意文字后，画面仍然像你自己的片，才算转译成功；如果像 demo 截帧，就是抄。
+- 一条可执行的判断：如果把你片子的标题换成其他文字后，画面仍然像你自己的片，才算转译成功；如果像 demo 截帧，就是抄。
 
 ### 3.3 license 必做
 
 - Lemo-Opuscar：**风格/文档 CC-BY-NC-4.0（非商业），代码 MIT**。
 - 成品里保留 attribution（`storyboard.json.attribution`，需要时进片尾 / REVIEW.md）。
-- 商用 brief 不要套 CC-BY-NC 风格素材；风格语法可以学，但不要搬运受版权保护的具体表达。
+- 商业项目不要套 CC-BY-NC 风格素材；风格语法可以学，但不要搬运受版权保护的具体表达。
 
 ---
 
@@ -403,7 +403,7 @@ BGM 时间语义：
 - 不要求一个版式母题、一种材质、2–3 个运动动词；
 - scene 可以引用 tokens，也可以不引用；
 - 风格来源可以是 Lemo、品牌规范、参考作品、用户自由描述；
-- 如果用户没要求统一，直接按 brief 设计，不要为了“像系列片”强行收敛。
+- 如果用户没要求统一，直接按需求设计，不要为了“像系列片”强行收敛。
 
 ---
 
@@ -467,7 +467,7 @@ function prng(seed) {
 </script>
 ```
 
-技术约束见 §5；画面长什么样由 brief 决定。
+技术约束见 §5；画面长什么样由需求决定。
 
 ---
 
@@ -506,7 +506,7 @@ function prng(seed) {
 |---|---|---|
 | 首帧空白 / 抽帧全灰 | `__ready` 已置但 `render(0)` 还没画，或首帧本来就空 | 加载时先 `render(0)`，再 `__ready=true`；首帧必须有核心内容 |
 | 中间帧忽然黑一下 | 某段 `t` 区间没画 / clear 后提前 return | `render(t)` 保证任何 t 都有完整画面；分支提前 return 前先铺底和常驻元素 |
-| 时长/帧率对不上 | `plan.duration` 与 `sum(scenes.duration)` 差 >1 帧；用了 14.97 这种浮点 | 用整数帧反推秒；三处（brief/plan/scenes.json）对齐 |
+| 时长/帧率对不上 | `plan.duration` 与 `sum(scenes.duration)` 差 >1 帧；用了 14.97 这种浮点 | 用整数帧反推秒；三处（`brief.json`/plan/scenes.json）对齐 |
 | 文字压字 / 出画 | 版式没算安全区，长文案溢出 | 标题单行 ≤ ~14 字；正文按安全区宽度换行；长文拆幕 |
 | 字太小/发虚 | 字号低于 26px，或中文用细字重 | 标题 96–160px、正文 40–56px、caption ≥26px；中文字重 ≥500 |
 | 风格跑偏（仅当用户要求统一） | 每幕自己写了一套色/字 | 从 `storyboard.design` 取 tokens；没要求统一时不判这条 |
@@ -519,7 +519,7 @@ function prng(seed) {
 ## 9. 完成前自检（12 条全过再交付）
 
 - [ ] `brief.json` / `plan.json` / `scenes.json` / `storyboard.json` 齐全且 id/role/start/duration 一致；
-- [ ] `sum(duration)` 与 brief.duration 相差 ≤1 帧；fps / aspect 与 brief 一致；
+- [ ] `sum(duration)` 与 `brief.duration` 相差 ≤1 帧；fps / aspect 与 `brief.json` 一致；
 - [ ] 每个 scene HTML 暴露 `window.__ready` + `window.render(t)`，局部时间从 0 开始；
 - [ ] 无 `Date.now` / `Math.random` / 网络 / CSS transition / `@keyframes`；
 - [ ] 每个 scene 的 `t=0` 首帧都有核心内容（不是空白/骨架）；

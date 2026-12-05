@@ -1,196 +1,356 @@
-# dsh-motion · 任意动画生成插件
+# dsh-motion
 
-`dsh-motion` 是给 **DSH agent** 用的动画工具：agent 为每支 brief 写 HTML/Canvas 场景代码，
-插件负责**契约校验、抽帧预览、确定性渲染、成片自检与评审**。
+**English** | [简体中文](https://github.com/cogito0823/dsh-motion/blob/main/README.zh.md)
 
-它不播放固定 demo，也不是“一条命令生成任意动画”的纯 CLI——**内容是 agent 写的代码**，
-插件保证这段代码能被确定性地渲染成 MP4。
+[![npm](https://img.shields.io/npm/v/dsh-motion.svg)](https://www.npmjs.com/package/dsh-motion)
+[![CI](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D22-339933.svg)](https://github.com/cogito0823/dsh-motion/blob/main/package.json)
 
-```text
-brief → Agent 写 storyboard + 每 scene 的 HTML/Canvas
-      → motion_html_frames（看帧、自检、修 scene）
-      → motion_html_render（JPEG 直出 → H.264）
-      → motion_probe / motion_review（成片审计）
-      → MP4
-```
+**A DeepSeek Harness plugin for making animated short videos.** You describe the video you want; the agent writes the animation as code; `dsh-motion` generates preview frames, turns the code into an MP4, adds optional narration and music, and checks the final video.
 
-## 工具
+![Nine frames from a 15-second explainer: a dark blue title card, a Rayleigh-scattering diagram, and closing title cards](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/docs/assets/preview.png)
 
-| 工具 | 作用 |
-|---|---|
-| `motion_doctor` | 环境自检：Node / Chrome / FFmpeg / 中文字体 |
-| `motion_library` | 检索 Lemo 风格参考（只读索引/STYLE.md/tokens，不下载 demo） |
-| `motion_brief_questions` | 条件八题：观众/风格/是否旁白/（要旁白才问）字幕/背景音/时长/画幅/帧率 |
-| `motion_brief_approve` | 写 requirements；`confirmation` 必须是 ask_user_question id |
-| `motion_approvals` | 分阶段审批：init/set/check/show；未全部 approved 禁止渲染 |
-| `motion_html_frames` | 对 agent 写的 scene 工程抽帧，返回 PNG + 静态审计 |
-| `motion_html_render` | Chrome 逐帧截 JPEG → ffmpeg `image2pipe` 直出 MP4（无 PNG / 无中间 mp4 / 无 concat） |
-| `motion_narrate` | 读 `narration.json`，逐句 TTS（edge-tts / macOS say）→ 音频 + timing + SRT |
-| `motion_audio_mix` | 读 `scenes.json` 的 `audio`（bgm + 按 scene 卡点/BPM 量化的 cues）→ 音效层 → 混音 + loudnorm + mux；`bgm=auto` 时自动检索 CC0 曲目并快照 |
-| `motion_review` | probe + 空镜 + 首帧 + plan/scene 一致性，写 `REVIEW.md` |
-| `motion_probe` | 已有 MP4 的逐帧空镜 / CFR / VFR 自检 |
+*Frames from the `sky-blue` sample project: a 15-second explainer about why the sky is blue, rendered at 1920×1080 / 30 fps.*
 
-旧版 manimgx 场景工具与 Python 脚手架已移除；插件启动不依赖 Python。
-旁白是可选能力：macOS 用 `say` 离线兜底；edge-tts 需 Python（TTS 阶段才用）。
-音效/配乐也是可选的：`audio.bgm` + `audio.cues` 写在 `scenes.json` 里，`motion_audio_mix` 按 scene 锚点和 BPM 网格落位；没有旁白也能单独出声。字段见 `docs/plugin/SCHEMA.md`。
-需求门禁（条件八题 + `APPROVALS.json` 分阶段）保留；没有账本/requirements 未 approved 时，**frames 和 render 都拒绝**，不能绕过。
-门禁要求旁白/BGM 时，必须 `motion_narrate` / `motion_audio_mix` 出带音轨成片，再 `motion_review` 终审；静音底片会因缺音轨 FAIL。
+No text-to-video model, no template gallery, no demo playback. The content is code written for your request; the plugin makes that code render to a video you can review and reproduce.
 
-门禁升级说明（七题 → 八题，契约变更；目标版本 0.13.2）：
+## Contents
 
-- 新增第 5 题「背景音」：`bgm: none / file / auto`（`synth` 作为旧值保留）；只对 MP4 交付询问，`delivery=frames`（只出帧）时不问；
-- **非加法破坏面有两处**：`motion_brief_approve` 对非出帧项目新增必答项 `bgm`（用旧答案重提会返回「还有题没答完：缺 bgm」）；`motion_brief_questions` 的返回从 7 条变 8 条，`QUESTION_IDS` 同步从 7 项变 8 项；
-- **加法变更**：`briefFromAnswers` 和落账的 brief 多一个 `bgm` 字段，不 `deepEqual` 整个 brief 就不受影响；
-- **旧项目的 `APPROVALS.json` 不需要迁移**：`briefHash` 只对账本里存的 brief 对象计算，`missingBriefFields` 不要求 `bgm`；七题时代落账的项目仍判 approved（已用 `spider-hero` 实测，并加了回归测试）；
-- **安装态需要重装**：旧安装副本仍可能保留旧工具/skill；重装到 `0.13.2` 后代码和 skill 一起更新；
-- `bgm=file` 而 `scenes.json` 没有 `audio.bgm` 时，`motion_audio_mix` 报错；`bgm=auto` 会先查 Openverse 的 CC0 曲目，失败则自动回退合成垫。
-`formula_check`（sympy）在 PLAN 中为可选能力，v4 默认不注册，不影响本工作流。
+- [Start here](#start-here) — what it is, install, quick start, limits, common issues.
+- [Technical reference](#technical-reference) — tools, requirement gate, scene contract, rendering, sound, configuration, CLI, development.
+- [License](#license)
 
-## 3 步工作流
+## Start here
 
-### 1. 规划（agent）
+### What it is
 
-- **先过需求门禁**：`motion_brief_questions` → 先问要不要旁白，要旁白才问字幕，再问背景音（只出帧不问）→ `motion_brief_approve` 写 requirements → `motion_approvals` 审批后续阶段；
-- 读 `brief.json`：主题、受众、时长、画幅、语言；
-- 用 `motion_library` 选 1–3 个风格参考（STYLE.md / tokens / preview，只取风格语法，不复制 demo 内容）；
-- 写 `storyboard.json` / `plan.json` / `scenes.json`，并为每个 scene 写 `index.html`。
+`dsh-motion` is a DeepSeek Harness plugin for making animated short videos:
 
-### 2. 出帧（`motion_html_frames`）
+1. You describe the video you want.
+2. The agent writes the animation as code.
+3. The plugin generates preview frames, turns the code into an MP4, adds optional audio, and writes a delivery review.
 
-- 调工具对每个 scene 抽样出 PNG；
-- 看首帧是否为空、文字是否压字/出画、节奏是否成立；
-- 失败修 **scene 代码**，不换模板、不换 route。
+The model writes the content. The plugin handles the parts that must stay consistent and verifiable: requirement checks, scene validation, rendering, audio, and delivery review.
 
-### 3. 成片（`motion_html_render` → `motion_probe` / `motion_review`）
+- **Requirements before rendering.** The agent must put the relevant questions to you first (audience, style, narration, captions when relevant, music, duration, aspect ratio, frame rate). Previewing requires approved requirement answers; rendering requires the whole approval sequence for the project.
+- **Reproducible frames.** Every frame is determined by time alone: scenes use no clocks, randomness, or network calls. On the same machine and browser, the same time produces the same frame, so a preview is a reliable sample of the final video.
+- **Local rendering.** Chrome captures frames and pipes them into FFmpeg; the package has no npm runtime dependencies and does not send scene data to a hosted render service.
+- **Optional audio, added afterward.** The picture is rendered silent. Narration, music, and sound effects are mixed into the final audio track only when the request asks for them.
+- **Evidence-based review.** `motion_review` checks duration, frame count, resolution, blank frames, the scene contract, and audio presence, then returns `PASS` / `WARN` / `FAIL`. It does not assign an aesthetic score.
 
-- 渲染：Chrome 逐帧截 JPEG → ffmpeg `image2pipe` 直出 → H.264/yuv420p/faststart；
-- 不落 PNG、不生成 per-scene 中间 mp4、不 concat；
-- `motion_probe` 查空镜/帧率，`motion_review` 写 `REVIEW.md`（P0/P1/P2 问题清单）；
-- 可选 `crf` / `quality`；10 分钟片按 `width/height/fps` 降规格。
+**What it is not:** a text-to-video model, a template library, a video editor, or a hosted rendering service. It also does not copy Lemo demos; the Lemo index is a read-only reference for style grammar.
 
-## 声音
+### Requirements
 
-画面渲染（`motion_html_render`）永远是静音的；声音是后加的独立层：
+| Component | Needed for | Notes |
+|---|---|---|
+| Node.js ≥ 22 | Everything | Declared in `engines`. |
+| DeepSeek Harness | Host | Install as a bundle; the plugin registers tools through `lib/index.js`. |
+| Chrome / Chromium | Preview and render | Google Chrome, Chromium, Edge, Brave, and Playwright headless shells are discovered. Override with `MOTION_CHROME`. |
+| FFmpeg + FFprobe | Encoding, probing, audio embedding | Must be on `PATH`, or set `MOTION_FFMPEG` / `MOTION_FFPROBE`. |
+| Python 3 + numpy | Audio mixing only | Optional. Without numpy, picture rendering and review still work. |
+| edge-tts | `edge` narration | Optional. Requires Python and the `edge-tts` package. On macOS, `say` is an offline alternative. |
+| A CJK font | Chinese scenes | `motion_doctor` lists installed CJK fonts and warns when none are found. |
+
+Run `motion_doctor` before the first project. It checks Node, FFmpeg, FFprobe, Chrome, CJK fonts, the Lemo index, and the render modules. A false `ready` entry means the environment needs attention; a missing font is a warning, not a blocker for the picture pipeline.
+
+### Install
 
 ```bash
-node scripts/music.mjs discover dsh-motion-projects/foo   # 只列 CC0 候选，不下载
-node scripts/music.mjs pick     dsh-motion-projects/foo   # 检索 + 下载 + 写 audio/bgm/selection.json
-node scripts/bed.mjs  dsh-motion-projects/foo            # 合成垫（离线兜底；--preset cute 轻快版）
-node scripts/sfx.mjs  dsh-motion-projects/foo            # audio.cues → audio/sfx/stem.wav
-node scripts/mix.mjs  dsh-motion-projects/foo --cues      # bgm + 音效 + 可选旁白 → audio/master.wav
-node scripts/mix.mjs  dsh-motion-projects/foo --cues --mux out/final.mp4
+# Choose the DSH profile you use: web or desktop.
+dsh plugin --profile web add dsh-motion
 ```
 
-- 需求门禁会问「背景音」：不要 / 用户给文件 / 自动配乐（Openverse CC0 优先，离线合成垫兜底）；
-- 插件**不内置任何曲目**：选中后把文件 + 许可 + sha256 写进项目 `audio/bgm/selection.json`，重跑不联网；
-- `bgm=file` 但 `scenes.json` 没有 `audio.bgm` 时，`mix.mjs` 报错；`bgm=auto` 失败会自动回退合成垫；
+You can also install from **Plugins → Discover** (the community index) or from the Plugin Manager. Enable `dsh-motion` if it is not active, then start a session and run `motion_doctor`. If a session was already open before installation, open a new one so the tool list is refreshed.
 
-- `at` 支持 `"hook:0"` / `"hook:end"` / 绝对秒；`align:"end"` 让 riser 尾音落在转场上；
-- `quantize`（beat/half-beat/bar/拍数）把命中点吸附到拍网格，`bpm` 必填；
-- 母带固定 -14 LUFS / -1 dBTP / 48 kHz 24-bit，BGM 默认在旁白下 ducking；
-- 没有 `timing.json`（无旁白）时用 `plan.duration` 定长，照样能混。
+The package is listed in the community index at [awesome-dsh-plugin.com](https://awesome-dsh-plugin.com/p/cogito0823/dsh-motion/).
 
-## 直出渲染
+### Quick start
 
-`motion_html_render` 不走 PNG/中间 mp4：
+1. Ask your agent in ordinary language:
+
+   ```text
+   Use dsh-motion to make a 30-second 16:9 explainer about why the sky is blue.
+   Chinese narration, no captions, calm background music.
+   ```
+
+2. Answer the requirement questions. The agent must put every applicable question to you; it cannot fill in the answers by default.
+
+3. The agent writes the project, previews frames, fixes problems, renders the picture, adds any requested audio, and finishes with a review.
+
+4. Deliverables land in the project directory:
+
+   ```text
+   dsh-motion-projects/<slug>/out/final.mp4             # silent picture
+   dsh-motion-projects/<slug>/out/final-narrated.mp4    # picture + audio, when audio was requested
+   dsh-motion-projects/<slug>/REVIEW.md                 # review and verdict
+   dsh-motion-projects/<slug>/review.json               # machine-readable report
+   ```
+
+Projects live under `<session working directory>/dsh-motion-projects/<slug>/`. Change the session workspace before starting if you want them elsewhere; tools that take a project also accept an absolute project path.
+
+### How it works
 
 ```text
-Chrome captureBuffer(JPEG quality 94)
-→ ffmpeg -f image2pipe -vcodec mjpeg
-→ H.264 / yuv420p / faststart
-→ out/final.mp4
+your request
+  → requirement questions and approval
+  → the agent writes scene code (HTML/Canvas)
+  → frame previews and checks
+  → Chrome + FFmpeg render
+  → optional narration, music, and sound effects
+  → delivery review (PASS / WARN / FAIL)
 ```
 
-实测：sky-blue 15s / 450 帧约 **34s**，matrix 10s / 300 帧约 **19s**（同一台机器，单进程）。
-不产生逐帧 PNG，不需要 concat；失败会删除半成品 mp4。
+Authoring and verification are deliberately separate. The model writes the content and the scene code; the plugin owns the contract, the encoder, the audio master, and the evidence. If a preview fails, the fix belongs in the scene or the timeline, not in the plugin.
 
-## 测试夹具
+### Limits
 
-真实回归项目在 `test/fixtures/acceptance/`，只用于测试，不是模板，也不随 npm 包发布。
+- **Length:** 4–600 seconds.
+- **Frame rate:** 1–120 fps; 24, 25, 30, 50, and 60 are the usual choices.
+- **Picture:** H.264 / `yuv420p` / SDR MP4 with `faststart`; no alpha channel or HDR.
+- **Audio:** AAC audio in the MP4; the internal master is a 48 kHz / 24-bit WAV.
+- **Rendering:** single-process. 4K and long clips take proportionally longer; split very large jobs into separate projects.
+- **Content:** no text-to-video generation, no stock-footage library, no template gallery, and no demo playback. Lemo styles are references, not assets to copy.
+- **Taste:** the plugin reports facts, not an aesthetic score. Visual judgement belongs to the review skill and to you.
 
-## 项目契约
+### Common issues
 
-项目放在会话工作目录的 `dsh-motion-projects/<slug>/`：
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `motion_doctor` reports Chrome missing | No Chrome/Chromium in a standard location | Install Chrome or point `MOTION_CHROME` at the executable. |
+| `motion_doctor` reports FFmpeg missing | `ffmpeg`/`ffprobe` not on `PATH` | Install FFmpeg or set `MOTION_FFMPEG` / `MOTION_FFPROBE`. |
+| `approval.missing` / `approval.pending` | The requirement gate is incomplete | Answer the requirement questions, then approve the remaining stages. |
+| `plan.invalid` | Timeline gaps, duration mismatch, or fps/aspect disagreement | Make scene starts contiguous, and keep duration and aspect ratio consistent with the request. |
+| `scene.contract` | Missing `window.render`/`__ready`, or a prohibited API | Fix the scene listed in `issues` and preview again. |
+| Review `FAIL` for missing audio | Narration or music was requested, but the MP4 is silent | Add the audio and review the narrated MP4. |
+| `bgm=auto` cannot find music | Offline or no usable CC0 result | The built-in synth pad is the fallback; supply a file or retry online. |
+
+## Technical reference
+
+> This section is for developers, integrators, and anyone debugging a render. If you only want to make a video, you can stop here.
+
+**Terminology.** A **scene** is one self-contained HTML page. The **request** is stored in `brief.json`; tool names and file names keep their English API identifiers.
+
+### Tools
+
+| Tool | What it does |
+|---|---|
+| `motion_doctor` | Checks Node, FFmpeg, FFprobe, Chrome, CJK fonts, the Lemo index, and render modules. Returns `ready`, `warnings`, and `hints`. |
+| `motion_library` | Searches the read-only Lemo index (99 styles) and returns matches with reasons and reference paths. It never downloads or plays demos. |
+| `motion_brief_questions` | Returns the conditional requirement questions. Captions appear only when narration is requested; background music is omitted for frames-only delivery. |
+| `motion_brief_approve` | Records the user's answers as the `requirements` stage and writes `APPROVALS.json`. Requires a `confirmation` token from `ask_user_question`. |
+| `motion_approvals` | Initialises, advances, or checks the staged approval ledger. `requirements` and `start` approval require a confirmation token. |
+| `motion_html_frames` | Renders PNG previews for selected times and runs the static scene audit. `times` accepts global seconds, `scene:seconds`, or `end`. |
+| `motion_html_render` | Renders the project to one MP4 through Chrome and FFmpeg. Supports a short `frames` sample, `crf`, `quality`, `fps`, and output overrides. |
+| `motion_narrate` | Synthesises `narration.json` line by line and writes audio, `timing.json`, and `captions.srt`. |
+| `motion_audio_mix` | Renders the cue layer, mixes narration, music, and sound effects, normalises the master, and optionally muxes it into the MP4. |
+| `motion_review` | Probes the finished MP4, samples blank frames, checks the first frame, scene audit, and audio presence, then writes `REVIEW.md` and `review.json`. |
+| `motion_probe` | Audits an existing MP4: duration, frame count, CFR/VFR, resolution, audio track, and blank-frame samples. |
+
+### Requirement gate
+
+The gate turns a request into a recorded, approved specification. The full question set is:
+
+1. Audience
+2. Style (Lemo candidates, a custom description, or the agent's choice)
+3. Narration
+4. Captions — only when narration is requested
+5. Background music — omitted for frames-only delivery
+6. Duration
+7. Aspect ratio
+8. Frame rate
+
+`motion_brief_approve` writes the answers into `APPROVALS.json`. Frame previews require an approved and complete `requirements` stage; rendering requires every stage in the selected mode.
+
+| Mode | Stages |
+|---|---|
+| `light` | requirements → script_storyboard → look → start |
+| `standard` | requirements → script → storyboard → look → delivery → start |
+| `full` | requirements → script → storyboard → animatic → look → delivery → start |
+
+The mode is derived when requirements are approved: more than 60 seconds uses `full`; narrated delivery or more than 15 seconds uses `standard`; otherwise `light`. `motion_approvals` can initialise a mode explicitly.
+
+- `requirements` and `start` need the `confirmation` id of an `ask_user_question` call.
+- Re-approving requirements resets downstream stages to `pending`.
+- The requirements record is hashed; a manual edit that breaks the hash is reported as `tampered`.
+- Refusals and approvals are appended to `<project>/.dsh-motion/approvals.jsonl`.
+
+### Project layout
 
 ```text
 dsh-motion-projects/<slug>/
-  brief.json
-  storyboard.json
-  plan.json
-  scenes.json
-  scenes/<id>/index.html
-  narration.json
-  APPROVALS.json
-  out/
-  REVIEW.md
+  brief.json                 # the request: subject, audience, duration, aspect, style
+  plan.json                  # validated timeline
+  scenes.json                # scene list and sources
+  scenes/<id>/index.html     # one self-contained page per scene
+  storyboard.json            # optional authoring notes; not validated
+  narration.json             # optional narration lines
+  APPROVALS.json             # written by the gate
+  out/                       # frames and MP4s
+  REVIEW.md / review.json    # written by motion_review
 ```
 
-`brief.json`：
+`brief.json` requires `schema`, `id`, `subject`, `contentType`, `audience`, `language`, `duration`, `fps`, and `aspect`. Optional fields include `tone`, `mustInclude`, `styleRefs`, `notes`, `style`, `styleText`, `delivery`, `captions`, `narration`, and `bgm`. Gate answers are stored in `APPROVALS.json`; `brief.json` remains the creative specification.
 
-```json
-{
-  "schema": 1,
-  "id": "sky-blue",
-  "subject": "为什么天空是蓝的",
-  "contentType": "science-explainer",
-  "audience": "high-school",
-  "language": "zh",
-  "duration": 15,
-  "fps": 30,
-  "aspect": "16:9"
-}
+`plan.json` holds the timeline. Scene `start` values must be contiguous, the first scene starts at 0, and the sum of durations must equal `duration` within one frame. `scenes.json` provides each scene's `source`, relative to the project root; the file must exist and end in `.html`/`.htm`. Full fields are documented in [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md).
+
+### Scene contract
+
+Each scene is a standalone HTML page. It must expose `window.render(t)`, where `t` is scene-local time in seconds, and set `window.__ready = true` after the first frame is drawn.
+
+| Rule | Requirement |
+|---|---|
+| Viewport | 16:9 → 1920×1080, 9:16 → 1080×1920, 1:1 → 1080×1080. Custom sizes use even `width`/`height`. |
+| Time | `render(t)` receives scene-local seconds. The first frame (`t = 0`) must already show the scene's core content. |
+| Purity | No `Date.now`, wall-clock dates, `Math.random`, network requests, or remote modules. Use a seeded PRNG and precompute static arrays for variation. |
+| CSS | No `transition`, `animation`, or `@keyframes`; all motion is computed from `t`. Static `transform`, `filter`, and `mask` are fine. |
+| Assets | Images, textures, and fonts stay inside the project; use system font stacks. |
+| Layout | Readable content stays inside the safe area (≥ 5% from the edge); no clipped or overlapping text. |
+| Audit | Optional `window.__audit()` may return text boxes for layout checks. |
+
+The static audit runs before previews and rendering. It reports missing `window.render`/`window.__ready`, prohibited APIs, remote scripts/assets, missing charset/viewport metadata, and Lemo demo globals. Error-level issues block rendering; warnings are included in reports. Comments are stripped before matching so guidance in a comment does not trigger a false positive.
+
+A minimal scene:
+
+```html
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1020; }
+  canvas { display: block; }
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+  const canvas = document.getElementById('stage')
+  const ctx = canvas.getContext('2d')
+  window.render = (t) => {
+    ctx.fillStyle = '#0b1020'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    // draw the frame as a function of t
+  }
+  window.render(0)
+  window.__ready = true
+</script>
 ```
 
-每个 scene 的 HTML 必须满足：
+### Rendering
 
-- 视口按画幅：`16:9` → 1920×1080、`9:16` → 1080×1920、`1:1` → 1080×1080；
-- `window.__ready = true`，并提供 `window.render(t)`（t 为 scene 局部时间，单位秒）；
-- 同一 `t` 渲染同一帧：不用 `Date.now` / `Math.random` / 网络请求 / CSS transition；
-- 首帧非空；文字在安全区内；字体/图片本地化；
-- 可选 `window.__audit()` 返回文本/盒子信息，供静态审计使用。
-
-`brief.json` / `plan.json` / `scenes.json` 是工具消费的三件套；`storyboard.json` 是 agent
-自己的叙事层，可选。`plan.json` 的 scene `start` 必须连续，`sum(duration) = duration ±1 帧`；
-`scenes.json` 的 `source` 是相对项目根的 HTML 路径。完整字段见
-[docs/plugin/SCHEMA.md](docs/plugin/SCHEMA.md)。
-
-## 环境
-
-- Node ≥ 22；
-- Chrome / Chromium（渲染用，插件会按 `MOTION_CHROME`、常见安装路径查找）；
-- FFmpeg（编码用，`ffmpeg` / `ffprobe` 在 PATH 即可）。
-
-先用 `motion_doctor` 自检。Chrome 与 FFmpeg 是外部依赖，**不随插件打包**。
-
-## 目录
+`motion_html_render` uses one continuous pipe:
 
 ```text
-lib/
-  index.js              # 注册 motion_* 工具
-  html/                 # doctor / library / project / render / audit / review
-skills/
-  motion-director/      # agent 写任意动画的工作流
-  motion-review/        # 抽帧评审
-test/                   # plugin 测试（node:test）
-v2/                     # 可选 Lemo 风格索引/参考 adapter（不参与默认渲染）
+Chrome CDP
+  → Page.captureScreenshot(format: jpeg, quality: 94)
+  → ffmpeg -f image2pipe -vcodec mjpeg -framerate <fps>
+  → libx264, CRF 18, yuv420p, +faststart
+  → out/final.mp4
 ```
 
-旧 `routes/`、`templates/`、`python/motionkit/`、`library/`、`blocks/` 已清理，不再参与构建与运行。
-`v2/` 只保留 Lemo 风格索引与可选参考 adapter，供开发者查看；插件默认渲染与验收都不经过它
-（`npm run v2 -- --help` 可查看参考命令，不要求任何 demo 入库）。
+- No per-frame PNGs, no per-scene clips, no concat list.
+- Rendering aborts before encoding when the static audit has error-level issues.
+- A failed render deletes the partial MP4.
+- `motion_html_frames` is the only tool that writes PNGs, and only for inspection.
 
-## 开发
+Useful overrides: `frames` (render only the first N frames for a sample), `crf` (0–51, default 18), `quality` (70–100, default 94), `fps` (1–120, default from the plan), and `width`/`height` (even numbers).
+
+For reference, the 450-frame `sky-blue` sample (15 s, 1920×1080, 30 fps, CRF 18) rendered in **33.3 s** on an Apple M3 Max, including Chrome startup and a single Node process.
+
+### Sound
+
+The picture is always encoded without an audio track. Sound is a second pass.
+
+- **Narration:** `narration.json` → `motion_narrate` → audio, `audio/<provider>/timing.json`, and `captions.srt`. The default provider is edge-tts; macOS can use `say` offline (`--provider say`).
+- **Music and effects:** an `audio` object in `scenes.json` defines the background track and scene-anchored cues. `motion_audio_mix` renders the cue layer, mixes narration, music, and effects, and writes a **-14 LUFS / -1 dBTP / 48 kHz / 24-bit** master WAV.
+- **Muxing:** the master is muxed into the MP4 as AAC with `+faststart`.
+- **Music sources:** `none`, a user-supplied file, or `auto`. Automatic selection reads `audio/bgm/selection.json`, then searches Openverse for CC0 tracks and records the license and SHA-256. Offline or on failure it generates a deterministic synth pad.
+- **Dependencies:** mixing needs FFmpeg and Python with numpy; edge-tts needs Python and `edge-tts`.
+
+The plugin bundles no music. `captions.srt` is a sidecar file; burned-in captions are drawn by the scenes.
+
+**Privacy:** the picture pipeline is local, but edge-tts sends narration lines to the Edge TTS service, and automatic music sends mood keywords to Openverse. Use `say` for offline narration, and `none` or a user-supplied file for music when the machine must stay offline.
+
+### Review
+
+`motion_review` produces the delivery verdict from objective facts:
+
+| Check | What it verifies |
+|---|---|
+| Container | Duration, frame count, CFR, resolution, codec, pixel format |
+| Blank frames | Samples the whole clip (default 4 fps) for near-uniform frames and checks that the first frame is not blank |
+| Contract | Plan/scene validation and the static scene audit |
+| Audio | Whether an audio track exists when narration or music was requested |
+| Verdict | `PASS`, `WARN`, or `FAIL`, with the issues that produced it |
+
+It writes `REVIEW.md` and `review.json` into the project root and never edits a scene. It does not score aesthetics; the `motion-review` skill adds the P0/P1/P2 rubric when the user asks for a design review.
+
+`allowPartial: true` is only for short-sample iteration. A delivery review must render and review the full clip.
+
+### Configuration
+
+| Variable | Used by | Effect |
+|---|---|---|
+| `MOTION_CHROME` | Doctor, previews, rendering | Path to a Chrome/Chromium executable. |
+| `MOTION_FFMPEG` | Encoding, probing, muxing | Path to `ffmpeg`. |
+| `MOTION_FFPROBE` | Probing, review | Path to `ffprobe`. |
+| `MOTION_TTS_PYTHON` | edge-tts narration, audio mixing | Python interpreter with `edge-tts` and/or numpy installed. |
+| `DSH_HOME` | Logging | Tool logs go to `$DSH_HOME/logs/motion.log` (default `~/.dsh/logs/motion.log`). |
+| `DSH_MOTION_LEMO_CACHE` | Optional v2 tooling | Cache directory for Lemo reference material. |
+
+Bare project names resolve under `<session working directory>/dsh-motion-projects/`; relative paths resolve from the session working directory; absolute paths win. If the session working directory cannot be resolved, pass an absolute project path.
+
+### CLI
+
+The `motion_*` tools are the supported interface. The Node scripts behind them are useful for debugging and automation:
 
 ```bash
-npm run check    # node --check 全部入口 + 测试入口
-npm test         # test/run-all.mjs（node:test）
-npm run smoke    # 打包/目录契约冒烟
+node scripts/narrate.mjs dsh-motion-projects/<slug> --provider edge
+node scripts/music.mjs discover dsh-motion-projects/<slug>
+node scripts/music.mjs pick     dsh-motion-projects/<slug>
+node scripts/bed.mjs  dsh-motion-projects/<slug> --preset calm
+node scripts/sfx.mjs  dsh-motion-projects/<slug>
+node scripts/mix.mjs  dsh-motion-projects/<slug> --cues
+node scripts/brief-questions.mjs "request text" --json
+node scripts/approvals.mjs check dsh-motion-projects/<slug>
 ```
 
-音频层的集成测试（sfx / mix / bed）需要 Python + numpy；没有 numpy 时这几项会明确 skip，不会假通过。
-CI 用 `.venv-audio` 提供 numpy，并通过 `MOTION_TTS_PYTHON` 指给插件；本地也可以用同一变量覆盖 Python 解释器。
+`v2/` contains the optional Lemo index that `motion_library` reads, plus developer reference tooling. It is not part of the main render path; `npm run v2 -- list` shows the reference commands.
 
-## 许可
+### Development
 
-本项目代码以 MIT 发布（见 [LICENSE](LICENSE)）。Lemo 风格文档/代码、Chrome、FFmpeg
-等第三方声明见 [NOTICE.md](NOTICE.md)。
+```bash
+npm run check        # syntax-check every entry point
+npm test             # node:test suites, including acceptance fixtures
+npm run smoke        # package and directory contract
+npm pack --dry-run   # inspect the published file list
+```
+
+The test suite covers project validation, scene audit, frame rendering, short-sample rendering, review, the requirement gate, audio cues, and music selection. Audio integration tests need Python with numpy; when it is unavailable they skip with an explicit reason.
+
+CI runs on Node 22 and 24 with FFmpeg installed and a numpy virtual environment, then runs `check`, `test`, `smoke`, and `npm pack --dry-run`.
+
+```text
+lib/index.js            # tool registration and parameter schemas
+lib/html/               # doctor, library, project, gate, audit, render, review
+skills/                 # motion-director, motion-review, motion-style
+scripts/                # narration, music, SFX, mix, gate CLIs
+v2/                     # optional Lemo index and reference tooling
+test/                   # node:test suites and acceptance fixtures
+docs/                   # schema, plan, and README image
+locale/                 # Plugin Manager metadata
+```
+
+The projects under `test/fixtures/acceptance/` are regression fixtures, not templates. They are excluded from the npm package.
+
+### More documentation
+
+- [docs/plugin/SCHEMA.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/plugin/SCHEMA.md) — request, plan, scene, and audio fields.
+- [ARCHITECTURE.md](https://github.com/cogito0823/dsh-motion/blob/main/ARCHITECTURE.md) — module boundaries and pipelines.
+- [NOTICE.md](https://github.com/cogito0823/dsh-motion/blob/main/NOTICE.md) — third-party licenses and attribution.
+
+## License
+
+Released under the [MIT License](https://github.com/cogito0823/dsh-motion/blob/main/LICENSE).
+
+Third-party components are not bundled and keep their own terms: Lemo-Opuscar style documents are CC BY-NC 4.0 (code MIT); Chrome/Chromium, FFmpeg, and system fonts are installed locally; automatic music searches query Openverse and download only CC0 tracks with their license metadata.
+
+`dsh-motion` is a community plugin for DeepSeek Harness. Issues and pull requests are welcome — please run `npm run check`, `npm test`, and `npm run smoke` before opening a PR.

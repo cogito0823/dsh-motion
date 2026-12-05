@@ -1,16 +1,16 @@
 # Architecture · v4 agent-scene + JPEG direct render
 
-插件面向 **DSH agent**：agent 为每支 brief 写全新的 HTML/Canvas scene；
+插件面向 **DSH agent**：agent 为每个需求写全新的 HTML/Canvas scene；
 插件负责契约校验、抽帧、确定性渲染、成片审计。没有固定 demo、没有 route 目录、没有场景模板库。
 
 ```text
-用户 brief
+用户需求
    │
    ▼
 DSH agent（模型）· skills/motion-director
    ├─ motion_library        读 v2/library/lemo/index.json（风格参考索引，不含 demo）
    ├─ motion_brief_questions / approve：固定八题 → APPROVALS.json（硬门）
-   ├─ 写 brief/storyboard/plan/scenes + scenes/<id>/index.html
+   ├─ 写 brief.json、storyboard、plan、scenes + scenes/<id>/index.html
    ▼
 motion_html_frames
    lib/html/project.js   解析/校验项目
@@ -35,7 +35,7 @@ motion_probe / motion_review
 | `lib/index.js` | 注册 `motion_*` 工具；参数 schema | 不含渲染逻辑；不依赖 Python |
 | `lib/html/doctor.js` | Node、Chrome、ffmpeg、中文字体、Lemo 索引 | 只报告，不安装 |
 | `lib/html/library.js` | 读 Lemo 索引，关键词/标签 top N + reasons | 只读索引，不下载 demo |
-| `lib/html/project.js` | 解析/校验 brief/plan/scenes/source/时间线 | 只校验，不改项目 |
+| `lib/html/project.js` | 解析/校验 brief.json、plan、scenes、source、时间线 | 只校验，不改项目 |
 | `lib/html/brief-gate.js` | 固定八题、`APPROVALS.json`、`requireApproval` 硬门 | 不替用户做选择 |
 | `lib/html/render.js` | 抽帧 PNG；整片 JPEG→ffmpeg 直出；probe | 不关心画面美学 |
 | `lib/html/audit.js` | 静态检查 `__ready`/`render(t)`/禁时钟/随机/网络 | 不评审美分 |
@@ -98,7 +98,7 @@ scene HTTP 页面
 画面永远静音（`-an` 是有意的）；声音是独立的后加层：
 
 ```text
-brief.bgm=auto → scripts/music.mjs → Openverse CC0 检索 → audio/bgm/track.* + selection.json
+`brief.json` 的 `bgm=auto` → scripts/music.mjs → Openverse CC0 检索 → audio/bgm/track.* + selection.json
   （失败）→ scripts/bed.mjs → audio/bgm/bed.wav（确定性氛围垫）
 scenes.json audio{bpm,quantize,bgm,cues}
   → scripts/lib/cues.mjs   锚点解析（scene:秒 / scene:end）+ BPM 量化 + align=end 落位

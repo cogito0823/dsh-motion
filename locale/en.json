@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Code-driven animation",
+    "description": "DeepSeek Harness plugin for making animated short videos. You describe the video you want; the agent writes the animation as code; dsh-motion generates preview frames, turns the code into an MP4, adds optional narration and music, and checks the final video. Requires Node 22+, Chrome, and FFmpeg; Python is only needed for optional audio."
+  }
+}

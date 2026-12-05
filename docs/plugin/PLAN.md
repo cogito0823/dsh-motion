@@ -1,9 +1,9 @@
-# motion 插件 v4 · 任意动画生成
+# motion 插件 v4 · 代码驱动的动画制作
 
-> 最终目标：Agent 拿到任意 brief，能自主写出一支全新的 HTML/Canvas 动画；
+> 最终目标：Agent 拿到一个创作需求，能写出一支全新的 HTML/Canvas 动画；
 > 插件负责 **契约、风格参考、渲染、审计、修复闭环**，不再播放固定 demo。
 >
-> 关键认知：没有模型参与的“纯 CLI”不可能生成任意动画。插件是给 DSH Agent 用的；
+> 关键认知：没有模型参与、只靠 CLI 无法从需求直接产出成片。插件是给 DSH Agent 用的；
 > Agent 写 scene 代码，插件保证它能被确定性渲染。
 
 ---
@@ -11,9 +11,9 @@
 ## 1. 产品定义
 
 ```text
-用户 brief
+用户需求
   → Agent（DSH 模型）
-      1. 读 brief，选 1–3 个 Lemo 风格参考（STYLE.md/tokens/preview）
+      1. 读需求（`brief.json`），选 1–3 个 Lemo 风格参考（STYLE.md/tokens/preview）
       2. 写 storyboard + 每 scene 的 HTML/Canvas 代码
       3. 调 motion_html_frames 看帧、自检
       4. 修 scene
@@ -122,7 +122,7 @@ dsh-motion-projects/<slug>/
 
 `skills/motion-director/SKILL.md`：
 
-- 从 brief 写 storyboard；
+- 从需求写 storyboard；
 - 选 Lemo 风格参考（只读 STYLE.md/tokens，不用 demo）；
 - 写 scene 代码；
 - 调 frames/render/review；
@@ -144,7 +144,7 @@ lib/
   html/
     doctor.js           # Chrome/ffmpeg/字体检查
     library.js          # Lemo index 搜索
-    project.js          # 读 brief/plan/scenes，校验
+    project.js          # 读 brief.json/plan/scenes，校验
     render.js           # 静态服务 + Chrome CDP + ffmpeg
     audit.js            # 静态契约 + 首帧/空镜
     review.js           # REVIEW.md
@@ -167,11 +167,11 @@ test/fixtures/acceptance/
 |---|---|---|
 | P0 | 方案/schema/工具契约冻结 | 文档 |
 | P1 | `lib/html/*` + 新工具注册 | `motion_doctor` / frames / render 可调用 |
-| P2 | skills | agent 能按契约写任意 brief |
-| P3 | 验收 | 至少 2 个任意 brief 各出全新片（不是 demo） |
+| P2 | skills | agent 能按契约写给定需求 |
+| P3 | 验收 | 至少 2 个不同需求各出全新片（不是 demo） |
 | P4 | 打包/文档/清理 | package/smoke/README |
 
-### P3 验收 brief（必须全新场景）
+### P3 验收需求（必须全新场景）
 
 1. 为什么天空是蓝的（`test/fixtures/acceptance/sky-blue`，15s，已全片 PASS）
 2. 矩阵乘法的几何意义（`test/fixtures/acceptance/matrix`，10s，已全片 PASS）
@@ -203,5 +203,5 @@ test/fixtures/acceptance/
 
 - 不播放固定 Lemo demo 当产品；
 - 不把 97 demo 存仓库；
-- 不承诺“无模型参与也能任意生成”；
+- 不承诺“无模型参与也能从需求直接成片”；
 - 不做 manimgx 旧脚手架。
