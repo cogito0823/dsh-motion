@@ -4,6 +4,8 @@
 
 > **翻译说明：** 本页是英文 [README.md](https://github.com/cogito0823/dsh-motion/blob/main/README.md) 的简体中文翻译，英文版为权威版本。中文页会随英文页更新，但可能略有滞后；两者不一致时以英文版和代码为准。文档全文的语言约定见 [docs/README.md](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.md)。
 
+![dsh-motion — 尖括号包住播放三角](https://raw.githubusercontent.com/cogito0823/dsh-motion/main/assets/brand/logo-banner.png)
+
 [![npm](https://img.shields.io/npm/v/dsh-motion.svg)](https://www.npmjs.com/package/dsh-motion)
 [![CI](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cogito0823/dsh-motion/badges/coverage.json)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
