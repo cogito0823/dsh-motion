@@ -119,6 +119,23 @@ jobs:
       - run: npm run check
       - run: npm run smoke
 
+      # 平台级渲染冒烟：只抽 2 帧 PNG（Chrome 发现/启动、最新隔离 flags、CDP 初始化），
+      # 不依赖 ffmpeg；失败重试一次，避免 runner 抖动。
+      - name: Render smoke (2 frames, Chrome only)
+        run: |
+          set -uo pipefail
+          for attempt in 1 2; do
+            if node --input-type=module -e '
+              import { renderFrames } from "./lib/html/render.js"
+              const out = `${process.env.RUNNER_TEMP}/dsh-motion-render-smoke`
+              const result = await renderFrames("test/fixtures/acceptance/sky-blue", { times: ["title:0", "title:0.5"], out })
+              console.log(`render smoke OK: ${result.frames.length} frames ${result.width}x${result.height}`)
+            '; then exit 0; fi
+            if [ "$attempt" = "2" ]; then exit 1; fi
+            echo "::warning::render smoke failed on attempt $attempt; retrying once"
+            sleep 10
+          done
+
   # ── 文档：本地 Markdown 链接 + 标题锚点 ─────────────────────────────────
   docs:
     name: docs

@@ -117,7 +117,8 @@ a required `quality` job (`check` + `lint` + `typecheck`), a required
 `coverage (node 22)` job (line-coverage threshold enforced in CI), a required
 `CodeQL` job (JavaScript/TypeScript and Python), a `docs` job (link checks +
 example validation), a `package` job (metadata + tarball install smoke), and
-informational `check` + `smoke` runs on macOS and Windows. A separate
+informational `check` + `smoke` runs on macOS and Windows (plus a two-frame
+Chrome preview smoke). A separate
 `coverage badge` job publishes the badge JSON to the `badges` branch on pushes
 to `main`. Required checks for a pull request to `main`: `test (node 22)`,
 `test (node 24)`, `quality`, `docs`, `package`, `coverage (node 22)`, and

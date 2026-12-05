@@ -18,7 +18,7 @@ import { join } from 'node:path'
 export const CHROME_ENV = 'MOTION_CHROME'
 
 /** 不访问网络的本地 scheme：页面只加载这些协议时放行。 */
-const LOCAL_SCHEMES = new Set(['file:', 'data:', 'blob:', 'about:'])
+const LOCAL_SCHEMES = new Set(['data:', 'blob:', 'about:'])
 
 /**
  * 场景页面初始化前安装的网络 API 禁用脚本。
@@ -75,7 +75,7 @@ export function normalizeAllowedOrigins(value) {
  * 渲染页面允许发起这个请求吗？
  *
  * 运行期网络约束的白名单（见 openBrowser 里的 CDP Fetch 拦截）：
- *   - 允许本地 scheme：file: / data: / blob: / about:；
+ *   - 允许本地 scheme：data: / blob: / about:（scene 由 render server 提供，file: 不再放行）；
  *   - 允许 http(s)，但 origin 必须严格等于某个允许的 origin（通常只有本项目的
  *     render static server；不再放行任意回环 host/端口）；
  *   - ws(s)、WebRTC 等其它协议一律拦截（WebSocket/EventSource/Worker/
@@ -483,7 +483,7 @@ async function fetchJson(url, { timeoutMs = 5000 } = {}) {
  *
  * 网络：打开后立即启用 CDP Fetch 白名单（isAllowedNetworkUrl），scene 页面只能
  * 访问 `allowedOrigins`（通常是本项目 render server 的 origin）与
- * file:/data:/blob:/about:；外部请求在浏览器网络层失败。init script 另外禁用
+ * data:/blob:/about:；外部请求（含 file:）在浏览器网络层失败。init script 另外禁用
  * WebSocket/EventSource/Worker/Service Worker/WebRTC/WebTransport/sendBeacon，
  * 并用 `--host-resolver-rules` 让外部主机名解析失败。未传 allowedOrigins 时
  * fail closed（不允许任何 http(s) 请求）。

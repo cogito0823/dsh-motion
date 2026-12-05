@@ -130,8 +130,8 @@ Before the first scene page is loaded, `openBrowser` installs browser-level requ
 (CDP `Fetch.enable` + `Fetch.requestPaused`) in the headless Chrome session it controls. Callers pass
 `allowedOrigins`: for the main pipeline and the v2 Lemo-demo path that is the exact origin of the
 project's temporary static server (`http://127.0.0.1:<port>`). Requests from scene pages are allowed
-only when they match one of those origins for HTTP(S), or use a local scheme (`file:`, `data:`,
-`blob:`, `about:`); every other request is failed at the browser level with `BlockedByClient`. Other
+only when they match one of those origins for HTTP(S), or use a local scheme (`data:`, `blob:`, `about:`); every other request
+(including `file:`) is failed at the browser level with `BlockedByClient`. Other
 loopback ports/hosts are not allowed, and omitting `allowedOrigins` fails closed.
 
 `Fetch` only sees HTTP(S). Two further layers close the rest: before any page script runs,

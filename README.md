@@ -244,7 +244,7 @@ The local-only scene contract is enforced in two independent layers:
 
    Error-level issues block rendering. The audit is a *contract check, not a sandbox*: it cannot prove a scene makes no network access.
 
-2. **Runtime network enforcement** (`v2/src/render/browser.mjs`) happens in the headless Chrome session before the first scene page is loaded. Scene pages may reach only the project's own render-server origin — the exact `http://127.0.0.1:<port>` that serves that project — plus the local schemes (`file:`, `data:`, `blob:`, `about:`). Other loopback hosts/ports and every external request are failed by CDP `Fetch` interception. Before page scripts run, the session also replaces WebSocket, EventSource, `Worker`/`SharedWorker`, `navigator.serviceWorker.register`, WebRTC, WebTransport and `sendBeacon` with throwing stubs, and Chrome is configured to fail external DNS resolution. The browser-level clause covers page HTTP(S); the API stubs and DNS rule close the non-HTTP and worker paths that `Fetch` does not see. It is on by default for previews and renders, with no opt-out.
+2. **Runtime network enforcement** (`v2/src/render/browser.mjs`) happens in the headless Chrome session before the first scene page is loaded. Scene pages may reach only the project's own render-server origin — the exact `http://127.0.0.1:<port>` that serves that project — plus the local schemes (`data:`, `blob:`, `about:`; `file:` is not allowed). Other loopback hosts/ports and every external request are failed by CDP `Fetch` interception. Before page scripts run, the session also replaces WebSocket, EventSource, `Worker`/`SharedWorker`, `navigator.serviceWorker.register`, WebRTC, WebTransport and `sendBeacon` with throwing stubs, and Chrome is configured to fail external DNS resolution. The browser-level clause covers page HTTP(S); the API stubs and DNS rule close the non-HTTP and worker paths that `Fetch` does not see. It is on by default for previews and renders, with no opt-out.
 
 Headless Chrome is launched with `--no-sandbox` for portability in CI and containers, which disables Chrome's own OS-level sandbox. Treat scene code as code running on your machine: do not render scenes you do not trust, and use a disposable environment when in doubt. See [SECURITY.md](https://github.com/cogito0823/dsh-motion/blob/main/SECURITY.md).
 
@@ -406,8 +406,8 @@ installed), a required `quality` job (`npm run check`, `npm run lint`,
 `npm run typecheck`), a required `coverage (node 22)` job that enforces the
 line-coverage threshold, a `docs` job (Markdown links + example validation), a
 `package` job (metadata + tarball install smoke), informational `check+smoke`
-runs on macOS and Windows, CodeQL (JavaScript/TypeScript and Python), and a
-weekly schedule. A separate `coverage badge` job runs only on pushes to `main`,
+runs on macOS and Windows (including a two-frame Chrome render smoke), CodeQL
+(JavaScript/TypeScript and Python), and a weekly schedule. A separate `coverage badge` job runs only on pushes to `main`,
 downloads the coverage artifact, and publishes `coverage.json` to the `badges`
 branch with a write-scoped token; that file is what the README coverage badge
 reads. Chrome-backed jobs retry once on failure before turning the check red.

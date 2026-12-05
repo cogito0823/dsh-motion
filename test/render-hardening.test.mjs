@@ -229,7 +229,6 @@ test('offline: http(s) 只放行 render server 的精确 origin，ws 与其它�
   const allowed = [
     'http://127.0.0.1:8123/scenes/title/index.html',
     'http://127.0.0.1:8123/pixel.png?cache=1',
-    'file:///tmp/scene.png',
     'data:image/png;base64,AAAA',
     'blob:http://127.0.0.1:1/2b0e',
     'about:blank',
@@ -240,6 +239,8 @@ test('offline: http(s) 只放行 render server 的精确 origin，ws 与其它�
     'http://localhost:8123/x',
     'http://[::1]:8123/x',
     'https://127.0.0.1:8123/x',
+    // file: 不再放行：scene 由 render server 提供，不需要读本地文件
+    'file:///tmp/scene.png',
     // ws(s) 一律拦截（WebSocket 还会在 init script 里直接禁用）
     'ws://127.0.0.1:8123/ws',
     'wss://127.0.0.1:8123/ws',
@@ -258,9 +259,10 @@ test('offline: http(s) 只放行 render server 的精确 origin，ws 与其它�
   for (const url of allowed) assert.equal(isAllowedNetworkUrl(url, allowedOrigins), true, `应放行：${url}`)
   for (const url of blocked) assert.equal(isAllowedNetworkUrl(url, allowedOrigins), false, `应拦截：${url}`)
 
-  // fail closed：没有 allowedOrigins 时 http(s) 全部拦截，本地 scheme 仍放行
+  // fail closed：没有 allowedOrigins 时 http(s) 全部拦截；本地 scheme 里只放行 data/blob/about
   assert.equal(isAllowedNetworkUrl('http://127.0.0.1:8123/x'), false)
-  assert.equal(isAllowedNetworkUrl('file:///tmp/scene.png'), true)
+  assert.equal(isAllowedNetworkUrl('data:image/png;base64,AAAA'), true)
+  assert.equal(isAllowedNetworkUrl('file:///tmp/scene.png'), false)
 
   // origin 归一化：同一 origin 的写法等价，非法值忽略
   assert.deepEqual(
@@ -315,6 +317,8 @@ test('offline: 只放行本项目 origin；外部 fetch/导航、其它回环端
         sendBeacon: attempt(() => navigator.sendBeacon('http://example.org/beacon', 'x')),
         serviceWorker: attempt(() => navigator.serviceWorker.register('/sw.js')),
         webTransport: typeof WebTransport === 'function' ? attempt(() => new WebTransport('https://example.org/')) : 'unavailable',
+        rtc: typeof RTCPeerConnection === 'function' ? attempt(() => new RTCPeerConnection()) : 'unavailable',
+        webkitRtc: typeof webkitRTCPeerConnection === 'function' ? attempt(() => new webkitRTCPeerConnection()) : 'unavailable',
       }
     })()`)
     for (const [name, value] of Object.entries(apiProbe)) {

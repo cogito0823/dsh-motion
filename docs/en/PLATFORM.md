@@ -74,7 +74,7 @@ file.
   enforcement below, not from the sandbox. See [SECURITY.md](../../SECURITY.md).
 - **Runtime scene-network enforcement:** before the first scene page loads, the CDP session installs
   `Fetch` request interception limited to the exact origin of that project's temporary static
-  server (`http://127.0.0.1:<port>`), plus local schemes (`file:`, `data:`, `blob:`, `about:`); other
+  server (`http://127.0.0.1:<port>`), plus local schemes (`data:`, `blob:`, `about:`; `file:` is not allowed); other
   loopback hosts/ports and every external request are failed by the browser. Before page scripts
   run, an init script also replaces WebSocket, EventSource, `Worker`/`SharedWorker`,
   `navigator.serviceWorker.register`, WebRTC, WebTransport and `sendBeacon` with throwing stubs, and
