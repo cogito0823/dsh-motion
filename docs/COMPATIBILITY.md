@@ -6,9 +6,10 @@ exercised, and how to diagnose the common mismatches. It is deliberately
 conservative: **"tested" means someone ran it and observed the result**;
 everything else is marked as expected or unknown.
 
-- Current package version: **0.14.1**.
-- Runtime requirements and versions: last verified **2026-12-05** (0.14.0); 0.14.1
-  contains documentation and development-tooling changes only.
+- Current package version: **0.14.2**.
+- Runtime requirements and versions: last verified **2026-12-05** (0.14.0); 0.14.1 was
+  documentation/tooling only, and 0.14.2 hardens scene-network isolation (covered by
+  the CI isolation tests) without re-verifying the platform matrix.
 - Versioning and support window: [`../VERSIONING.md`](../VERSIONING.md).
 - Release process (this page is reviewed during each release):
   [`RELEASE.md`](RELEASE.md).
@@ -17,7 +18,7 @@ everything else is marked as expected or unknown.
 
 | Status | Meaning |
 | --- | --- |
-| **Tested** | Ran successfully on this exact component version at least once for 0.14.0 (0.14.1 has no runtime changes). |
+| **Tested** | Ran successfully on this exact component version at least once for 0.14.0 (0.14.1 was docs/tooling only; 0.14.2 changes only the scene-network sandbox, exercised by CI). |
 | **Expected** | Works by design / has been used, but was not verified on that exact version for this release. Report a problem if it does not. |
 | **Not supported** | Known not to work or explicitly out of scope. |
 
@@ -61,7 +62,8 @@ space; there is no GPU acceleration dependency.
 
 ## Tested environment matrix
 
-Observed for `dsh-motion` 0.14.0 (2026-12-05); 0.14.1 has no runtime changes. The 0.14.0
+Observed for `dsh-motion` 0.14.0 (2026-12-05); 0.14.1 was docs/tooling only and 0.14.2
+changes only the scene-network sandbox. The 0.14.0
 verification re-ran on the
 same maintainer workstation and the same CI matrix as 0.13.5; no new platform
 row was promoted. "—" means not part of that environment.
