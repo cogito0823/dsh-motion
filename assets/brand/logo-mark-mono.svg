@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="dsh-motion mark (monochrome)">
+  <defs>
+    <clipPath id="dm-frame-clip-mono">
+      <rect x="18" y="49" width="84" height="48" rx="12"/>
+    </clipPath>
+  </defs>
+  <g fill="currentColor">
+    <g opacity="0.16"><rect x="38" y="33" width="84" height="48" rx="12"/></g>
+    <g opacity="0.36"><rect x="28" y="41" width="84" height="48" rx="12"/></g>
+  </g>
+  <g clip-path="url(#dm-frame-clip-mono)">
+    <path fill="currentColor" fill-rule="evenodd"
+      d="M18 49h84v48H18z
+         M51 62v22L76 73z"/>
+  </g>
+</svg>

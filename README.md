@@ -2,6 +2,13 @@
 
 **English** | [简体中文](https://github.com/cogito0823/dsh-motion/blob/main/docs/README.zh.md)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cogito0823/dsh-motion/main/assets/brand/logo-lockup-dark.svg">
+    <img alt="dsh-motion" src="https://raw.githubusercontent.com/cogito0823/dsh-motion/main/assets/brand/logo-lockup-light.svg" width="520">
+  </picture>
+</p>
+
 [![npm](https://img.shields.io/npm/v/dsh-motion.svg)](https://www.npmjs.com/package/dsh-motion)
 [![CI](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cogito0823/dsh-motion/badges/coverage.json)](https://github.com/cogito0823/dsh-motion/actions/workflows/ci.yml)

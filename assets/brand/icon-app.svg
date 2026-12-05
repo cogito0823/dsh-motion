@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="dsh-motion app icon">
+  <defs>
+    <linearGradient id="ai-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4D6BFE"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <clipPath id="ai-frame-clip">
+      <rect x="18" y="49" width="84" height="48" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <rect width="128" height="128" rx="28" fill="url(#ai-bg)"/>
+
+  <g transform="translate(12 13) scale(0.75)" fill="#FFFFFF">
+    <g opacity="0.18"><rect x="38" y="33" width="84" height="48" rx="12"/></g>
+    <g opacity="0.40"><rect x="28" y="41" width="84" height="48" rx="12"/></g>
+    <g clip-path="url(#ai-frame-clip)">
+      <path fill="#FFFFFF" fill-rule="evenodd"
+        d="M18 49h84v48H18z M51 62v22L76 73z"/>
+    </g>
+  </g>
+</svg>
